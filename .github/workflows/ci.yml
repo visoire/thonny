@@ -71,10 +71,67 @@ jobs:
       - run: rustup toolchain install
       - run: cargo check -p thonny-desktop --features gui --locked
 
+  # The release build, once, for the browser tests and for the public site.
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      # actions/checkout cannot fetch this repository: it uses SHA-256 object names.
+      - name: Check out
+        shell: bash
+        run: |
+          git init --quiet --object-format=sha256 .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          git fetch --quiet --depth=1 origin "$GITHUB_REF"
+          git checkout --quiet --detach FETCH_HEAD
+      - run: rustup toolchain install
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: cargo install trunk --version 0.22.2 --locked
+      # Checked against pinned checksums by the scripts.
+      - run: python tools/fetch_pyodide.py
+      - run: python tools/fetch_codemirror.py
+      - run: trunk build --release
+        working-directory: web
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-dist
+          path: web/dist
+          retention-days: 3
+
+  browsers:
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      # actions/checkout cannot fetch this repository: it uses SHA-256 object names.
+      - name: Check out
+        shell: bash
+        run: |
+          git init --quiet --object-format=sha256 .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          git fetch --quiet --depth=1 origin "$GITHUB_REF"
+          git checkout --quiet --detach FETCH_HEAD
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/download-artifact@v4
+        with:
+          name: web-dist
+          path: web/dist
+      - run: python -m pip install -r e2e/requirements.txt
+      - run: python -m playwright install --with-deps ${{ matrix.browser }}
+      - run: python -B -m unittest discover -s e2e -v
+        env:
+          E2E_BROWSER: ${{ matrix.browser }}
+
   # The public site, https://visoire.github.io/thonny/: main, once every check has passed.
   site:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: [rust, python, desktop-skeleton]
+    needs: [rust, python, desktop-skeleton, browsers]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -95,16 +152,15 @@ jobs:
           git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
           git fetch --quiet --depth=1 origin "$GITHUB_REF"
           git checkout --quiet --detach FETCH_HEAD
+      # For the list of crates and their licence texts.
       - run: rustup toolchain install
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-      - run: cargo install trunk --version 0.22.2 --locked
-      # Checked against pinned checksums by the scripts.
-      - run: python tools/fetch_pyodide.py
-      - run: python tools/fetch_codemirror.py
-      - run: trunk build --release
-        working-directory: web
+      - uses: actions/download-artifact@v4
+        with:
+          name: web-dist
+          path: web/dist
       # What is handed out has to carry its licences. The versions are those of the pinned Pyodide
       # 0.29.5 and of the CPython inside it.
       - name: Add the licences

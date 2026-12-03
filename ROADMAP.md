@@ -54,14 +54,15 @@ Priority: **A** = needed for a lesson, **B** = useful, **C** = rare or niche.
 ## 1. Next: reliability and proof (before more features)
 
 - **A** Try on a real iPad (Safari, on-screen keyboard, Magic Keyboard, Home Screen) and write down
-  the results; same for an old school PC at 1366×768.
+  the results; same for an old school PC at 1366×768 and the real Firefox. Checklist:
+  [docs/spikes/S1-S4-geraete.md](docs/spikes/S1-S4-geraete.md) (German).
 - **A** Offline use: in Chromium all files are kept once Python has loaded, and the app then starts
   without its server. Test in flight mode on an iPad. Until then it is not promised.
 - **A** The editor is CodeMirror 6 (since after 0.1.0-alpha.4), tried only in Chromium on Windows
   with mouse and keyboard. Try selecting, copying, the on-screen keyboard and dictation on an iPad,
   and German hardware keyboards.
-- **A** Browser tests (Chromium and WebKit) in CI for run, `input()`, debugging, Stop, files and
-  data safety.
+- **B** Browser tests ([e2e/](e2e/README.md)) cover run, `input()`, debugging, Stop, files, reload,
+  offline start and screen sizes. Missing: opening and saving files, two tabs, turtle, languages.
 - **B** Automatic check that stored files survive reload, crash and update.
 - **B** Content Security Policy: remove `'unsafe-inline'` for scripts.
 - **B** Fonts: ship our own instead of relying on system fonts.

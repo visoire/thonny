@@ -27,8 +27,9 @@ licences and status.
 
 ### Works
 
-Tried in a Chromium browser on Windows, and covered by unit tests where the logic is in Rust or
-Python:
+Tried in a Chromium browser on Windows, covered by unit tests where the logic is in Rust or
+Python, and the main paths by [browser tests](e2e/README.md) in Chromium, Firefox and WebKit
+(Playwright's builds on Windows, which are not the real Firefox and Safari):
 
 - A code editor (CodeMirror 6): line numbers that set breakpoints, matching and self-closing
   brackets, undo that survives changing files while they stay open, syntax colours for programs up
@@ -82,6 +83,7 @@ crates/desktop    native shell (craft-ui), feature "gui"
 python/thonny_rt  the code that runs inside Python (CPython and Pyodide)
 web/              page, service worker, Pyodide worker, editor bridge, styles
 tests/corpus      sample programs used by the tests
+e2e/              browser tests of the built app
 tools/            fetch Pyodide and CodeMirror, write third-party notices
 ```
 
@@ -96,6 +98,8 @@ python -B -m unittest discover -s python/tests
 cargo check -p thonny-web --target wasm32-unknown-unknown
 cargo check -p thonny-desktop --features gui
 ```
+
+The browser tests need a release build and Playwright: see [e2e/README.md](e2e/README.md).
 
 Run the web app:
 
@@ -119,8 +123,8 @@ over HTTPS or from `localhost`. `input()` and debugging need cross-origin isolat
 the included service worker add them (it takes effect after one reload). Opening `index.html`
 from disk does not work.
 
-The public site is built by the `site` job in `.github/workflows/ci.yml`, after the checks, on
-every push to `main`.
+The public site is published by the `site` job in `.github/workflows/ci.yml` on every push to
+`main`, after the checks and the browser tests.
 
 ## Keyboard
 

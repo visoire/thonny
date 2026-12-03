@@ -38,6 +38,7 @@
 - Editor ist CodeMirror 6 (Brücke `web/editor-bridge.js`, ohne Node und ohne Bundler; `tools/fetch_codemirror.py` holt gepinnte Pakete mit Hash-Prüfung). Klammerpaare, Rückgängig je Datei, Farben bis ca. 200 000 Bytes, Befehl „Haltepunkt umschalten“.
 - Gliederung bremst lange Programme nicht mehr (zählte die Zeilen für jede Definition neu).
 - In Chromium unter Windows ausprobiert (Maus und Tastatur, Release-Build auch ohne Server); **nicht** mit dem Finger auf einem echten Gerät.
+- Browser-Tests (`e2e/`, Playwright für Python) in Chromium, Firefox und WebKit, auch in der CI vor der Veröffentlichung (CI-Lauf selbst noch nicht erprobt). Geräte-Checkliste: [`spikes/S1-S4-geraete.md`](spikes/S1-S4-geraete.md).
 
 **Wichtigste Lücken gegenüber Thonny:**
 - Vervollständigung, Aufruf-Hinweise (Call tips).
@@ -516,7 +517,6 @@ Barrierefreiheits-Audit (BITV/EN 301 549-Prüfschritte), High Contrast; ≥ 95 %
 
 1. Echtes iPad und einen älteren Schul-PC testen (Spikes S1 und S4), Ergebnisse in `docs/spikes/`.
 2. Offline-Betrieb vollständig machen und im Flugmodus prüfen.
-3. Browser-Tests (Chromium, WebKit) in die CI.
-4. Kleine Code-Korrekturen: seltener speichern, eigene Dialoge statt `prompt`/`confirm`, mehr Tasten in der Symbolleiste.
+3. Kleine Code-Korrekturen: seltener speichern, eigene Dialoge statt `prompt`/`confirm`, mehr Tasten in der Symbolleiste.
 
 Vollständige Liste mit Prioritäten: [`ROADMAP.md`](../ROADMAP.md).

@@ -9,9 +9,12 @@ not of Thonny Desktop. The reference for behaviour is Thonny 5.0.1.
 
 ## [Unreleased]
 
-Tried only in Chromium on Windows, not on a real iPad, Safari or Firefox.
+Not tried on a real iPad, Safari or Firefox.
 
 ### Added
+- Browser tests of the built app (`e2e/`) in Chromium, Firefox and WebKit. CI runs them, and the
+  public site is published only when they pass.
+- A checklist for the tests that need real devices (`docs/spikes/S1-S4-geraete.md`).
 - Matching brackets are marked, and an opening bracket or quote brings its partner.
 - "Toggle breakpoint" in the Run menu, for the line with the caret.
 

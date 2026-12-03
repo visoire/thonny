@@ -1,0 +1,371 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+"""The built app in a real browser. Not part of the unit tests: it needs a release build and
+Playwright (see e2e/README.md).
+
+    python -B -m unittest discover -s e2e -v
+
+E2E_BROWSER   chromium (default), firefox or webkit
+E2E_CHANNEL   use an installed browser instead, for example msedge
+E2E_SITE      the built site, default web/dist
+E2E_SHOTS     a folder for screenshots of the sizes tried
+"""
+
+import functools
+import json
+import os
+import sys
+import threading
+import unittest
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+from playwright.sync_api import expect, sync_playwright
+
+ROOT = Path(__file__).resolve().parent.parent
+SITE = Path(os.environ.get("E2E_SITE") or ROOT / "web" / "dist").resolve()
+BROWSER = os.environ.get("E2E_BROWSER") or "chromium"
+CHANNEL = os.environ.get("E2E_CHANNEL") or None
+SHOTS = os.environ.get("E2E_SHOTS")
+
+# Python in the browser takes a while to load on a slow machine.
+LOAD_MS = 90_000
+expect.set_options(timeout=20_000)
+
+SETTINGS = {"language": "english", "mode": "regular"}
+
+
+class Quiet(SimpleHTTPRequestHandler):
+    """Serves the site as a plain static host does: no isolation headers of its own."""
+
+    # Windows takes these from the registry, which is often wrong for scripts.
+    extensions_map = {
+        **SimpleHTTPRequestHandler.extensions_map,
+        ".js": "text/javascript",
+        ".mjs": "text/javascript",
+        ".wasm": "application/wasm",
+        ".css": "text/css",
+        ".html": "text/html",
+        ".svg": "image/svg+xml",
+        ".webmanifest": "application/manifest+json",
+    }
+
+    def log_message(self, *arguments):
+        pass
+
+    def end_headers(self):
+        self.send_header("Cache-Control", "no-cache")
+        super().end_headers()
+
+
+class Hosting(ThreadingHTTPServer):
+    daemon_threads = True
+
+    def handle_error(self, request, client_address):
+        # A browser that leaves a page drops its downloads; that is not a failure.
+        if not isinstance(sys.exc_info()[1], ConnectionError):
+            super().handle_error(request, client_address)
+
+
+class Server:
+    def __init__(self):
+        handler = functools.partial(Quiet, directory=str(SITE))
+        self.httpd = Hosting(("127.0.0.1", 0), handler)
+        self.url = f"http://localhost:{self.httpd.server_address[1]}/"
+        threading.Thread(target=self.httpd.serve_forever, daemon=True).start()
+        self.running = True
+
+    def stop(self):
+        if self.running:
+            self.running = False
+            self.httpd.shutdown()
+            self.httpd.server_close()
+
+
+def setUpModule():
+    global playwright, browser
+    if not (SITE / "index.html").is_file():
+        raise RuntimeError(f"No built site in {SITE}. Run: trunk build --release (in web/)")
+    playwright = sync_playwright().start()
+    browser = getattr(playwright, BROWSER).launch(channel=CHANNEL)
+
+
+def tearDownModule():
+    browser.close()
+    playwright.stop()
+
+
+class AppTest(unittest.TestCase):
+    viewport = {"width": 1366, "height": 768}
+    context_options = {}
+
+    def setUp(self):
+        self.server = Server()
+        self.addCleanup(self.server.stop)
+        # A context of its own: no stored files and no service worker from another test.
+        self.context = browser.new_context(viewport=self.viewport, **self.context_options)
+        self.addCleanup(self.context.close)
+        self.context.add_init_script(
+            "if (!localStorage.getItem('thonny.settings'))"
+            f" localStorage.setItem('thonny.settings', {json.dumps(json.dumps(SETTINGS))});"
+        )
+        self.page = self.context.new_page()
+        self.errors = []
+        self.page.on("pageerror", lambda error: self.errors.append(str(error)))
+        self.page.on("console", self.heard)
+        self.page.goto(self.server.url)
+        self.ready()
+
+    def tearDown(self):
+        panics = [line for line in self.errors if "panicked" in line or "unreachable" in line]
+        self.assertEqual(panics, [], "the app panicked")
+
+    def heard(self, message):
+        if message.type == "error":
+            self.errors.append(message.text)
+
+    # What a user sees and does.
+
+    def ready(self):
+        # The first visit reloads once, for the isolation that input() and debugging need.
+        self.page.wait_for_function(
+            "() => crossOriginIsolated"
+            " && document.querySelector('.statusbar [role=status]')?.textContent === 'Ready'",
+            timeout=LOAD_MS,
+        )
+
+    @property
+    def editor(self):
+        return self.page.locator(".editor .cm-content")
+
+    @property
+    def shell(self):
+        return self.page.locator(".shell-output")
+
+    @property
+    def status(self):
+        return self.page.locator(".statusbar [role=status]")
+
+    def program(self, code):
+        self.editor.click()
+        self.page.keyboard.press("ControlOrMeta+a")
+        self.page.keyboard.press("Delete")
+        self.page.keyboard.insert_text(code)
+        expect(self.page.locator(".editor .cm-line")).to_have_count(code.count("\n") + 1)
+
+    def lines(self):
+        return self.page.locator(".editor .cm-line").all_text_contents()
+
+    def tool(self, name):
+        return self.page.locator(f".toolbar .tool-{name}")
+
+    def menu(self, title, item):
+        self.page.locator(".menubar .menu-button", has_text=title).click()
+        self.page.locator(".menu-items .menu-item", has_text=item).click()
+
+
+class Running(AppTest):
+    def test_a_program_runs_and_prints(self):
+        self.program("for number in range(3):\n    print('line', number)")
+        self.tool("run").click()
+        expect(self.shell).to_contain_text("line 2")
+        expect(self.status).to_have_text("Ready")
+
+    def test_input_is_asked_in_the_shell(self):
+        self.program("name = input('Name? ')\nprint('Hello', name)")
+        self.tool("run").click()
+        field = self.page.locator(".shell-line.waiting textarea")
+        expect(field).to_be_focused()
+        field.fill("Ada")
+        field.press("Enter")
+        expect(self.shell).to_contain_text("Hello Ada")
+        expect(self.status).to_have_text("Ready")
+
+    def test_an_error_is_marked_and_explained(self):
+        self.program("total = 1\nprint(totl)")
+        self.tool("run").click()
+        expect(self.shell).to_contain_text("NameError")
+        expect(self.page.locator(".panel-assistant")).to_contain_text("totl")
+
+    def test_the_shell_keeps_what_the_program_defined(self):
+        self.program("answer = 40")
+        self.tool("run").click()
+        expect(self.status).to_have_text("Ready")
+        field = self.page.locator(".shell-line textarea")
+        field.fill("answer + 2")
+        field.press("Enter")
+        expect(self.shell).to_contain_text("42")
+
+
+class Debugging(AppTest):
+    def variable(self, name):
+        return self.page.locator(".variables").get_by_role("rowheader", name=name, exact=True)
+
+    def test_stepping_back_shows_an_earlier_state(self):
+        self.program("first = 1\nsecond = 2\nthird = 3\nprint(first + second + third)")
+        self.tool("debug_nicer").click()
+        expect(self.status).to_contain_text("Debugging")
+        for _ in range(2):
+            expect(self.tool("step_over")).to_be_enabled()
+            self.tool("step_over").click()
+        expect(self.variable("second")).to_have_count(1)
+        expect(self.tool("step_back")).to_be_enabled()
+        self.tool("step_back").click()
+        expect(self.status).to_contain_text("earlier step")
+        expect(self.variable("second")).to_have_count(0)
+        expect(self.tool("resume")).to_be_enabled()
+        self.tool("resume").click()
+        expect(self.status).to_have_text("Ready")
+        expect(self.shell).to_contain_text("6")
+
+    def test_a_breakpoint_stops_the_program(self):
+        self.program("a = 40\nb = 2\nprint(a + b)")
+        self.page.locator(".editor .cm-lineNumbers .cm-gutterElement").get_by_text("3", exact=True).click()
+        expect(self.page.locator(".editor .cm-breakpoint")).to_have_count(1)
+        # As in Thonny, debugging with breakpoints runs to the first of them.
+        self.tool("debug_nicer").click()
+        expect(self.page.locator(".editor mark.focus")).to_contain_text(["print"])
+        expect(self.variable("b")).to_have_count(1)
+        expect(self.status).to_contain_text("Debugging")
+        expect(self.shell).not_to_contain_text("42")
+        self.tool("resume").click()
+        expect(self.shell).to_contain_text("42")
+        expect(self.status).to_have_text("Ready")
+
+    def test_stop_while_debugging_keeps_python(self):
+        self.program("a = 1\nb = 2")
+        self.tool("debug_nicer").click()
+        expect(self.tool("step_over")).to_be_enabled()
+        self.tool("stop_restart").click()
+        expect(self.shell).to_contain_text("The program was stopped.")
+        expect(self.status).to_have_text("Ready")
+        expect(self.shell).not_to_contain_text("Python was restarted.")
+
+    def test_stop_ends_an_endless_loop(self):
+        self.program("while True:\n    pass")
+        # The editor indents after the colon; what matters is that it is one loop.
+        self.tool("run").click()
+        expect(self.status).to_have_text("Running")
+        self.tool("stop_restart").click()
+        expect(self.shell).to_contain_text("Python was restarted.")
+        self.ready()
+
+
+class Files(AppTest):
+    def new_module(self, name, code):
+        self.tool("new").click()
+        self.page.once("dialog", lambda dialog: dialog.accept(name))
+        self.menu("File", "Rename")
+        expect(self.page.locator(".panel-editor")).to_contain_text(name)
+        self.program(code)
+
+    def test_a_program_imports_another_file_and_writes_one(self):
+        self.new_module("helper.py", "def double(number):\n    return number * 2")
+        self.page.get_by_role("button", name="main.py", exact=True).click()
+        self.program("import helper\nprint(helper.double(21))\nopen('out.txt', 'w').write('kept')")
+        self.tool("run").click()
+        expect(self.shell).to_contain_text("42")
+        expect(self.page.get_by_role("button", name="out.txt", exact=True)).to_be_visible()
+
+    def test_files_are_there_after_a_reload(self):
+        self.program("print('first file')")
+        self.new_module("second.py", "print('second file')")
+        self.page.reload()
+        self.ready()
+        expect(self.editor).to_contain_text("second file")
+        self.page.get_by_role("button", name="main.py", exact=True).click()
+        expect(self.editor).to_contain_text("first file")
+
+    def test_each_file_has_its_own_undo(self):
+        self.program("one = 1")
+        self.new_module("other.py", "two = 2")
+        self.page.get_by_role("button", name="main.py", exact=True).click()
+        self.editor.click()
+        self.page.keyboard.press("ControlOrMeta+z")
+        expect(self.editor).not_to_contain_text("one = 1")
+        self.page.get_by_role("button", name="other.py", exact=True).click()
+        expect(self.editor).to_contain_text("two = 2")
+
+    def test_brackets_and_indentation(self):
+        self.editor.click()
+        self.page.keyboard.type("def f(a")
+        self.assertEqual(self.lines(), ["def f(a)"])
+        self.page.keyboard.type("):")
+        self.page.keyboard.press("Enter")
+        self.page.keyboard.type("pass")
+        self.assertEqual(self.lines(), ["def f(a):", "    pass"])
+
+
+class Offline(AppTest):
+    def test_the_app_starts_and_runs_without_its_server(self):
+        # Kept for later once Python has loaded.
+        self.page.wait_for_function(
+            """async () => {
+                const names = await caches.keys();
+                const paths = [];
+                for (const name of names) {
+                    for (const request of await (await caches.open(name)).keys()) paths.push(request.url);
+                }
+                const needed = ["editor-bridge.js", "vendor/codemirror/view.js", "pyodide.asm.wasm",
+                                "python_stdlib.zip", "thonny_rt/web.py", "_bg.wasm"];
+                return needed.every((part) => paths.some((path) => path.includes(part)));
+            }""",
+            timeout=LOAD_MS,
+            polling=500,
+        )
+        self.server.stop()
+        self.page.reload()
+        self.ready()
+        self.program("print('without a server')")
+        self.tool("run").click()
+        expect(self.shell).to_contain_text("without a server")
+
+
+class Sizes(AppTest):
+    """Nothing important is pushed off the screen on the devices of a school."""
+
+    def check(self, name, width, height):
+        self.page.set_viewport_size({"width": width, "height": height})
+        self.program("print('size')")
+        self.tool("run").click()
+        expect(self.shell).to_contain_text("size")
+        overflow = self.page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
+        self.assertLessEqual(overflow, 0, "the page scrolls sideways")
+        for part in (self.editor, self.tool("run"), self.tool("stop_restart"), self.status):
+            expect(part).to_be_in_viewport()
+        self.assertGreaterEqual(self.page.locator(".panel-editor .editor").bounding_box()["height"], 150)
+        self.assertGreaterEqual(self.page.locator(".shell").bounding_box()["height"], 80)
+        if SHOTS:
+            Path(SHOTS).mkdir(parents=True, exist_ok=True)
+            self.page.screenshot(path=str(Path(SHOTS) / f"{BROWSER}-{name}.png"))
+
+    def test_school_pc(self):
+        self.check("pc-1366x768", 1366, 768)
+
+    def test_school_pc_with_browser_bars(self):
+        self.check("pc-1366x657", 1366, 657)
+
+    def test_ipad_upright(self):
+        self.check("ipad-820x1180", 820, 1180)
+
+    def test_ipad_sideways(self):
+        self.check("ipad-1180x820", 1180, 820)
+
+    def test_phone(self):
+        self.check("phone-375x667", 375, 667)
+
+
+class Touch(AppTest):
+    viewport = {"width": 820, "height": 1180}
+    context_options = {"has_touch": True}
+
+    def test_the_symbol_bar_types_into_the_editor(self):
+        self.editor.tap()
+        self.page.keyboard.insert_text("x ")
+        for symbol in ("=", "["):
+            self.page.locator(".symbolbar button").get_by_text(symbol, exact=True).tap()
+        self.assertEqual(self.lines(), ["x =["])
+        expect(self.editor).to_be_focused()
+
+
+if __name__ == "__main__":
+    unittest.main()
