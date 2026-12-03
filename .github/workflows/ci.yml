@@ -100,8 +100,9 @@ jobs:
         with:
           python-version: "3.13"
       - run: cargo install trunk --version 0.22.2 --locked
-      # Checked against a pinned checksum by the script.
+      # Checked against pinned checksums by the scripts.
       - run: python tools/fetch_pyodide.py
+      - run: python tools/fetch_codemirror.py
       - run: trunk build --release
         working-directory: web
       # What is handed out has to carry its licences. The versions are those of the pinned Pyodide

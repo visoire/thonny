@@ -34,8 +34,13 @@
 - Service Worker: Pyodide und Dateien mit Hash kommen zuerst aus dem Cache.
 - Kleinigkeiten: `turtle`-Canvas wird nicht bei jedem Zeichnen neu angelegt, PNG-Icon für iOS, Link zu Quellcode und Lizenzen.
 
+**Seit `0.1.0-alpha.4`, noch nicht veröffentlicht:**
+- Editor ist CodeMirror 6 (Brücke `web/editor-bridge.js`, ohne Node und ohne Bundler; `tools/fetch_codemirror.py` holt gepinnte Pakete mit Hash-Prüfung). Klammerpaare, Rückgängig je Datei, Farben bis ca. 200 000 Bytes, Befehl „Haltepunkt umschalten“.
+- Gliederung bremst lange Programme nicht mehr (zählte die Zeilen für jede Definition neu).
+- In Chromium unter Windows ausprobiert (Maus und Tastatur, Release-Build auch ohne Server); **nicht** mit dem Finger auf einem echten Gerät.
+
 **Wichtigste Lücken gegenüber Thonny:**
-- CodeMirror 6, Vervollständigung, Klammerpaare.
+- Vervollständigung, Aufruf-Hinweise (Call tips).
 - Debug „faster“, ein Fenster pro Funktionsaufruf.
 - Heap-Modus, Object inspector, Plotter, Program tree, Files-Ansicht, Notes/TODO.
 - `turtle`-Ereignisse (Tasten, Maus, Timer), `undo`, Bilder, eigene Formen.
@@ -45,7 +50,7 @@
 Vollständige Gegenüberstellung: Tabelle „Compared with Thonny 5.0.1“ in [`ROADMAP.md`](../ROADMAP.md).
 
 **Abweichungen vom Plan:**
-- Editor noch ohne CodeMirror 6.
+- CodeMirror wird nicht mit esbuild gebündelt, sondern als einzelne, nicht minifizierte ESM-Module ausgeliefert (ca. 1,2 MB, komprimiert ca. 300 KB).
 - Statt `coi-serviceworker` eine eigene, unabhängige Implementierung in `web/sw.js` (Technik wie dort).
 - Die Crates `assist`, `analysis`, `plotter`, `project`, `i18n`, `device`, `instrument`, `runtime-*` und `xtask` gibt es noch nicht; Fehlerhinweise, Gliederung, Dateien und Übersetzungen liegen als Module in `app`.
 - Dateien liegen im Browser-Speicher (`localStorage`), noch nicht in OPFS.
@@ -71,7 +76,7 @@ Vollständige Gegenüberstellung: Tabelle „Compared with Thonny 5.0.1“ in [`
 | E8 | MicroPython | Geräte (Pico/ESP32/micro:bit) per **Raw-Paste-REPL**: nativ über serielle Schnittstelle, im Web über WebSerial/WebUSB (nur Chromium). Optionale **MicroPython-WASM-„Lite“-Engine** erst ab v1.0. | Safari/iPadOS hat weder WebSerial noch WebUSB noch WebBluetooth **(verifizieren, Stand iPadOS 26)**; das muss offen kommuniziert werden. |
 | E9 | `input()`/Stepping blockierend | `SharedArrayBuffer` + `Atomics.wait` im Worker; COI ohne Server-Header über den eigenen Service Worker (Technik von `coi-serviceworker`, MIT). Fallback ohne COI (synchrones XHR, `sync-message`-Muster): **noch nicht gebaut**, die App sagt dann, dass `input()` und Debuggen nicht gehen. | Beides in WebTigerPython produktiv erprobt (`src/pyodide/pyodideStore.ts`, `src/file_system/fileWorkerSyncMessageProxy.ts`). |
 | E10 | Lizenz | **MIT OR Apache-2.0** (wie craft-libs); aus Thonny portierte Dateien tragen zusätzlich Thonnys MIT-Hinweis. Kein Code aus pyide (AGPL-3.0), WebTigerPython (MPL-2.0) oder Structorizer (GPL-3.0) kopieren. | Kompatibel mit Thonny (MIT) und craft-libs (MIT/Apache-2.0); Copyleft-Referenzen nur als Ideenquelle. |
-| E11 | Name | **Offene Entscheidung D1**: Name „Thonny“ nur mit Zustimmung von Aivar Annamaa. | Marken-/Verwechslungsfrage; Craft-Regel 22 verbietet fremde Produktnamen. |
+| E11 | Name | **„Thonny“** für die Web-Version, mit Erlaubnis von Aivar Annamaa (D1 geklärt, festgehalten am 2026-12-03). | Vertraut für die Nutzer; der Hinweis „nicht verbunden mit dem Thonny-Projekt“ bleibt. |
 
 ---
 
@@ -398,7 +403,7 @@ thonny/
 │  └─ web/                    # cdylib: Leptos-Shell, CodeMirror-Bindings
 ├─ python/thonny_rt/          # Laufzeitmodul: tracer.py (NiceTracer-Port), fast.py, values.py, turtle/, io.py
 ├─ web/                       # statisch: index.html, manifest, sw.js (PWA+COI), worker-bootstrap.js, Icons, Fonts (OFL, selbst gehostet)
-│  └─ vendor/                 # CodeMirror-Bundle (esbuild), gepinnte Pyodide-Assets (Build-Schritt, nicht eingecheckt)
+│  └─ vendor/                 # gepinnte CodeMirror-Module und Pyodide-Assets (Build-Schritt, nicht eingecheckt)
 ├─ tests/
 │  ├─ corpus/                 # Schulprogramme (eigene Werke) für Debugger-Golden-Tests
 │  ├─ golden/                 # erwartete Event-Sequenzen (insta-Snapshots)
@@ -480,7 +485,7 @@ Barrierefreiheits-Audit (BITV/EN 301 549-Prüfschritte), High Contrast; ≥ 95 %
 
 | ID | Frage | Empfehlung | Wer/wann |
 |---|---|---|---|
-| D1 | Produktname/Branding: „Thonny“ verwenden? | Vor dem ersten öffentlichen Release Kontakt zu Aivar Annamaa (Thonny-Maintainer); ohne Zustimmung eigener Name + Zusatz „Thonny-kompatibel“, kein Thonny-Logo. | Maintainer, vor v0.1-Release |
+| D1 | Produktname/Branding: „Thonny“ verwenden? | **Geklärt (2026-12-03):** Aivar Annamaa (Thonny-Maintainer) erlaubt den Namen für die Web-Version. Eigenes Icon statt Thonny-Logo; der Hinweis „nicht verbunden“ bleibt. | erledigt |
 | D2 | craft-libs-Pin | `rev` auf `main` (alle Crates gleich), Update als eigener PR | Phase 0 |
 | D3 | Web-Shell-Technik | Leptos (Rust) mit CodeMirror 6; Alternative TS-Shell | nach S4 |
 | D4 | Mindestgeräte | iPadOS 17+ und iPad 9. Gen. als Untergrenze **(nach S1 bestätigen)** | nach S1 |
@@ -503,7 +508,7 @@ Barrierefreiheits-Audit (BITV/EN 301 549-Prüfschritte), High Contrast; ≥ 95 %
 | Tracer-Performance in Pyodide | zähes Debuggen großer Schleifen | „faster“-Modus, `sys.monitoring` prüfen, Hinweis „Run statt Debug für lange Läufe“ |
 | craft-libs bewegt sich schnell (egui-Fork) | Bruch bei Updates | fester `rev`, Update-PRs mit vollem Testlauf |
 | Erwartung „Geräte auf dem iPad“ | Enttäuschung im MicroPython-Unterricht | früh und klar kommunizieren; Desktop/Chromebook für Gerätekurse; v1.0-Simulator |
-| Name/Marke | Konflikt mit Original-Projekt | D1 vor Veröffentlichung klären |
+| Name/Marke | Verwechslung mit Original-Projekt | Erlaubnis liegt vor (D1); Hinweis „nicht verbunden“ beibehalten |
 
 ---
 
@@ -511,8 +516,7 @@ Barrierefreiheits-Audit (BITV/EN 301 549-Prüfschritte), High Contrast; ≥ 95 %
 
 1. Echtes iPad und einen älteren Schul-PC testen (Spikes S1 und S4), Ergebnisse in `docs/spikes/`.
 2. Offline-Betrieb vollständig machen und im Flugmodus prüfen.
-3. CodeMirror 6 einbauen.
-4. Browser-Tests (Chromium, WebKit) in die CI.
-5. D1 klären (Name: Zustimmung von Aivar Annamaa oder eigener Name).
+3. Browser-Tests (Chromium, WebKit) in die CI.
+4. Kleine Code-Korrekturen: seltener speichern, eigene Dialoge statt `prompt`/`confirm`, mehr Tasten in der Symbolleiste.
 
 Vollständige Liste mit Prioritäten: [`ROADMAP.md`](../ROADMAP.md).

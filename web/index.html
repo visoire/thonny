@@ -24,6 +24,9 @@
     <link data-trunk rel="copy-file" href="worker-bootstrap.js">
     <link data-trunk rel="copy-dir" href="icons">
     <link data-trunk rel="copy-dir" href="vendor">
+    <!-- The editor. Naming one of its modules makes a build without them fail. -->
+    <link data-trunk rel="copy-file" href="editor-bridge.js">
+    <link data-trunk rel="copy-file" href="vendor/codemirror/view.js" data-target-path="vendor/codemirror">
     <link data-trunk rel="copy-file" href="../python/thonny_rt/__init__.py" data-target-path="thonny_rt">
     <link data-trunk rel="copy-file" href="../python/thonny_rt/files.py" data-target-path="thonny_rt">
     <link data-trunk rel="copy-file" href="../python/thonny_rt/io.py" data-target-path="thonny_rt">

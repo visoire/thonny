@@ -1,6 +1,8 @@
 //! Editing rules that work on plain text, independent of the editor widget. Offsets are byte
 //! offsets on character boundaries, `\n` line breaks.
 
+use std::ops::Range;
+
 /// The keys of the tablet symbol bar, in order. `"Tab"` indents.
 pub const SYMBOL_BAR: &[&str] = &[":", "(", ")", "[", "]", "{", "}", "=", "_", "Tab"];
 
@@ -12,6 +14,20 @@ pub struct Edit {
     pub text: String,
     pub start: usize,
     pub end: usize,
+}
+
+/// The one range of `before` that has to change to give `after`, and what goes there. An editor
+/// that is given only this keeps its caret, marks and undo history elsewhere.
+pub fn difference<'a>(before: &str, after: &'a str) -> (Range<usize>, &'a str) {
+    let prefix: usize = before.chars().zip(after.chars()).take_while(|(a, b)| a == b).map(|(a, _)| a.len_utf8()).sum();
+    let suffix: usize = before[prefix..]
+        .chars()
+        .rev()
+        .zip(after[prefix..].chars().rev())
+        .take_while(|(a, b)| a == b)
+        .map(|(a, _)| a.len_utf8())
+        .sum();
+    (prefix..before.len() - suffix, &after[prefix..after.len() - suffix])
 }
 
 /// Replaces the selection with `insert` and puts the caret behind it.
@@ -265,6 +281,15 @@ mod tests {
         {
             assert!(!is_complete(open), "{open:?}");
         }
+    }
+
+    #[test]
+    fn only_the_changed_middle_is_replaced() {
+        for (before, after) in [("abc", "abc"), ("", "x = 1"), ("aaaa", "aa"), ("ü = 1\n", "ö = 1\n"), ("a", "# a")] {
+            let (removed, added) = difference(before, after);
+            assert_eq!(format!("{}{added}{}", &before[..removed.start], &before[removed.end..]), after);
+        }
+        assert_eq!(difference("print(1)\n", "print(12)\n"), (7..7, "2"));
     }
 
     #[test]

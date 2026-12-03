@@ -152,9 +152,39 @@ fn string_length(rest: &str) -> Option<usize> {
     Some(rest.len())
 }
 
+/// The coloured pieces as UTF-16 ranges, which is how a browser counts. `tokens` must be in order.
+pub fn utf16_spans(code: &str, tokens: &[Token]) -> Vec<(u32, u32, TokenKind)> {
+    let (mut byte, mut units) = (0, 0);
+    let mut up_to = |at: usize| {
+        units += code.get(byte..at).map_or(0, |part| part.encode_utf16().count());
+        byte = at;
+        u32::try_from(units).unwrap_or(u32::MAX)
+    };
+    tokens
+        .iter()
+        .filter(|token| token.kind != TokenKind::Plain && token.start < token.end)
+        .map(|token| (up_to(token.start), up_to(token.end), token.kind))
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn spans_count_as_a_browser_does() {
+        // The emoji is one character of four bytes and two UTF-16 units.
+        let code = "s = '😀ü'  # ok\nif s: pass\n";
+        let units: Vec<u16> = code.encode_utf16().collect();
+        let spans: Vec<(String, TokenKind)> = utf16_spans(code, &tokens(code))
+            .into_iter()
+            .map(|(from, to, kind)| (String::from_utf16_lossy(&units[from as usize..to as usize]), kind))
+            .collect();
+        for (text, kind) in [("'😀ü'", TokenKind::Text), ("# ok", TokenKind::Comment), ("pass", TokenKind::Keyword)]
+        {
+            assert!(spans.contains(&(text.to_owned(), kind)), "{text}: {spans:?}");
+        }
+    }
 
     fn coloured(source: &str) -> Vec<(&str, TokenKind)> {
         tokens(source)

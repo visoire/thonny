@@ -7,6 +7,8 @@ __pycache__/
 /.claude/
 /.cursor/
 
-# Fetched by tools/fetch_pyodide.py, never committed.
+# Fetched by tools/fetch_pyodide.py and tools/fetch_codemirror.py, never committed.
 /web/vendor/pyodide/*
 !/web/vendor/pyodide/README.md
+/web/vendor/codemirror/*
+!/web/vendor/codemirror/README.md

@@ -867,41 +867,59 @@ button.link {
 
 /* ---- editor ---- */
 
+/* CodeMirror brings its own styles and puts them first in the page, so these rules win at the same
+   weight. */
 .editor {
     flex: 1;
     min-height: 0;
     display: flex;
+    flex-direction: column;
     background: var(--surface-sunken);
     font-family: var(--font-code);
     font-size: var(--code-size);
     line-height: var(--line-height);
 }
 
-.gutter {
-    overflow: hidden;
-    padding-top: var(--editor-pad);
+.editor .cm-editor {
+    flex: 1;
+    min-height: 0;
+    color: var(--text-normal);
+}
+
+.editor .cm-editor.cm-focused {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+.editor .cm-scroller {
+    font-family: inherit;
+    line-height: var(--line-height);
+}
+
+.editor .cm-content {
+    padding: var(--editor-pad) 0;
+    caret-color: var(--text-normal);
+    font-variant-ligatures: none;
+}
+
+.editor .cm-line {
+    padding: 0 var(--editor-pad);
+}
+
+.editor .cm-gutters {
     background: var(--surface-panel);
     border-right: 1px solid var(--line-divider);
+    color: var(--text-faint);
     user-select: none;
 }
 
-.line-number {
-    display: block;
-    width: 3.2em;
-    height: var(--line-height);
-    min-height: 0;
+.editor .cm-lineNumbers .cm-gutterElement {
+    min-width: 3.2em;
     padding: 0 8px 0 0;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    color: var(--text-faint);
-    font-family: inherit;
-    line-height: inherit;
-    text-align: right;
+    cursor: pointer;
 }
 
-.line-number.breakpoint,
-.line-number.breakpoint:hover {
+.editor .cm-lineNumbers .cm-gutterElement.cm-breakpoint {
     background: var(--status-bad-bg);
     color: var(--status-bad-fg);
     box-shadow: inset 4px 0 0 var(--status-bad);
@@ -909,41 +927,19 @@ button.link {
 
 /* A finger needs a wider target for breakpoints. The height stays that of a line of code. */
 @media (pointer: coarse) {
-    .line-number {
-        width: max(3.2em, 44px);
+    .editor .cm-lineNumbers .cm-gutterElement {
+        min-width: max(3.2em, 44px);
     }
 }
 
-.code-area {
-    position: relative;
-    flex: 1;
-    min-width: 0;
+.editor .cm-editor .cm-matchingBracket {
+    background: transparent;
+    box-shadow: 0 0 0 1px var(--status-good-border);
 }
 
-.under,
-.over {
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-    pointer-events: none;
-}
-
-/* The coloured text and the text area on top of it must match to the pixel: same font, padding
-   and wrapping, and no bold or italics in the colours. */
-.highlight,
-.editor textarea {
-    margin: 0;
-    padding: var(--editor-pad);
-    font: inherit;
-    letter-spacing: normal;
-    line-height: var(--line-height);
-    white-space: pre;
-    tab-size: 4;
-    font-variant-ligatures: none;
-}
-
-.highlight {
-    color: var(--text-normal);
+.editor .cm-editor .cm-nonmatchingBracket {
+    background: var(--status-bad-bg);
+    box-shadow: 0 0 0 1px var(--status-bad-border);
 }
 
 .tok-keyword {
@@ -974,53 +970,26 @@ button.link {
     color: var(--code-decorator);
 }
 
-.highlight mark {
+.editor mark {
     color: inherit;
     background: var(--status-info-bg);
     box-shadow: 0 0 0 1px var(--status-info-border);
     border-radius: 2px;
 }
 
-.highlight mark.after {
+.editor mark.after {
     background: var(--status-good-bg);
     box-shadow: 0 0 0 1px var(--status-good-border);
 }
 
-.highlight mark.error {
+.editor mark.error {
     background: var(--status-bad-bg);
     box-shadow: 0 0 0 1px var(--status-bad-border);
 }
 
-/* Its own letters are invisible; the caret and the selection are not. */
-.editor textarea {
-    position: relative;
-    display: block;
-    width: 100%;
-    height: 100%;
-    overflow: auto;
-    resize: none;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    color: transparent;
-    caret-color: var(--text-normal);
-}
-
-/* High contrast modes repaint text: show the text area's own and keep only the marks below. */
-@media (forced-colors: active) {
-    .editor textarea {
-        color: CanvasText;
-    }
-
-    .highlight,
-    .highlight span {
-        color: transparent;
-    }
-}
-
-/* Same font and size as the code, so "ch" and line heights match. */
-.expression-box {
-    position: absolute;
+/* The editor places it over the line of the expression. */
+.editor .cm-tooltip.expression-box {
+    z-index: 5;
     width: max-content;
     max-width: 90%;
     padding: 0 3px;

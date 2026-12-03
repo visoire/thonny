@@ -46,8 +46,8 @@ pub const MENUS: &[Menu] = &[
     menu!("Edit": Undo, Redo, -, SelectAll, Indent, Dedent, ToggleComment, -, Find, GoToLine),
     menu!("View": ToggleVariables, ToggleOutline, ToggleStack, ToggleAssistant, -, IncreaseFont, DecreaseFont, -,
         [themes], -, SimpleMode),
-    menu!("Run": Run, DebugNicer, DebugFaster, -, StepOver, StepInto, StepOut, Resume, RunToCursor, StepBack, -,
-        StopRestart, Interrupt, SendEof, ClearShell),
+    menu!("Run": Run, DebugNicer, DebugFaster, -, StepOver, StepInto, StepOut, Resume, RunToCursor, StepBack,
+        ToggleBreakpoint, -, StopRestart, Interrupt, SendEof, ClearShell),
     menu!("Help": About),
 ];
 

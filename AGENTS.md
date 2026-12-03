@@ -57,7 +57,7 @@ python -B -m unittest discover -s python/tests
 Set `THONNY_REQUIRE_PYTHON=1` so the integration tests fail instead of skipping without Python.
 
 Where JavaScript is allowed (browser APIs that cannot be reached otherwise): `web/sw.js`,
-`web/worker-bootstrap.js`, and later a small CodeMirror bridge. No logic belongs there.
+`web/worker-bootstrap.js` and `web/editor-bridge.js` (CodeMirror). No logic belongs there.
 
 The `craft-libs` crates stay at one `rev`; the egui and winit forks in `[patch.crates-io]` are
 copied from that revision's `Cargo.toml` and move with it, in a change of their own.

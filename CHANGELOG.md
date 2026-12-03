@@ -9,6 +9,25 @@ not of Thonny Desktop. The reference for behaviour is Thonny 5.0.1.
 
 ## [Unreleased]
 
+Tried only in Chromium on Windows, not on a real iPad, Safari or Firefox.
+
+### Added
+- Matching brackets are marked, and an opening bracket or quote brings its partner.
+- "Toggle breakpoint" in the Run menu, for the line with the caret.
+
+### Changed
+- The editor is CodeMirror 6 instead of a plain text area. Each open file keeps its own undo history
+  and scroll position while you change between files.
+- Syntax colours for programs up to about 200 000 bytes (before: 40 000).
+- The first visit loads the editor's modules, about 300 KB compressed. Building needs
+  `python tools/fetch_codemirror.py`.
+- README and NOTICE say that the name "Thonny" is used with the permission of Thonny's maintainer,
+  Aivar Annamaa. The project remains unaffiliated.
+
+### Fixed
+- The Outline panel made typing very slow in long programs: it counted the lines from the start of
+  the file again for every class and function.
+
 ## [0.1.0-alpha.4] – 2026-12-03
 
 The app is on the web, and fixes from a review of 0.1.0-alpha.3 against Thonny. Still pre-alpha.

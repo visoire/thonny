@@ -31,6 +31,19 @@ class ServiceWorkerTest(unittest.TestCase):
         self.assertEqual(sorted(re.findall(r'"(\w+)"', kept)), modules)
         self.assertEqual(sorted(shipped), modules)
 
+    def test_the_editor_modules_fetched_are_the_ones_imported_and_kept_offline(self):
+        fetched = sorted(re.findall(r'"dist/index\.js", "([\w-]+)\.js"|"[\w/-]+\.js", "([\w-]+)\.js",\n',
+                                    read("tools", "fetch_codemirror.py")))
+        fetched = sorted(first or second for first, second in fetched)
+        worker = read("web", "sw.js")
+        kept = re.search(r"\.\.\.\[([^\]]*)\]\.map\(\(name\) => `vendor/codemirror/", worker)[1]
+        self.assertEqual(sorted(re.findall(r'"([\w-]+)"', kept)), fetched)
+        imported = re.findall(r'from "\./vendor/codemirror/([\w-]+)\.js"', read("web", "editor-bridge.js"))
+        self.assertTrue(imported)
+        self.assertEqual(sorted(set(imported) - set(fetched)), [])
+        self.assertIn('"editor-bridge.js"', worker)
+        self.assertIn('href="editor-bridge.js"', read("web", "index.html"))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -2,6 +2,7 @@
 //! protocol messages to the Pyodide worker.
 
 mod browser;
+mod codemirror;
 mod ide;
 mod runtime;
 mod ui;

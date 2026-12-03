@@ -149,3 +149,12 @@ pub fn watch_viewport(resized: impl Fn(f64) + 'static) {
     // Lives as long as the page.
     listener.forget();
 }
+
+/// Hears every key before the element it is typed into does. The listener lives as long as the
+/// page.
+pub fn capture_keys(pressed: impl Fn(web_sys::KeyboardEvent) + 'static) {
+    let listener = Closure::<dyn Fn(web_sys::KeyboardEvent)>::new(pressed);
+    let callback = listener.as_ref().unchecked_ref();
+    let _ = window().add_event_listener_with_callback_and_bool("keydown", callback, true);
+    listener.forget();
+}

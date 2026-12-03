@@ -15,13 +15,15 @@ use thonny_app::keymap::Pressed;
 use thonny_app::{CommandId, Layout, LayoutClass, PanelId, Region, Theme, command_for};
 use wasm_bindgen::JsCast;
 
+use crate::browser;
 use crate::ide::{Ide, MAX_FILE_BYTES};
 
 #[component]
 pub fn App() -> impl IntoView {
     let ide = Ide::new();
 
-    let handle = window_event_listener(ev::keydown, move |event| {
+    // Before the editor sees the key: the keymap in `thonny-app` decides, not CodeMirror's.
+    browser::capture_keys(move |event| {
         let (key, code) = (event.key(), event.code());
         let pressed = Pressed {
             key: &key,
@@ -40,13 +42,13 @@ pub fn App() -> impl IntoView {
             }
             // Also when disabled: Ctrl+R must not reload the page and lose a running program.
             event.prevent_default();
+            event.stop_propagation();
             // Nothing happens behind an open dialog.
             if !ide.about.get_untracked().is_some_and(|dialog| dialog.open()) {
                 ide.execute(command);
             }
         }
     });
-    on_cleanup(move || handle.remove());
 
     Effect::new(move |_| {
         let (theme, language) = ide.settings.with(|settings| (settings.theme, settings.language));
@@ -210,7 +212,7 @@ fn narrow(ide: Ide, layout: Memo<Layout>) -> impl IntoView {
 
 fn frame(ide: Ide, panel: PanelId) -> impl IntoView {
     let body = match panel {
-        // A new text area per file, so that undo never reaches into another file.
+        // A new component per file; the editor keeps one undo history for each.
         PanelId::Editor => (move || {
             ide.active_file.track();
             view! { <editor::Editor ide/> }

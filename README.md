@@ -7,8 +7,8 @@ as a web app that also runs on tablets, with a native shell planned.
 Stand: **teilweise produktiv / pre-alpha**. Ein frühes Fundament, **keine 1:1-Kopie** von Thonny
 Desktop und noch nicht für den Unterricht freigegeben.*
 
-**This is not the Thonny project** and is not affiliated with or endorsed by it. The name is
-provisional and will be agreed with Thonny's maintainer, or changed.
+**This is not the Thonny project** and is not affiliated with or endorsed by it. The name
+"Thonny" is used for this web version with the permission of Thonny's maintainer, Aivar Annamaa.
 
 **Try it:** <https://visoire.github.io/thonny/> — pre-alpha, for looking and testing, not yet for
 lessons.
@@ -30,6 +30,9 @@ licences and status.
 Tried in a Chromium browser on Windows, and covered by unit tests where the logic is in Rust or
 Python:
 
+- A code editor (CodeMirror 6): line numbers that set breakpoints, matching and self-closing
+  brackets, undo that survives changing files while they stay open, syntax colours for programs up
+  to about 200 000 bytes.
 - Writing a program, Run (`F5`), output, error report, Stop (also in an endless loop; during
   debugging and at `input()` without loading Python again), Interrupt (`Ctrl+C`), which keeps what
   Python knows.
@@ -43,7 +46,7 @@ Python:
 - Hints for common errors.
 - `turtle` graphics in a panel (drawing only: no keyboard or mouse events).
 - Indent, dedent, comment on and off, automatic indentation after `:`.
-- Simple and regular mode, light and dark theme, code font size, syntax colours.
+- Simple and regular mode, light and dark theme, code font size.
 - Thirteen interface languages: English, German, French, Dutch, Luxembourgish, Spanish, Portuguese
   (Brazil), Italian, Chinese (simplified and traditional), Czech, Russian, Polish. Made with AI help
   and not yet checked by native speakers; Python's own messages stay in English.
@@ -52,11 +55,10 @@ Python:
 
 ### Not there yet
 
-A real code editor (it is still a plain text area with colours laid under it, and undo is lost when
-you change files), completion, "faster" debugging, a window per function call, heap view, object
-inspector, plotter, packages, MicroPython devices, folders and files that are not text, a usable
-desktop app. Offline use is not promised yet. **Nothing has been tried on a real iPad, on Safari or
-on Firefox.**
+Completion, "faster" debugging, a window per function call, heap view, object inspector, plotter,
+packages, MicroPython devices, folders and files that are not text, a usable desktop app. Offline
+use is not promised yet. **Nothing has been tried on a real iPad, on Safari or on Firefox**, so
+neither has selecting and typing in the editor with a finger.
 The full list is in [ROADMAP.md](ROADMAP.md).
 
 ## Privacy
@@ -78,9 +80,9 @@ crates/app        commands, menus, shortcuts, settings, panel layout, texts, she
 crates/web        browser shell (Leptos, WebAssembly)
 crates/desktop    native shell (craft-ui), feature "gui"
 python/thonny_rt  the code that runs inside Python (CPython and Pyodide)
-web/              page, service worker, Pyodide worker, styles
+web/              page, service worker, Pyodide worker, editor bridge, styles
 tests/corpus      sample programs used by the tests
-tools/            fetch Pyodide, write third-party notices
+tools/            fetch Pyodide and CodeMirror, write third-party notices
 ```
 
 ## Build and test
@@ -98,14 +100,18 @@ cargo check -p thonny-desktop --features gui
 Run the web app:
 
 ```sh
-python tools/fetch_pyodide.py   # once: Python for the browser, about 13 MB
+python tools/fetch_pyodide.py     # once: Python for the browser, about 13 MB
+python tools/fetch_codemirror.py  # once, and after changing a version there: the editor, under 1 MB
 cd web
-trunk serve                     # http://127.0.0.1:8765
+trunk serve                       # http://127.0.0.1:8765
 ```
 
 On its first build Trunk downloads the `wasm-bindgen` tool that matches the locked version, and on
 its first release build also `wasm-opt`. Without Pyodide the app starts and says that Python is not
-available.
+available; without CodeMirror the build stops. No Node and no bundler is needed: the script takes
+pinned packages from the npm registry, checks their hashes and keeps one module and the licence of
+each in `web/vendor/codemirror/`. The modules are served as published, not minified: about 1.2 MB,
+300 KB compressed.
 
 `trunk build --release` writes the static site to `web/dist`. It can be served from any folder
 over HTTPS or from `localhost`. `input()` and debugging need cross-origin isolation: send
@@ -120,7 +126,8 @@ every push to `main`.
 
 Thonny's desktop keys work (`F5` run, `Ctrl+F5` debug, `F6` step over, `F7` step into, `F8` resume,
 `Ctrl+F8` run to cursor, `Ctrl+B` step back, `Ctrl+F2` stop). Also `Ctrl+F` find, `Ctrl+G` go to
-line, `Ctrl+Shift+S` save as (`⌘` on Apple keyboards) and `Ctrl+C` interrupt. On iPad and Mac,
+line, `Ctrl+Shift+S` save as (`⌘` on Apple keyboards) and `Ctrl+C` interrupt. In the editor, `Tab`
+indents; press `Escape` first to move on with `Tab`. On iPad and Mac,
 `⌃5`–`⌃8` stand in for the function keys, because on a German Apple keyboard `⌥5`–`⌥9` type
 `[ ] | { }`. The menus and the Help dialog show the shortcuts.
 
@@ -131,7 +138,8 @@ directed and published by the maintainer. It has not had an independent human co
 
 References: Thonny 5.0.1 (behaviour; the tracer is derived from it, see [NOTICE](NOTICE)),
 craft-libs (design tokens, rules, desktop widgets), and for ideas only, without copying code,
-WebTigerPython, pyide and Structorizer Web. Tools: Rust, Leptos, Trunk, Pyodide, Python.
+WebTigerPython, pyide and Structorizer Web. Tools: Rust, Leptos, Trunk, CodeMirror, Pyodide,
+Python.
 
 ## Licence
 

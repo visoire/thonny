@@ -22,7 +22,7 @@ possible.
 | E8 | MicroPython devices over the raw-paste REPL: serial natively, WebSerial/WebUSB in Chromium. | Safari has neither (to verify per release); the UI must say so. |
 | E9 | `input()` and stepping block on `SharedArrayBuffer` and `Atomics.wait`; where a host cannot send the isolation headers, a service worker adds them. | Works on static hosting. |
 | E10 | Licence MIT OR Apache-2.0. | Compatible with Thonny and craft-libs. |
-| E11 | The product name is open (D1): "Thonny" only with its maintainer's agreement. | Avoid confusion with the original. |
+| E11 | The web version is called "Thonny", with the permission of Thonny's maintainer, Aivar Annamaa (D1, recorded 2026-12-03). It says that it is not affiliated. | Familiar to users; the disclaimer avoids confusion with the original. |
 
 ## How debugging works
 
@@ -38,7 +38,9 @@ back therefore never involves Python, and the rules are tested without a UI.
   `coi-serviceworker` file.
 - Without isolation there is no synchronous-XHR fallback yet: programs without `input()` run, and
   `input()` and debugging report why they cannot.
-- The editor is a plain text area until CodeMirror 6 arrives.
+- CodeMirror 6 is reached through `web/editor-bridge.js`. It is not bundled: its published ES
+  modules are served as they are, with the import paths rewritten by `tools/fetch_codemirror.py`,
+  so the build needs no Node. Colours still come from the Rust tokenizer.
 - `plan.md` lists F8 as "step out". In Thonny 5.0.1 F8 resumes and step out has no default key;
   the keymap follows Thonny.
 

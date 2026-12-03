@@ -19,12 +19,12 @@ Windows. Nothing here has been tried on a real iPad, Safari or Firefox.
 | Run, Stop/Restart, Interrupt, EOF | done | Interrupt during debugging |
 | Shell with `input()`, several lines, history | done | squeezing long output, links in tracebacks |
 | Debugger by expression, step back, run to cursor | done | comparison with Thonny's own steps |
-| Breakpoints | done | an easier target than a line number for fingers |
+| Breakpoints | done | an easier target than a line number for fingers (the Run menu has "Toggle breakpoint" for the caret's line) |
 | "Faster" debugger | missing | |
 | Stepping into your own modules | done | |
 | A window per function call | missing | shown as cards in the Stack panel |
 | Variables, call stack | done | |
-| Editor | partly | CodeMirror, bracket matching, completion, call tips, undo per file |
+| Editor | partly | completion, call tips, folding, error line while typing |
 | Several files, own modules, data files | partly | folders, binary files, opening a ZIP |
 | Find and replace, go to line | done | regular expressions, whole words |
 | Outline | done | folding, sorting |
@@ -57,9 +57,9 @@ Priority: **A** = needed for a lesson, **B** = useful, **C** = rare or niche.
   the results; same for an old school PC at 1366×768.
 - **A** Offline use: in Chromium all files are kept once Python has loaded, and the app then starts
   without its server. Test in flight mode on an iPad. Until then it is not promised.
-- **A** Replace the plain text area by CodeMirror 6 (reliable touch selection, undo that survives
-  changing files, colours for large files). Needs a small JavaScript bridge. Until then, check that
-  the colours stay exactly under the text on Safari.
+- **A** The editor is CodeMirror 6 (since after 0.1.0-alpha.4), tried only in Chromium on Windows
+  with mouse and keyboard. Try selecting, copying, the on-screen keyboard and dictation on an iPad,
+  and German hardware keyboards.
 - **A** Browser tests (Chromium and WebKit) in CI for run, `input()`, debugging, Stop, files and
   data safety.
 - **B** Automatic check that stored files survive reload, crash and update.
@@ -74,9 +74,12 @@ Priority: **A** = needed for a lesson, **B** = useful, **C** = rare or niche.
   file the program deletes stays in the editor.
 - **B** Folders and files that are not text (today they are left out, and the shell says so).
 - **B** Keep files in the browser's own file system (OPFS) for more room than browser storage.
-- **B** Auto-closing brackets, matching bracket highlight, error line while typing.
-- **B** The plain editor recolours the whole file at every key, and every key stores all files:
-  measure on an old PC and an iPad with long programs.
+- **B** Mark an error line while typing.
+- **B** Every key copies the whole program, colours it again (up to about 200 000 bytes), rebuilds
+  the outline and stores all files: measure on an old PC and an iPad with long programs.
+- **C** Minify the editor's modules (about 1.2 MB, 300 KB compressed) without adding Node to the
+  build.
+- **C** Undo history of a file is lost when it is closed or the page is reloaded.
 - **B** Completion (`Ctrl+Space`) and call tips.
 - **C** Cut, copy and paste in the Edit menu.
 - **C** Sharing a program as a link (the code stays in the part of the address that is not sent).
@@ -128,8 +131,7 @@ Priority: **A** = needed for a lesson, **B** = useful, **C** = rare or niche.
 
 ## Project
 
-- **A** Name: "Thonny" needs the agreement of its maintainer, Aivar Annamaa, or the project gets
-  its own name. This is **open although the site is now public**: ask before telling others about
-  it. Until then it stays pre-alpha and says it is not affiliated.
+- Name: settled. Thonny's maintainer, Aivar Annamaa, permits "Thonny" for this web version
+  (recorded 2026-12-03). The project still says that it is not affiliated.
 - **B** `SECURITY.md`, `CONTRIBUTING.md`, privacy page for schools.
 - **B** Generate the colour tokens from `craft-theme` instead of copying them.

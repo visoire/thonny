@@ -1,6 +1,7 @@
 This repository is licensed under MIT OR Apache-2.0, at your option.
 It builds on the work below. This project is not affiliated with or endorsed by
-the Thonny project.
+the Thonny project. The name "Thonny" is used for this web version with the
+permission of Thonny's maintainer, Aivar Annamaa.
 
 -------------------------------------------------------------------------------
 Thonny 5.0.1  (https://thonny.org)
@@ -53,3 +54,8 @@ Not part of this repository
 Pyodide (https://pyodide.org, MPL-2.0) is fetched by tools/fetch_pyodide.py and
 served alongside the app. A distribution that includes it must include its
 licence.
+
+CodeMirror 6 and Lezer (https://codemirror.net, MIT, Copyright (c) Marijn
+Haverbeke and others), with style-mod, w3c-keyname, crelt and find-cluster-break,
+are fetched by tools/fetch_codemirror.py and served alongside the app. The script
+puts each licence beside the modules.

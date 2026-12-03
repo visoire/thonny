@@ -81,6 +81,7 @@ commands! {
     Resume => ("resume", "Resume", "Resume", true),
     RunToCursor => ("run_to_cursor", "Run to cursor", "To cursor", true),
     StepBack => ("step_back", "Step back", "Back", true),
+    ToggleBreakpoint => ("toggle_breakpoint", "Toggle breakpoint", "Breakpoint", true),
     StopRestart => ("stop_restart", "Stop/Restart backend", "Stop", true),
     Interrupt => ("interrupt", "Interrupt execution", "Interrupt", true),
     SendEof => ("send_eof", "Send EOF", "EOF", true),

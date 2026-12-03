@@ -1,6 +1,6 @@
 //! The page's state and the one place where commands are carried out.
 
-use std::collections::{BTreeSet, HashMap};
+use std::collections::BTreeSet;
 use std::time::Duration;
 
 use leptos::ev;
@@ -19,6 +19,7 @@ use thonny_protocol::{Command, DebugMode, DebugState, Draw, Event, ExceptionInfo
 use wasm_bindgen::JsCast;
 
 use crate::browser;
+use crate::codemirror::{self, CodeEditor};
 use crate::runtime::{Message, Runtime};
 
 const FILES_KEY: &str = "thonny.files";
@@ -28,7 +29,7 @@ const BROKEN_KEY: &str = "thonny.files.broken";
 const OLD_CODE_KEY: &str = "thonny.code";
 const OLD_NAME_KEY: &str = "thonny.filename";
 const SETTINGS_KEY: &str = "thonny.settings";
-/// Larger files would freeze the plain text editor.
+/// Larger files would make the browser slow and fill its storage.
 pub const MAX_FILE_BYTES: f64 = 1_000_000.0;
 /// Output is drawn at most this often, so a printing loop leaves time for the Stop button.
 const REDRAW_AFTER: Duration = Duration::from_millis(30);
@@ -59,15 +60,6 @@ pub struct DebugView {
 pub enum Focus {
     Editor,
     Shell,
-}
-
-/// Where the caret and the view were in a file when another one was chosen.
-#[derive(Clone, Copy, Debug)]
-pub struct Place {
-    pub start: u32,
-    pub end: u32,
-    pub left: i32,
-    pub top: i32,
 }
 
 /// The find bar. It lives here so that it stays while files change under it.
@@ -113,11 +105,12 @@ pub struct Ide {
     pub tab: RwSignal<PanelId>,
     pub layout: RwSignal<LayoutClass>,
     pub focus: RwSignal<Focus>,
-    pub editor: NodeRef<html::Textarea>,
+    editor: StoredValue<Option<CodeEditor>, LocalStorage>,
+    /// After Escape the next Tab leaves the editor, so the keyboard is never trapped.
+    pub tab_leaves: StoredValue<bool>,
     pub shell_input: NodeRef<html::Textarea>,
     pub file_input: NodeRef<html::Input>,
     pub about: NodeRef<html::Dialog>,
-    places: StoredValue<HashMap<u64, Place>>,
     /// What Python was given last, to tell its changes from the user's.
     sent: StoredValue<Vec<SourceFile>>,
 
@@ -166,11 +159,11 @@ impl Ide {
             tab: RwSignal::new(PanelId::Shell),
             layout: RwSignal::new(LayoutClass::Wide),
             focus: RwSignal::new(Focus::Editor),
-            editor: NodeRef::new(),
+            editor: StoredValue::new_local(None),
+            tab_leaves: StoredValue::new(false),
             shell_input: NodeRef::new(),
             file_input: NodeRef::new(),
             about: NodeRef::new(),
-            places: StoredValue::new(HashMap::new()),
             sent: StoredValue::new(Vec::new()),
             redraw_pending: StoredValue::new(false),
             repaint_pending: StoredValue::new(false),
@@ -285,12 +278,18 @@ impl Ide {
             C::ToggleComment => self.edit(editing::toggle_comment),
             C::Indent => self.edit(editing::indent),
             C::Dedent => self.edit(editing::dedent),
-            C::Undo => self.history("undo"),
-            C::Redo => self.history("redo"),
-            C::SelectAll => {
-                if let Some(area) = self.editor.get_untracked() {
-                    let _ = area.focus();
-                    area.select();
+            C::Undo => self.in_editor(|editor| {
+                editor.focus();
+                editor.undo();
+            }),
+            C::Redo => self.in_editor(|editor| {
+                editor.focus();
+                editor.redo();
+            }),
+            C::SelectAll => self.in_editor(CodeEditor::select_all),
+            C::ToggleBreakpoint => {
+                if let Some(line) = self.cursor_line() {
+                    self.toggle_breakpoint(line);
                 }
             }
             C::Find => self.open_search(),
@@ -403,45 +402,60 @@ impl Ide {
         self.edit(move |code, start, end| editing::insert(code, start, end, &insert));
     }
 
-    /// Applies a text rule to the editor's selection, keeping the browser's undo history.
-    pub fn edit(self, rule: impl FnOnce(&str, usize, usize) -> Edit) {
-        let Some(area) = self.editor.get_untracked() else { return };
-        if area.read_only() {
-            return;
+    /// The one editor of the app, made when it is first shown.
+    pub fn code_editor(self) -> CodeEditor {
+        if let Some(editor) = self.editor.get_value() {
+            return editor;
         }
-        let before = area.value();
-        let selection = |units: Result<Option<u32>, wasm_bindgen::JsValue>| {
-            byte_offset_of_utf16(&before, units.ok().flatten().unwrap_or(0) as usize)
-        };
-        let edit = rule(&before, selection(area.selection_start()), selection(area.selection_end()));
-        let _ = area.focus();
-        replace_changed(&area, &before, &edit.text);
-        let start = utf16_offset(&edit.text, edit.start) as u32;
-        let end = utf16_offset(&edit.text, edit.end) as u32;
-        let _ = area.set_selection_range(start, end);
-        self.set_code(area.value());
+        let editor = codemirror::create(self);
+        self.editor.set_value(Some(editor.clone()));
+        editor
     }
 
-    /// Undo and redo are the text area's own.
-    fn history(self, command: &str) {
-        if let Some(area) = self.editor.get_untracked() {
-            let _ = area.focus();
-            run_editing_command(command, "");
-            self.set_code(area.value());
+    /// Does something with the editor, if it has been shown yet.
+    fn in_editor(self, act: impl FnOnce(&CodeEditor)) {
+        if let Some(editor) = self.editor.get_value() {
+            act(&editor);
         }
+    }
+
+    /// The editor while it is on screen, with its text and the selected byte range.
+    fn on_screen(self) -> Option<(CodeEditor, String, usize, usize)> {
+        let editor = self.editor.get_value()?;
+        let code = editor.text()?;
+        let selection = editor.selection();
+        let at = |end: u32| byte_offset_of_utf16(&code, selection.get(end).as_f64().unwrap_or(0.0) as usize);
+        let (start, end) = (at(0), at(1));
+        Some((editor, code, start, end))
+    }
+
+    /// Applies a text rule to the editor's selection, as one step of its undo history.
+    pub fn edit(self, rule: impl FnOnce(&str, usize, usize) -> Edit) {
+        if self.status.get_untracked() == RuntimeStatus::Debugging {
+            return;
+        }
+        let Some((editor, before, start, end)) = self.on_screen() else { return };
+        let edit = rule(&before, start, end);
+        let (removed, added) = editing::difference(&before, &edit.text);
+        let units = |text: &str, at: usize| utf16_offset(text, at) as u32;
+        editor.focus();
+        editor.change(
+            units(&before, removed.start),
+            units(&before, removed.end),
+            added,
+            units(&edit.text, edit.start),
+            units(&edit.text, edit.end),
+            false,
+        );
     }
 
     fn open_search(self) {
         // What is selected is usually what is looked for.
-        if let Some(area) = self.editor.get_untracked() {
-            let code = area.value();
-            let at = |units: Result<Option<u32>, wasm_bindgen::JsValue>| {
-                byte_offset_of_utf16(&code, units.ok().flatten().unwrap_or(0) as usize)
-            };
-            let (start, end) = (at(area.selection_start()), at(area.selection_end()));
-            if start < end && !code[start..end].contains('\n') {
-                self.search.needle.set(code[start..end].to_owned());
-            }
+        if let Some((_, code, start, end)) = self.on_screen()
+            && start < end
+            && !code[start..end].contains('\n')
+        {
+            self.search.needle.set(code[start..end].to_owned());
         }
         self.search.open.set(true);
         // The field appears with the next frame.
@@ -461,8 +475,8 @@ impl Ide {
             && file == self.active_file.get_untracked()
         {
             self.select_range(start, end);
-        } else if let Some(area) = self.editor.get_untracked() {
-            let _ = area.focus();
+        } else {
+            self.in_editor(CodeEditor::focus);
         }
     }
 
@@ -518,23 +532,13 @@ impl Ide {
     }
 
     fn caret(self) -> Option<usize> {
-        let area = self.editor.get_untracked()?;
-        Some(byte_offset_of_utf16(&area.value(), area.selection_start().ok()?? as usize))
+        self.on_screen().map(|(_, _, start, _)| start)
     }
 
     /// Selects a byte range of the file in the editor and brings it into view.
     fn select_range(self, start: usize, end: usize) {
-        let Some(area) = self.editor.get_untracked() else { return };
-        let code = area.value();
-        let _ = area.focus();
-        let _ = area.set_selection_range(utf16_offset(&code, start) as u32, utf16_offset(&code, end) as u32);
-        // With more lines than fit, the scroll height is that of all lines.
-        if area.scroll_height() > area.client_height() {
-            let line = code[..start].matches('\n').count() as f64;
-            let height = f64::from(area.scroll_height()) / (code.matches('\n').count() + 1) as f64;
-            let top = line * height - f64::from(area.client_height()) / 2.0;
-            area.set_scroll_top(top.max(0.0) as i32);
-        }
+        let Some((editor, code, ..)) = self.on_screen() else { return };
+        editor.select(utf16_offset(&code, start) as u32, utf16_offset(&code, end) as u32);
     }
 
     fn ask_for_line(self) {
@@ -558,7 +562,7 @@ impl Ide {
             return;
         }
         self.select_file(id);
-        // Another file means another text area, which appears with the next frame.
+        // Another file means another editor view, which appears with the next frame.
         request_animation_frame(move || request_animation_frame(show));
     }
 
@@ -566,31 +570,8 @@ impl Ide {
         self.workspace.update(|files| files.set_text(text));
     }
 
-    /// Remembers caret and view of the file on screen before another one takes its place.
-    fn remember_place(self) {
-        let Some(area) = self.editor.get_untracked() else { return };
-        let at = |units: Result<Option<u32>, wasm_bindgen::JsValue>| units.ok().flatten().unwrap_or(0);
-        let place = Place {
-            start: at(area.selection_start()),
-            end: at(area.selection_end()),
-            left: area.scroll_left(),
-            top: area.scroll_top(),
-        };
-        let file = self.active_file.get_untracked();
-        self.places.update_value(|places| {
-            places.insert(file, place);
-        });
-    }
-
-    /// Where the file in the editor was left.
-    pub fn place(self) -> Option<Place> {
-        let file = self.active_file.get_untracked();
-        self.places.with_value(|places| places.get(&file).copied())
-    }
-
     pub fn select_file(self, id: u64) {
         if self.active_file.get_untracked() != id {
-            self.remember_place();
             self.workspace.update(|files| files.select(id));
         }
     }
@@ -609,7 +590,6 @@ impl Ide {
         {
             return;
         }
-        self.remember_place();
         let mut refused = None;
         self.workspace.update(|files| refused = files.open(&name, text).err());
         self.exception.set(None);
@@ -619,7 +599,6 @@ impl Ide {
     }
 
     fn new_file(self) {
-        self.remember_place();
         let mut refused = None;
         self.workspace.update(|files| refused = files.new_file().err());
         if let Some(error) = refused {
@@ -638,9 +617,6 @@ impl Ide {
         if loses_work && !browser::confirm(&format!("{name}: {}", untrack(|| self.text(question)))) {
             return;
         }
-        self.places.update_value(|places| {
-            places.remove(&id);
-        });
         self.workspace.update(Workspace::close);
         self.exception.set(None);
     }
@@ -718,10 +694,8 @@ impl Ide {
     }
 
     fn cursor_line(self) -> Option<u32> {
-        let area = self.editor.get_untracked()?;
-        let code = area.value();
-        let at = byte_offset_of_utf16(&code, area.selection_start().ok()?? as usize);
-        u32::try_from(code[..at].matches('\n').count() + 1).ok()
+        let (_, code, start, _) = self.on_screen()?;
+        u32::try_from(code[..start].matches('\n').count() + 1).ok()
     }
 
     fn current_breakpoints(self) -> Breakpoints {
@@ -1046,33 +1020,6 @@ fn load_workspace() -> (Workspace, bool) {
     let files = browser::load(OLD_CODE_KEY)
         .map(|code| Workspace::from_single(&browser::load(OLD_NAME_KEY).unwrap_or_default(), &code));
     (files.unwrap_or_default(), false)
-}
-
-/// Replaces only the changed middle, through the editing command that records undo.
-fn replace_changed(area: &web_sys::HtmlTextAreaElement, before: &str, after: &str) {
-    let prefix: usize = before.chars().zip(after.chars()).take_while(|(a, b)| a == b).map(|(a, _)| a.len_utf8()).sum();
-    let suffix: usize = before[prefix..]
-        .chars()
-        .rev()
-        .zip(after[prefix..].chars().rev())
-        .take_while(|(a, b)| a == b)
-        .map(|(a, _)| a.len_utf8())
-        .sum();
-    let removed = prefix..before.len() - suffix;
-    let added = &after[prefix..after.len() - suffix];
-    if removed.is_empty() && added.is_empty() {
-        return;
-    }
-    let _ =
-        area.set_selection_range(utf16_offset(before, removed.start) as u32, utf16_offset(before, removed.end) as u32);
-    if added.is_empty() {
-        run_editing_command("delete", "");
-    } else {
-        insert_at_caret(added);
-    }
-    if area.value() != after {
-        area.set_value(after);
-    }
 }
 
 /// Types into the focused field.

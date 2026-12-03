@@ -17,9 +17,14 @@ pub fn outline(source: &str) -> Vec<Definition> {
     let mut found = Vec::new();
     // The indentation of each definition the current one may lie in.
     let mut around: Vec<usize> = Vec::new();
+    // The lines are counted as the definitions are passed, so that the text is gone over once.
+    let (mut counted, mut line, mut line_start) = (0, 1_u32, 0);
     for token in tokens(source).into_iter().filter(|token| token.kind == TokenKind::Definition) {
-        let before = &source[..token.start];
-        let line_start = before.rfind('\n').map_or(0, |at| at + 1);
+        for (at, _) in source[counted..token.start].match_indices('\n') {
+            line = line.saturating_add(1);
+            line_start = counted + at + 1;
+        }
+        counted = token.start;
         let head = &source[line_start..token.start];
         let indent = head.len() - head.trim_start().len();
         while around.last().is_some_and(|outer| *outer >= indent) {
@@ -28,7 +33,7 @@ pub fn outline(source: &str) -> Vec<Definition> {
         found.push(Definition {
             name: source[token.start..token.end].to_owned(),
             is_class: head.trim_start().starts_with("class"),
-            line: u32::try_from(before.matches('\n').count() + 1).unwrap_or(u32::MAX),
+            line,
             depth: around.len(),
         });
         around.push(indent);

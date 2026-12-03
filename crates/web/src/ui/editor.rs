@@ -1,49 +1,20 @@
-//! A plain text area with line numbers, the focus highlight and the expression box laid under and
-//! over it. Phase 1 replaces the text area with CodeMirror 6; the rules stay in `thonny-app`.
+//! The editor panel: the file tabs, the find bar, and what CodeMirror is given to show: text,
+//! colours, breakpoints, the marked place and the expression box. The rules stay in `thonny-app`.
 
 use leptos::ev;
 use leptos::prelude::*;
-use thonny_app::highlight::{Token, TokenKind, tokens};
+use thonny_app::highlight::{tokens, utf16_spans};
 use thonny_app::search::matches;
 use thonny_app::{CommandId, RuntimeStatus, editing};
-use thonny_debugger::position::byte_offset;
+use thonny_debugger::position::{byte_offset, utf16_offset};
 use thonny_debugger::{SegmentKind, expression_box};
 use thonny_protocol::Frame;
-use wasm_bindgen::JsCast;
 
-use crate::ide::{Focus, Ide};
+use crate::codemirror::colour_of;
+use crate::ide::Ide;
 
-const TAB_WIDTH: usize = 4;
 /// Longer programs stay uncoloured, so that typing in them stays quick.
-const COLOUR_UP_TO_BYTES: usize = 40_000;
-
-fn token_class(kind: TokenKind) -> Option<&'static str> {
-    Some(match kind {
-        TokenKind::Plain => return None,
-        TokenKind::Keyword => "tok-keyword",
-        TokenKind::Builtin => "tok-builtin",
-        TokenKind::Definition => "tok-definition",
-        TokenKind::Number => "tok-number",
-        TokenKind::Text => "tok-text",
-        TokenKind::Comment => "tok-comment",
-        TokenKind::Decorator => "tok-decorator",
-    })
-}
-
-/// The coloured pieces of `code` between two byte offsets.
-fn pieces(code: &str, tokens: &[Token], from: usize, to: usize) -> impl IntoView + use<> {
-    tokens
-        .iter()
-        .filter(|token| token.start < to && token.end > from)
-        .map(|token| {
-            let text = code[token.start.max(from)..token.end.min(to)].to_owned();
-            match token_class(token.kind) {
-                Some(class) => view! { <span class=class>{text}</span> }.into_any(),
-                None => text.into_any(),
-            }
-        })
-        .collect_view()
-}
+const COLOUR_UP_TO_BYTES: usize = 200_000;
 
 /// The active frame, when it runs the program in the editor.
 fn active_frame(ide: Ide) -> Option<Frame> {
@@ -51,12 +22,6 @@ fn active_frame(ide: Ide) -> Option<Frame> {
     ide.debug.with(|debug| {
         debug.state.as_ref().and_then(|state| state.top()).filter(|frame| frame.filename == filename).cloned()
     })
-}
-
-/// Columns on screen before byte offset `offset` of its line.
-fn screen_column(source: &str, offset: usize) -> usize {
-    let line = source[..offset].rsplit('\n').next().unwrap_or("");
-    line.chars().fold(0, |column, c| if c == '\t' { (column / TAB_WIDTH + 1) * TAB_WIDTH } else { column + 1 })
 }
 
 /// One tab per open file.
@@ -196,214 +161,157 @@ pub fn FindBar(ide: Ide) -> impl IntoView {
     }
 }
 
+/// Python files and files without an ending are coloured and typed as Python; data files are not.
+fn is_python(name: &str) -> bool {
+    name.ends_with(".py") || name.ends_with(".pyw") || !name.contains('.')
+}
+
+/// The UTF-16 position of a byte offset, as the editor counts.
+fn units(code: &str, at: usize) -> u32 {
+    u32::try_from(utf16_offset(code, at)).unwrap_or(u32::MAX)
+}
+
+/// The part of the program to mark: the match found, the focus of the debug step, or the line of
+/// an error. With it, whether to bring it into view.
+fn marked_place(ide: Ide, code: &str, name: &str) -> (usize, usize, &'static str, bool) {
+    let file = ide.active_file.get();
+    let found = ide
+        .search
+        .current
+        .get()
+        .filter(|(of, start, end)| *of == file && start < end && code.get(*start..*end).is_some());
+    let frame = active_frame(ide);
+    let failed_line = ide.exception.with(|exception| {
+        exception.as_ref().filter(|error| error.filename.as_deref() == Some(name)).and_then(|error| error.line)
+    });
+    if let Some((_, start, end)) = found {
+        return (start, end, "focus found", true);
+    }
+    if let Some(frame) = frame {
+        let start = byte_offset(code, frame.focus.line, frame.focus.col);
+        let end = byte_offset(code, frame.focus.end_line, frame.focus.end_col);
+        let class = if frame.event.is_after() { "focus after" } else { "focus" };
+        return start.zip(end).map_or((0, 0, "", false), |(start, end)| (start, end, class, true));
+    }
+    failed_line
+        .and_then(|line| {
+            let start = byte_offset(code, line, 0)?;
+            let end = code[start..].find('\n').map_or(code.len(), |at| start + at);
+            Some((start, end, "focus error", false))
+        })
+        .unwrap_or((0, 0, "", false))
+}
+
+/// The box that shows how Python works through an expression, and where in the file it belongs.
+fn expression(ide: Ide) -> Option<(u32, web_sys::Element)> {
+    let frame = active_frame(ide)?;
+    let source = ide.debugged_source(&frame.filename)?;
+    let shown = expression_box(&source, &frame)?;
+    let start = byte_offset(&source, shown.range.line, shown.range.col)?;
+    let element = |tag: &str, class: &str| {
+        let element = document().create_element(tag).ok()?;
+        element.set_class_name(class);
+        Some(element)
+    };
+    let content = element("div", "expression-box")?;
+    content.set_attribute("role", "status").ok()?;
+    for segment in shown.segments {
+        let class = match (segment.kind, segment.focused) {
+            (SegmentKind::Value, true) => "value focused",
+            (SegmentKind::Value, false) => "value",
+            (SegmentKind::Code, true) => "focused",
+            (SegmentKind::Code, false) => "",
+        };
+        let part = element("span", class)?;
+        part.set_text_content(Some(&segment.text));
+        content.append_child(&part).ok()?;
+    }
+    Some((units(&source, start), content))
+}
+
 #[component]
 pub fn Editor(ide: Ide) -> impl IntoView {
-    let scroll = RwSignal::new((0, 0));
-    // Return to where this file was left.
-    if let Some(place) = ide.place() {
-        request_animation_frame(move || {
-            if let Some(area) = ide.editor.get_untracked() {
-                let _ = area.set_selection_range(place.start, place.end);
-                area.set_scroll_left(place.left);
-                area.set_scroll_top(place.top);
-                // The panel may be gone by now, so setting must not panic.
-                let _ = scroll.try_set((area.scroll_left(), area.scroll_top()));
-            }
-        });
-    }
-    // After Escape the next Tab leaves the editor, so the keyboard is never trapped.
-    let tab_leaves = StoredValue::new(false);
-    let lines = Memo::new(move |_| ide.code.with(|code| code.matches('\n').count() + 1));
-    let debugging = move || ide.status.get() == RuntimeStatus::Debugging;
-    let shift_content = move || {
-        let (x, y) = scroll.get();
-        format!("translate({}px, {}px)", -x, -y)
-    };
+    // A new component per file; the editor keeps the state of the files not on screen.
+    let file = ide.active_file.get_untracked();
+    let host = NodeRef::<leptos::html::Div>::new();
+    let mounted = RwSignal::new(false);
+    // `true` while this component is for the file on screen: the others are about to go.
+    let current = move || mounted.get() && ide.active_file.get() == file;
+    let language = move || ide.settings.with(|settings| settings.language);
+    let read_only = Memo::new(move |_| ide.status.get() == RuntimeStatus::Debugging);
 
-    // The coloured program under the text area, split around the focus of the current debug step.
-    let highlight = move || {
-        let code = ide.code.get();
-        let name = ide.filename.get();
-        let failed_line = ide.exception.with(|exception| {
-            exception.as_ref().filter(|error| error.filename.as_deref() == Some(&name)).and_then(|error| error.line)
-        });
-        let file = ide.active_file.get();
-        let found = ide
-            .search
-            .current
-            .get()
-            .filter(|(of, start, end)| *of == file && start < end && code.get(*start..*end).is_some());
-        let range = match active_frame(ide) {
-            _ if found.is_some() => found.map(|(_, start, end)| (start, end, "focus found")),
-            Some(frame) => {
-                let start = byte_offset(&code, frame.focus.line, frame.focus.col);
-                let end = byte_offset(&code, frame.focus.end_line, frame.focus.end_col);
-                let class = if frame.event.is_after() { "focus after" } else { "focus" };
-                start.zip(end).map(|(start, end)| (start, end, class))
-            }
-            None => failed_line.and_then(|line| {
-                let start = byte_offset(&code, line, 0)?;
-                let end = code[start..].find('\n').map_or(code.len(), |at| start + at);
-                Some((start, end, "focus error"))
-            }),
-        };
-        // Data files are not Python and stay uncoloured.
-        let python = name.ends_with(".py") || name.ends_with(".pyw") || !name.contains('.');
-        let colours = if python && code.len() <= COLOUR_UP_TO_BYTES {
-            tokens(&code)
-        } else {
-            vec![Token { start: 0, end: code.len(), kind: TokenKind::Plain }]
-        };
-        match range {
-            Some((start, end, class)) if start <= end => view! {
-                {pieces(&code, &colours, 0, start)}
-                <mark class=class>{pieces(&code, &colours, start, end)}</mark>
-                {pieces(&code, &colours, end, code.len())}
-            }
-            .into_any(),
-            _ => pieces(&code, &colours, 0, code.len()).into_any(),
-        }
-    };
-
-    let expression = move || {
-        let frame = active_frame(ide)?;
-        let source = ide.debugged_source(&frame.filename)?;
-        let shown = expression_box(&source, &frame)?;
-        let start = byte_offset(&source, shown.range.line, shown.range.col)?;
-        let top = shown.range.line - 1;
-        let left = screen_column(&source, start);
-        let segments = shown
-            .segments
-            .into_iter()
-            .map(|segment| {
-                let class = match (segment.kind, segment.focused) {
-                    (SegmentKind::Value, true) => "value focused",
-                    (SegmentKind::Value, false) => "value",
-                    (SegmentKind::Code, true) => "focused",
-                    (SegmentKind::Code, false) => "",
-                };
-                view! { <span class=class>{segment.text}</span> }
-            })
-            .collect_view();
-        Some(view! {
-            <div
-                class="expression-box"
-                role="status"
-                style:top=format!("calc(var(--editor-pad) + {top} * var(--line-height))")
-                style:left=format!("calc(var(--editor-pad) + {left}ch - 3px)")
-            >
-                {segments}
-            </div>
-        })
-    };
-
-    let keydown = move |event: ev::KeyboardEvent| {
-        let plain = !(event.ctrl_key() || event.alt_key() || event.meta_key()) && !event.is_composing();
-        match event.key().as_str() {
-            "Escape" => tab_leaves.set_value(true),
-            "Tab" if plain && !tab_leaves.get_value() && !untrack(debugging) => {
-                event.prevent_default();
-                if event.shift_key() {
-                    ide.edit(editing::dedent);
-                } else {
-                    ide.edit(editing::indent);
-                }
-            }
-            "Enter" if plain => {
-                event.prevent_default();
-                ide.edit(editing::newline);
-                tab_leaves.set_value(false);
-            }
-            "Shift" | "Tab" => {}
-            _ => tab_leaves.set_value(false),
-        }
-    };
-
-    // Bring the marked match, or the part the debugger has reached, into view.
-    let marked = NodeRef::<leptos::html::Pre>::new();
     Effect::new(move |_| {
-        let found = ide.search.current.get().is_some();
-        let stepped = active_frame(ide).is_some();
-        if !found && !stepped {
+        let Some(parent) = host.get() else { return };
+        if mounted.get_untracked() {
             return;
         }
-        request_animation_frame(move || {
-            let Some(Some(pre)) = marked.try_get_untracked() else { return };
-            let Some(area) = ide.editor.get_untracked() else { return };
-            // Every kind of mark carries this class.
-            let Ok(Some(mark)) = pre.query_selector("mark.focus") else { return };
-            let Ok(mark) = mark.dyn_into::<web_sys::HtmlElement>() else { return };
-            let reveal = |at: i32, size: i32, seen: i32, view: i32| {
-                (at < seen || at + size > seen + view).then(|| (at - view / 2).max(0))
-            };
-            if let Some(top) = reveal(mark.offset_top(), mark.offset_height(), area.scroll_top(), area.client_height())
-            {
-                area.set_scroll_top(top);
-            }
-            if let Some(left) = reveal(mark.offset_left(), mark.offset_width(), area.scroll_left(), area.client_width())
-            {
-                area.set_scroll_left(left);
-            }
-        });
+        let name = ide.filename.get_untracked();
+        ide.code_editor().mount(
+            &parent,
+            file as f64,
+            &ide.code.get_untracked(),
+            is_python(&name),
+            &untrack(|| ide.text("Program code")),
+            read_only.get_untracked(),
+        );
+        mounted.set(true);
+    });
+    on_cleanup(move || {
+        if mounted.try_get_untracked() == Some(true) {
+            let open = ide.workspace.with_untracked(|files| files.files().iter().any(|open| open.id == file));
+            ide.code_editor().unmount(open);
+        }
     });
 
-    view! {
-        <div class="editor">
-            <div class="gutter">
-                <div class="gutter-lines" style:transform=move || format!("translateY({}px)", -scroll.get().1)>
-                    {move || {
-                        (1..=lines.get())
-                            .map(|line| {
-                                let line = u32::try_from(line).unwrap_or(u32::MAX);
-                                let marked = move || ide.breakpoints.with(|set| set.contains(&line));
-                                view! {
-                                    <button
-                                        class="line-number"
-                                        class:breakpoint=marked
-                                        aria-pressed=move || marked().to_string()
-                                        aria-label=move || format!("{} {line}", ide.text("Breakpoint on line"))
-                                        on:click=move |_| ide.toggle_breakpoint(line)
-                                    >
-                                        {line}
-                                    </button>
-                                }
-                            })
-                            .collect_view()
-                    }}
-                </div>
-            </div>
-            <div class="code-area">
-                <div class="under" aria-hidden="true">
-                    <pre class="highlight" node_ref=marked style:transform=shift_content>{highlight}</pre>
-                </div>
-                <textarea
-                    node_ref=ide.editor
-                    aria-label=move || ide.text("Program code")
-                    wrap="off"
-                    spellcheck="false"
-                    {..leptos::attr::custom::custom_attribute("autocorrect", "off")}
-                    autocapitalize="off"
-                    autocomplete="off"
-                    readonly=debugging
-                    prop:value=move || ide.code.get()
-                    on:input=move |event| {
-                        ide.set_code(event_target_value(&event));
-                        ide.exception.set(None);
-                        // The marked place has moved.
-                        ide.search.current.set(None);
-                    }
-                    on:keydown=keydown
-                    on:focus=move |_| ide.focus.set(Focus::Editor)
-                    on:scroll=move |_| {
-                        if let Some(area) = ide.editor.get_untracked() {
-                            scroll.set((area.scroll_left(), area.scroll_top()));
-                        }
-                    }
-                ></textarea>
-                <div class="over">
-                    <div style:transform=shift_content>{expression}</div>
-                </div>
-            </div>
-        </div>
-    }
+    Effect::new(move |_| {
+        language();
+        let (read_only, name) = (read_only.get(), ide.filename.get());
+        if current() {
+            ide.code_editor().configure(is_python(&name), &untrack(|| ide.text("Program code")), read_only);
+        }
+    });
+
+    // The text first, as everything else refers to places in it.
+    Effect::new(move |_| {
+        if !current() {
+            return;
+        }
+        let editor = ide.code_editor();
+        let code = ide.code.get();
+        // Changed elsewhere than in the editor: a file was opened over it, or a program wrote it.
+        if let Some(shown) = editor.text().filter(|shown| *shown != code) {
+            let (removed, added) = editing::difference(&shown, &code);
+            editor.change(units(&shown, removed.start), units(&shown, removed.end), added, 0, 0, true);
+        }
+
+        let name = ide.filename.get();
+        let colours = if is_python(&name) && code.len() <= COLOUR_UP_TO_BYTES { tokens(&code) } else { Vec::new() };
+        let spans: Vec<u32> =
+            utf16_spans(&code, &colours).into_iter().flat_map(|(from, to, kind)| [from, to, colour_of(kind)]).collect();
+        editor.colours(&spans);
+
+        let lines = ide.breakpoints.with(|set| set.iter().copied().collect::<Vec<_>>());
+        editor.breakpoints(&lines);
+
+        let (start, end, class, reveal) = marked_place(ide, &code, &name);
+        editor.mark(units(&code, start), units(&code, end), class);
+        if reveal {
+            editor.reveal(units(&code, start));
+        }
+    });
+
+    Effect::new(move |_| {
+        if !current() {
+            return;
+        }
+        let editor = ide.code_editor();
+        // Not past the end, should the editor hold less than what is being debugged.
+        let length = ide.code.with_untracked(|code| units(code, code.len()));
+        match expression(ide) {
+            Some((pos, content)) => editor.show_box(pos.min(length), Some(content)),
+            None => editor.show_box(0, None),
+        }
+    });
+
+    view! { <div class="editor" node_ref=host></div> }
 }
