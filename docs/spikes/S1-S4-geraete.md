@@ -15,7 +15,7 @@ ausgefüllt sind, verspricht das Projekt weder iPad noch Safari noch Offline-Bet
 
 Darin: Run, `input()`, Debuggen mit Schritt zurück und Haltepunkt, Stopp, mehrere Dateien,
 Neuladen, Start ohne Server, die Größen 1366×768, 1366×657, 820×1180, 1180×820 und 375×667,
-sowie die Symbolleiste mit simulierter Berührung.
+die eigenen Dialoge, der Home-Bildschirm-Hinweis sowie die Symbolleiste mit simulierter Berührung.
 
 Nicht prüfbar auf diesem Weg: Bildschirmtastatur, Textauswahl mit dem Finger, Diktat,
 Magic Keyboard, Home-Bildschirm-App, Flugmodus, VoiceOver, Speicher und Tempo alter Geräte,
@@ -40,11 +40,13 @@ Gerät: ______ iPadOS: ______ Datum: ______
 | 5 | Tippen mit Bildschirmtastatur, Symbolleiste benutzen | Editor bleibt sichtbar, Tastatur bleibt offen | |
 | 6 | Diktat in den Editor | Text erscheint einmal | |
 | 7 | Magic Keyboard: `⌃5` bis `⌃8`, `⌘S`, `⌘Z`, eckige Klammern (`⌥5`/`⌥6`) | Kürzel wirken, Klammern tippbar | |
-| 8 | „Zum Home-Bildschirm“, App von dort öffnen | startet, Dateien sind da | |
+| 8 | „Zum Home-Bildschirm“, App von dort öffnen | startet; die Dateien aus Safari sind dort **nicht** (bitte bestätigen) | |
 | 9 | Nach einmaligem Laden: Flugmodus, App neu starten, Programm ausführen | läuft ohne Netz | |
 | 10 | Langes Programm (500 Zeilen) tippen | keine spürbare Verzögerung | |
 | 11 | VoiceOver: Ausführen finden, Ausgabe hören, Editor verlassen | ohne Falle | |
 | 12 | Nach 8 Tagen ohne Besuch erneut öffnen (Safari, nicht Home-Bildschirm) | Dateien noch da? | |
+| 13 | Erster Besuch in Safari: Hinweis zum Home-Bildschirm, „OK“, neu laden | Hinweis erscheint einmal, nicht in der Home-Bildschirm-App | |
+| 14 | Datei umbenennen und eine ungespeicherte Datei schließen | Tastatur erscheint beim Namen, Dialog bleibt sichtbar | |
 
 ### Schul-PC (1366×768) und Firefox
 

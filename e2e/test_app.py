@@ -195,6 +195,19 @@ class Running(AppTest):
         field.press("Enter")
         expect(self.shell).to_contain_text("42")
 
+    def test_the_shell_still_has_a_binary_file_the_program_wrote(self):
+        self.program("with open('picture.bin', 'wb') as file:\n    file.write(bytes([255, 0]))")
+        self.tool("run").click()
+        expect(self.shell).to_contain_text("Not kept")
+        expect(self.status).to_have_text("Ready")
+        field = self.page.locator(".shell-line textarea")
+        for _ in range(2):
+            field.fill("list(open('picture.bin', 'rb').read())")
+            field.press("Enter")
+        expect(self.shell.get_by_text("[255, 0]")).to_have_count(2)
+        # Said after the run, not again after each entry.
+        expect(self.shell.get_by_text("Not kept")).to_have_count(1)
+
 
 class Debugging(AppTest):
     def variable(self, name):
@@ -251,10 +264,17 @@ class Debugging(AppTest):
 
 
 class Files(AppTest):
+    @property
+    def question(self):
+        return self.page.locator("dialog.ask")
+
     def new_module(self, name, code):
         self.tool("new").click()
-        self.page.once("dialog", lambda dialog: dialog.accept(name))
         self.menu("File", "Rename")
+        field = self.question.locator("input")
+        expect(field).to_be_focused()
+        field.fill(name)
+        field.press("Enter")
         expect(self.page.locator(".panel-editor")).to_contain_text(name)
         self.program(code)
 
@@ -274,6 +294,62 @@ class Files(AppTest):
         expect(self.editor).to_contain_text("second file")
         self.page.get_by_role("button", name="main.py", exact=True).click()
         expect(self.editor).to_contain_text("first file")
+
+    def test_what_was_typed_last_survives_leaving_at_once(self):
+        self.program("print('first')")
+        self.page.wait_for_timeout(1000)
+        self.editor.click()
+        self.page.keyboard.press("ControlOrMeta+a")
+        self.page.keyboard.insert_text("print('just typed')")
+        self.page.reload()
+        self.ready()
+        expect(self.editor).to_contain_text("just typed")
+
+    def test_a_second_tab_does_not_silently_overwrite(self):
+        other = self.context.new_page()
+        other.goto(self.server.url)
+        expect(other.locator(".statusbar [role=status]")).to_have_text("Ready", timeout=LOAD_MS)
+        other.locator(".editor .cm-content").click()
+        other.keyboard.insert_text("print('from the other tab')")
+        notice = self.page.locator(".notice.choice")
+        expect(notice).to_be_visible()
+        # What is typed here meanwhile must not reach the storage.
+        self.editor.click()
+        self.page.keyboard.insert_text("print('from this tab')")
+        self.page.wait_for_timeout(1000)
+        stored = "() => localStorage.getItem('thonny.files')"
+        self.assertIn("from the other tab", self.page.evaluate(stored))
+        self.assertNotIn("from this tab", self.page.evaluate(stored))
+        notice.get_by_role("button", name="Keep this version").click()
+        self.page.wait_for_function("() => localStorage.getItem('thonny.files').includes('from this tab')")
+
+    def test_closing_unsaved_work_asks_first(self):
+        self.program("precious = 1")
+        close = self.page.get_by_role("button", name="Close: main.py")
+        close.click()
+        expect(self.question).to_contain_text("main.py")
+        # Enter must not be a yes.
+        self.page.keyboard.press("Enter")
+        expect(self.question).to_be_hidden()
+        expect(self.editor).to_contain_text("precious")
+        close.click()
+        self.page.keyboard.press("Escape")
+        expect(self.editor).to_contain_text("precious")
+        close.click()
+        self.question.get_by_role("button", name="Close", exact=True).click()
+        expect(self.editor).not_to_contain_text("precious")
+
+    def test_go_to_line(self):
+        self.program("a = 1\nb = 2\nc = 3")
+        # The app goes by what the browser says it runs on: Playwright's WebKit says Mac also on Windows.
+        mac = self.page.evaluate("navigator.userAgent.includes('Macintosh')")
+        self.page.keyboard.press("Meta+g" if mac else "Control+g")
+        field = self.question.locator("input")
+        field.fill("2")
+        field.press("Enter")
+        expect(self.editor).to_be_focused()
+        self.page.keyboard.insert_text("X")
+        self.assertEqual(self.lines(), ["a = 1", "Xb = 2", "c = 3"])
 
     def test_each_file_has_its_own_undo(self):
         self.program("one = 1")
@@ -354,6 +430,21 @@ class Sizes(AppTest):
         self.check("phone-375x667", 375, 667)
 
 
+class HomeScreen(AppTest):
+    def test_the_hint_is_shown_in_a_tab_of_an_ipad_until_read(self):
+        hint = self.page.locator(".home-hint")
+        expect(hint).to_be_hidden()
+        # What Safari on an iPad says when the app is not opened from the Home Screen.
+        self.context.add_init_script("Object.defineProperty(navigator, 'standalone', {value: false})")
+        self.page.reload()
+        self.ready()
+        expect(hint).to_contain_text("Home Screen")
+        hint.get_by_role("button", name="OK").click()
+        self.page.reload()
+        self.ready()
+        expect(hint).to_be_hidden()
+
+
 class Touch(AppTest):
     viewport = {"width": 820, "height": 1180}
     context_options = {"has_touch": True}
@@ -361,9 +452,9 @@ class Touch(AppTest):
     def test_the_symbol_bar_types_into_the_editor(self):
         self.editor.tap()
         self.page.keyboard.insert_text("x ")
-        for symbol in ("=", "["):
+        for symbol in ("=", "'"):
             self.page.locator(".symbolbar button").get_by_text(symbol, exact=True).tap()
-        self.assertEqual(self.lines(), ["x =["])
+        self.assertEqual(self.lines(), ["x ='"])
         expect(self.editor).to_be_focused()
 
 

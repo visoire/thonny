@@ -53,7 +53,8 @@ Not part of this repository
 -------------------------------------------------------------------------------
 Pyodide (https://pyodide.org, MPL-2.0) is fetched by tools/fetch_pyodide.py and
 served alongside the app. A distribution that includes it must include its
-licence.
+licence. Its text and that of the CPython inside it (PSF licence) lie unchanged
+in licenses/.
 
 CodeMirror 6 and Lezer (https://codemirror.net, MIT, Copyright (c) Marijn
 Haverbeke and others), with style-mod, w3c-keyname, crelt and find-cluster-break,

@@ -1246,6 +1246,53 @@ button.link {
     padding: 0 18px;
 }
 
+/* ---- the question dialog ---- */
+
+.ask {
+    width: min(28rem, calc(100vw - 24px));
+    padding: 16px 20px;
+    color: var(--text-normal);
+    background: var(--surface-raised);
+    border: 1px solid var(--line-control-edge);
+    border-radius: var(--radius-control);
+    line-height: 1.45;
+}
+
+.ask::backdrop {
+    background: rgb(0 0 0 / 45%);
+}
+
+.ask label {
+    display: block;
+    overflow-wrap: anywhere;
+}
+
+.ask input {
+    box-sizing: border-box;
+    width: 100%;
+    margin-top: 10px;
+    font: inherit;
+    /* iPadOS zooms into smaller fields. */
+    font-size: max(16px, 1em);
+}
+
+.ask input[hidden] {
+    display: none;
+}
+
+.ask-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.ask-buttons button {
+    min-width: 6rem;
+    padding: 0 18px;
+}
+
 /* ---- symbol bar and status ---- */
 
 .symbolbar {

@@ -170,10 +170,8 @@ jobs:
           cp NOTICE web/dist/NOTICE.txt
           python tools/third_party_notices.py --texts web/dist/LICENSES-crates.txt
           cp THIRD-PARTY-NOTICES.md web/dist/THIRD-PARTY-NOTICES.txt
-          curl --fail --silent --show-error --location --output web/dist/LICENSE-pyodide.txt \
-            https://raw.githubusercontent.com/pyodide/pyodide/0.29.5/LICENSE
-          curl --fail --silent --show-error --location --output web/dist/LICENSE-cpython.txt \
-            https://raw.githubusercontent.com/python/cpython/v3.13.2/LICENSE
+          cp licenses/pyodide-LICENSE.txt web/dist/LICENSE-pyodide.txt
+          cp licenses/cpython-LICENSE.txt web/dist/LICENSE-cpython.txt
       - uses: actions/upload-pages-artifact@v3
         with:
           path: web/dist

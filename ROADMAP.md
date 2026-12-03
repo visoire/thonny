@@ -73,11 +73,12 @@ Priority: **A** = needed for a lesson, **B** = useful, **C** = rare or niche.
 - **B** Open a ZIP of files.
 - **B** Files a program wrote are lost when Stop has to end Python before they are handed back. A
   file the program deletes stays in the editor.
-- **B** Folders and files that are not text (today they are left out, and the shell says so).
+- **B** Folders and files that are not text: today they last until Python restarts, are not saved,
+  and the shell says so.
 - **B** Keep files in the browser's own file system (OPFS) for more room than browser storage.
 - **B** Mark an error line while typing.
-- **B** Every key copies the whole program, colours it again (up to about 200 000 bytes), rebuilds
-  the outline and stores all files: measure on an old PC and an iPad with long programs.
+- **B** Every key copies the whole program, colours it again (up to about 200 000 bytes) and
+  rebuilds the outline: measure on an old PC and an iPad with long programs.
 - **C** Minify the editor's modules (about 1.2 MB, 300 KB compressed) without adding Node to the
   build.
 - **C** Undo history of a file is lost when it is closed or the page is reloaded.
@@ -111,8 +112,8 @@ Priority: **A** = needed for a lesson, **B** = useful, **C** = rare or niche.
 - **B** Line numbers are 44 px wide on touch screens but only as high as a line of code: find a
   larger way to set breakpoints with a finger.
 - **A** Keyboard and screen reader check; VoiceOver on iPad.
-- **B** Menus without the ARIA menu roles and arrow keys; the browser's own boxes for names and
-  questions instead of dialogs of our own.
+- **B** Menus without the ARIA menu roles and arrow keys.
+- **C** Symbol bar: dedent, arrow keys, undo and Run, and history arrows while typing in the shell.
 - **A** Check shortcuts on real iPad and Mac keyboards.
 - **A** Have the translations checked by people who speak the languages; most were never read by one.
 - **B** Find, go to line and outline in simple mode without a keyboard (today it has no menu).

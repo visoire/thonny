@@ -1,7 +1,7 @@
 # Browser tests
 
-The release build in a real browser: run, `input()`, errors, debugging, Stop, files, reload,
-offline start, screen sizes. They serve `web/dist` themselves, without isolation headers, as
+The release build in a real browser: run, `input()`, errors, debugging, Stop, files and the
+app's dialogs, reload, offline start, screen sizes, the symbol bar and the Home Screen note. They serve `web/dist` themselves, without isolation headers, as
 GitHub Pages does.
 
 ```sh

@@ -290,6 +290,34 @@ class FilesTest(unittest.TestCase):
         self.run_program("pass\n", [("weg.txt", "x")])
         finished = self.run_program("open('weg.txt')\n")
         self.assertEqual(finished["exception"]["type_name"], "FileNotFoundError")
+        # Also one that a program wrote and the user then closed.
+        self.run_program("open('neu.txt', 'w').write('x')\n")
+        self.run_program("pass\n", [("neu.txt", "x")])
+        finished = self.run_program("open('neu.txt')\n")
+        self.assertEqual(finished["exception"]["type_name"], "FileNotFoundError")
+
+    def test_what_the_ide_cannot_keep_stays_for_the_next_commands(self):
+        self.run_program(
+            "import os\nos.mkdir('ordner')\nopen('ordner/a', 'w').write('A')\nopen('bild.bin', 'wb').write(b'\\xff')\n"
+        )
+        (report,) = self.channel.of_type("files")
+        self.assertEqual(report["skipped"], ["bild.bin", "ordner/"])
+        read = "print(open('ordner/a').read(), open('bild.bin', 'rb').read())"
+        self.run_program(read, command="shell")
+        self.assertEqual(self.channel.text(), "A b'\\xff'\n")
+        # Said once, not after every entry at the prompt.
+        self.assertEqual(self.channel.of_type("files"), [])
+        self.run_program(read + "\n")
+        self.assertEqual(self.channel.text(), "A b'\\xff'\n")
+        (report,) = self.channel.of_type("files")
+        self.assertEqual(report["skipped"], ["bild.bin", "ordner/"])
+
+    def test_a_file_made_binary_stays_until_its_text_is_changed(self):
+        self.run_program("open('daten.txt', 'wb').write(b'\\xff')\n", [("daten.txt", "alt")])
+        self.run_program("print(open('daten.txt', 'rb').read())", [("daten.txt", "alt")], "shell")
+        self.assertEqual(self.channel.text(), "b'\\xff'\n")
+        self.run_program("print(open('daten.txt').read())", [("daten.txt", "neu")], "shell")
+        self.assertEqual(self.channel.text(), "neu\n")
 
     def test_an_error_in_another_file_names_that_file(self):
         finished = self.run_program("import helfer\n", [("helfer.py", "x = 1\ny = x / 0\n")])

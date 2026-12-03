@@ -36,7 +36,7 @@ __all__ = ["PROTOCOL_VERSION", "Session", "__version__"]
 class Session:
     """One backend process: a namespace and the programs run in it.
 
-    ``workdir`` is a folder the session may empty and fill with the IDE's files; see ``files.py``.
+    ``workdir`` is a folder in which the session keeps the IDE's files; see ``files.py``.
     With ``graphics``, programs that import ``turtle`` draw in the IDE; see ``turtle_graphics.py``.
     Without it the Python in use keeps its own module, which opens a window where there is one.
     """
@@ -108,6 +108,7 @@ class Session:
         try:
             if kind != "shell":
                 self._workdir.forget_modules()
+                self._workdir.report_again()
             self._workdir.replace(files)
             self._workdir.enter()
         except (OSError, ValueError, KeyError) as error:

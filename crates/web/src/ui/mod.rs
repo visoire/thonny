@@ -5,9 +5,12 @@ mod about;
 mod editor;
 mod icons;
 mod panels;
+mod question;
 mod shell;
 mod toolbar;
 mod turtle;
+
+pub use question::Question;
 
 use leptos::ev;
 use leptos::prelude::*;
@@ -44,7 +47,7 @@ pub fn App() -> impl IntoView {
             event.prevent_default();
             event.stop_propagation();
             // Nothing happens behind an open dialog.
-            if !ide.about.get_untracked().is_some_and(|dialog| dialog.open()) {
+            if !ide.about.get_untracked().is_some_and(|dialog| dialog.open()) && !ide.question.is_open() {
                 ide.execute(command);
             }
         }
@@ -85,7 +88,7 @@ pub fn App() -> impl IntoView {
                 }
                 let read = wasm_bindgen_futures::JsFuture::from(file.text()).await;
                 match read.ok().and_then(|text| text.as_string()) {
-                    Some(text) => ide.open_file(file.name(), &text),
+                    Some(text) => ide.open_file(file.name(), &text).await,
                     None => ide.report_file(&file.name(), "The file could not be read."),
                 }
             }
@@ -104,6 +107,14 @@ pub fn App() -> impl IntoView {
                 on:change=open_file
             />
             {move || ide.notice.get().map(|key| view! { <div class="notice" role="status">{ide.text(key)}</div> })}
+            {move || ide.home_hint.get().then(|| view! {
+                <div class="notice choice home-hint" role="status">
+                    <span>{move || ide.text(
+                        "Safari may delete the files kept here after some days without a visit. The app on the Home Screen (Share, then “Add to Home Screen”) is spared, but starts without your files: save them first.",
+                    )}</span>
+                    <button on:click=move |_| ide.close_home_hint()>{move || ide.text("OK")}</button>
+                </div>
+            })}
             {move || ide.not_stored.get().then(|| view! {
                 <div class="notice" role="alert">
                     {ide.text("Your program is not being kept in this browser. Use Save before you close the page.")}
@@ -129,6 +140,7 @@ pub fn App() -> impl IntoView {
             <toolbar::SymbolBar ide/>
             <toolbar::StatusBar ide/>
             <about::About ide/>
+            <question::Ask ide/>
         </div>
     }
 }

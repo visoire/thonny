@@ -1,9 +1,11 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 """The folder in which the user's files lie while Python runs.
 
-The IDE owns the files. Before a program or shell entry runs, the folder gets exactly the files the
-IDE sent; afterwards the files that are new or changed go back. Only the browser host uses this: the
-folder's contents are replaced, so it must never be a folder holding anything else.
+The IDE owns its files. Before a program or shell entry runs, they are written into the folder, and
+the ones it no longer has are removed; afterwards the files that are new or changed go back. What a
+program made that the IDE cannot keep (binary or large files, folders) stays until Python restarts.
+Only the browser host uses this: files in the folder are overwritten and removed, so it must never be
+a folder holding anything else.
 """
 
 import importlib
@@ -20,7 +22,10 @@ class Workdir:
     def __init__(self, path):
         self.path = os.path.abspath(path)
         os.makedirs(self.path, exist_ok=True)
+        # The files the IDE knows, as they were last handed over in either direction.
         self._sent = {}
+        # The names already reported as not kept.
+        self._told = set()
 
     def enter(self):
         """Makes the folder the current one and the first place imports look."""
@@ -29,21 +34,37 @@ class Workdir:
             sys.path.insert(0, self.path)
 
     def replace(self, files):
-        """Empties the folder and writes ``files``, a list of ``{"name", "text"}``."""
-        for entry in os.scandir(self.path):
-            if entry.is_dir(follow_symlinks=False):
-                shutil.rmtree(entry.path)
-            else:
-                os.remove(entry.path)
-        self._sent = {}
+        """Puts ``files``, a list of ``{"name", "text"}``, in place of the IDE's files from before.
+
+        A file whose text the IDE did not change is left as it is: a program may have turned it into
+        something the IDE cannot show.
+        """
+        wanted = {}
         for file in files:
             name, data = file["name"], file["text"].encode("utf-8", "replace")
             if name in ("", ".", "..") or "/" in name or "\\" in name or "\0" in name:
                 raise ValueError(f"not a file name: {name!r}")
-            with open(os.path.join(self.path, name), "wb") as handle:
+            wanted[name] = data
+        for name in self._sent.keys() - wanted.keys():
+            path = os.path.join(self.path, name)
+            if os.path.isfile(path) or os.path.islink(path):
+                os.remove(path)
+        for name, data in wanted.items():
+            path = os.path.join(self.path, name)
+            if os.path.islink(path):
+                os.remove(path)
+            elif os.path.isdir(path):
+                shutil.rmtree(path)
+            elif self._sent.get(name) == data and os.path.exists(path):
+                continue
+            with open(path, "wb") as handle:
                 handle.write(data)
-            self._sent[name] = data
+        self._sent = wanted
         importlib.invalidate_caches()
+
+    def report_again(self):
+        """The next ``changes`` names everything that is not kept, also what it named before."""
+        self._told = set()
 
     def forget_modules(self):
         """Drops modules imported from the folder, so the next import reads the edited file."""
@@ -54,7 +75,10 @@ class Workdir:
                 del sys.modules[name]
 
     def changes(self):
-        """``(written, skipped)``: new or changed text files, and names that cannot be kept."""
+        """``(written, skipped)``: new or changed text files, and names that cannot be kept.
+
+        A name that cannot be kept is given once, until ``report_again``.
+        """
         written, skipped = [], []
         count = len(self._sent)
         for entry in sorted(os.scandir(self.path), key=lambda item: item.name):
@@ -82,4 +106,6 @@ class Workdir:
             # The editor knows one line break; text mode on Windows writes another.
             written.append({"name": entry.name, "text": text.replace("\r\n", "\n").replace("\r", "\n")})
             self._sent[entry.name] = data
-        return written, skipped
+        untold = [name for name in skipped if name not in self._told]
+        self._told = set(skipped)
+        return written, untold

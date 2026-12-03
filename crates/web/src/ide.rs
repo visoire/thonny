@@ -1,6 +1,7 @@
 //! The page's state and the one place where commands are carried out.
 
 use std::collections::BTreeSet;
+use std::future::Future;
 use std::time::Duration;
 
 use leptos::ev;
@@ -17,10 +18,12 @@ use thonny_debugger::position::{byte_offset_of_utf16, utf16_offset};
 use thonny_debugger::{Breakpoints, Debugger, Effect as DebugEffect, StepCommand};
 use thonny_protocol::{Command, DebugMode, DebugState, Draw, Event, ExceptionInfo, SourceFile, Variable};
 use wasm_bindgen::JsCast;
+use wasm_bindgen_futures::spawn_local;
 
 use crate::browser;
 use crate::codemirror::{self, CodeEditor};
 use crate::runtime::{Message, Runtime};
+use crate::ui::Question;
 
 const FILES_KEY: &str = "thonny.files";
 /// Where unreadable stored files are set aside, so that nothing is overwritten unread.
@@ -29,10 +32,14 @@ const BROKEN_KEY: &str = "thonny.files.broken";
 const OLD_CODE_KEY: &str = "thonny.code";
 const OLD_NAME_KEY: &str = "thonny.filename";
 const SETTINGS_KEY: &str = "thonny.settings";
+/// Set once the user has read the hint about the Home Screen.
+const HOME_HINT_KEY: &str = "thonny.home-hint";
 /// Larger files would make the browser slow and fill its storage.
 pub const MAX_FILE_BYTES: f64 = 1_000_000.0;
 /// Output is drawn at most this often, so a printing loop leaves time for the Stop button.
 const REDRAW_AFTER: Duration = Duration::from_millis(30);
+/// Typing stores the files at most this often; leaving or hiding the page stores them at once.
+const STORE_AFTER: Duration = Duration::from_millis(400);
 /// A program that was asked to end and has not by then gets a new Python instead.
 const STOP_WAIT: Duration = Duration::from_secs(2);
 
@@ -102,6 +109,8 @@ pub struct Ide {
     pub drawn: RwSignal<bool>,
     /// Why something is not possible; the text is a translation key.
     pub notice: RwSignal<Option<&'static str>>,
+    /// Whether to say once that Safari may delete files.
+    pub home_hint: RwSignal<bool>,
     pub tab: RwSignal<PanelId>,
     pub layout: RwSignal<LayoutClass>,
     pub focus: RwSignal<Focus>,
@@ -111,9 +120,12 @@ pub struct Ide {
     pub shell_input: NodeRef<html::Textarea>,
     pub file_input: NodeRef<html::Input>,
     pub about: NodeRef<html::Dialog>,
+    pub question: Question,
     /// What Python was given last, to tell its changes from the user's.
     sent: StoredValue<Vec<SourceFile>>,
 
+    /// The files have changed and are not stored yet.
+    store_pending: StoredValue<bool>,
     redraw_pending: StoredValue<bool>,
     repaint_pending: StoredValue<bool>,
     debugger: StoredValue<Option<Debugger>>,
@@ -156,6 +168,7 @@ impl Ide {
             drawing: RwSignal::new(Drawing::default()),
             drawn: RwSignal::new(false),
             notice: RwSignal::new(None),
+            home_hint: RwSignal::new(browser::in_ios_browser_tab() && browser::load(HOME_HINT_KEY).is_none()),
             tab: RwSignal::new(PanelId::Shell),
             layout: RwSignal::new(LayoutClass::Wide),
             focus: RwSignal::new(Focus::Editor),
@@ -164,7 +177,9 @@ impl Ide {
             shell_input: NodeRef::new(),
             file_input: NodeRef::new(),
             about: NodeRef::new(),
+            question: Question::new(),
             sent: StoredValue::new(Vec::new()),
+            store_pending: StoredValue::new(false),
             redraw_pending: StoredValue::new(false),
             repaint_pending: StoredValue::new(false),
             debugger: StoredValue::new(None),
@@ -174,14 +189,17 @@ impl Ide {
         };
 
         Effect::new(move |_| {
-            let json = ide.workspace.with(Workspace::to_json);
-            if ide.changed_elsewhere.get() {
-                return;
+            ide.workspace.track();
+            if !ide.changed_elsewhere.get() {
+                ide.store_soon();
             }
-            let refused = !browser::store(FILES_KEY, &json);
-            if ide.not_stored.get_untracked() != refused {
-                ide.not_stored.set(refused);
-            }
+        });
+        // A tablet may end a hidden page without another word.
+        let hidden = window_event_listener_untyped("visibilitychange", move |_| ide.store_now());
+        let gone = window_event_listener_untyped("pagehide", move |_| ide.store_now());
+        on_cleanup(move || {
+            hidden.remove();
+            gone.remove();
         });
         // The browser tells a page what other tabs of the same app store.
         let other_tab = window_event_listener(ev::storage, move |event| {
@@ -196,6 +214,7 @@ impl Ide {
         on_cleanup(move || other_tab.remove());
         // Leaving the page would lose the program when the browser does not keep it.
         let leaving = window_event_listener(ev::beforeunload, move |event| {
+            ide.store_now();
             let only_here = ide.changed_elsewhere.get_untracked()
                 && !ide.giving_up.get_value()
                 && browser::load(FILES_KEY)
@@ -224,6 +243,29 @@ impl Ide {
         ide
     }
 
+    fn store_soon(self) {
+        if !self.store_pending.get_value() {
+            self.store_pending.set_value(true);
+            set_timeout(move || self.store_now(), STORE_AFTER);
+        }
+    }
+
+    /// Stores the files, if a change is waiting and no other tab is in the way.
+    fn store_now(self) {
+        if !self.store_pending.get_value() {
+            return;
+        }
+        self.store_pending.set_value(false);
+        if self.changed_elsewhere.get_untracked() {
+            return;
+        }
+        let json = self.workspace.with_untracked(Workspace::to_json);
+        let refused = !browser::store(FILES_KEY, &json);
+        if self.not_stored.get_untracked() != refused {
+            self.not_stored.set(refused);
+        }
+    }
+
     /// Shows what the other tab stored, in place of what this one holds.
     pub fn load_other_files(self) {
         self.giving_up.set_value(true);
@@ -235,6 +277,11 @@ impl Ide {
     /// Stores this tab's files over the other's, which is then told in turn.
     pub fn keep_these_files(self) {
         self.changed_elsewhere.set(false);
+    }
+
+    pub fn close_home_hint(self) {
+        browser::store(HOME_HINT_KEY, "read");
+        self.home_hint.set(false);
     }
 
     pub fn text(self, key: &'static str) -> String {
@@ -272,7 +319,10 @@ impl Ide {
             C::SaveAs => self.save_as(),
             C::DownloadAll => self.download_all(),
             C::RenameFile => {
-                self.rename_file();
+                let renamed = self.rename_file();
+                spawn_local(async move {
+                    renamed.await;
+                });
             }
             C::CloseFile => self.close_file(self.active_file.get_untracked()),
             C::ToggleComment => self.edit(editing::toggle_comment),
@@ -542,11 +592,13 @@ impl Ide {
     }
 
     fn ask_for_line(self) {
-        let Some(answer) = browser::prompt(&untrack(|| self.text("Line number")), "") else { return };
-        if let Ok(line) = answer.trim().parse::<u32>() {
-            let start = self.code.with_untracked(|code| search::line_start(code, line));
-            self.select_range(start, start);
-        }
+        let answer = self.question.line(untrack(|| self.text("Line number")), "");
+        spawn_local(async move {
+            if let Some(Ok(line)) = answer.await.map(|answer| answer.trim().parse::<u32>()) {
+                let start = self.code.with_untracked(|code| search::line_start(code, line));
+                self.select_range(start, start);
+            }
+        });
     }
 
     /// Shows a line of an open file, as named by an error.
@@ -577,7 +629,7 @@ impl Ide {
     }
 
     /// Shows a file from the device, after asking if that would lose work.
-    pub fn open_file(self, name: String, text: &str) {
+    pub async fn open_file(self, name: String, text: &str) {
         let text = text.trim_start_matches('\u{feff}').replace("\r\n", "\n").replace('\r', "\n");
         // Saving such a file again would change it.
         if text.contains(['\0', char::REPLACEMENT_CHARACTER]) {
@@ -585,10 +637,11 @@ impl Ide {
             return;
         }
         let question = "A file with this name is open. Replace it? Changes that were not saved are lost.";
-        if self.workspace.with_untracked(|files| files.open_would_lose_work(&name, &text))
-            && !browser::confirm(&format!("{name}: {}", untrack(|| self.text(question))))
-        {
-            return;
+        if self.workspace.with_untracked(|files| files.open_would_lose_work(&name, &text)) {
+            let question = format!("{name}: {}", untrack(|| self.text(question)));
+            if !self.question.confirm(question, "Replace").await {
+                return;
+            }
         }
         let mut refused = None;
         self.workspace.update(|files| refused = files.open(&name, text).err());
@@ -613,25 +666,46 @@ impl Ide {
         self.select_file(id);
         let (name, loses_work) =
             self.workspace.with_untracked(|files| (files.active().name.clone(), files.active().has_unsaved_work()));
-        let question = "Close this file? It is removed from this browser, and there is no other copy of these changes.";
-        if loses_work && !browser::confirm(&format!("{name}: {}", untrack(|| self.text(question)))) {
+        if !loses_work {
+            self.remove_file(id);
             return;
         }
-        self.workspace.update(Workspace::close);
-        self.exception.set(None);
+        let question = "Close this file? It is removed from this browser, and there is no other copy of these changes.";
+        let yes = self.question.confirm(format!("{name}: {}", untrack(|| self.text(question))), "Close");
+        spawn_local(async move {
+            if yes.await {
+                self.remove_file(id);
+            }
+        });
     }
 
-    /// Asks for a name. `false` when the file keeps its old one because the user or the name said no.
-    fn rename_file(self) -> bool {
-        let old = self.filename.get_untracked();
-        let Some(name) = browser::prompt(&untrack(|| self.text("File name")), &old) else { return false };
-        let mut refused = None;
-        self.workspace.update(|files| refused = files.rename(name.trim()).err());
-        self.exception.set(None);
-        if let Some(error) = refused {
-            self.report(error.message());
+    fn remove_file(self, id: u64) {
+        // Only the file that was asked about.
+        if self.active_file.get_untracked() == id {
+            self.workspace.update(Workspace::close);
+            self.exception.set(None);
         }
-        refused.is_none()
+    }
+
+    /// Asks for a name, at once. `false` when the file keeps its old one because the user or the
+    /// name said no.
+    fn rename_file(self) -> impl Future<Output = bool> {
+        let id = self.active_file.get_untracked();
+        let old = self.filename.get_untracked();
+        let name = self.question.line(untrack(|| self.text("File name")), &old);
+        async move {
+            let Some(name) = name.await else { return false };
+            if self.active_file.get_untracked() != id {
+                return false;
+            }
+            let mut refused = None;
+            self.workspace.update(|files| refused = files.rename(name.trim()).err());
+            self.exception.set(None);
+            if let Some(error) = refused {
+                self.report(error.message());
+            }
+            refused.is_none()
+        }
     }
 
     fn save_file(self) {
@@ -655,9 +729,12 @@ impl Ide {
     }
 
     fn save_as(self) {
-        if self.rename_file() {
-            self.save_file();
-        }
+        let renamed = self.rename_file();
+        spawn_local(async move {
+            if renamed.await {
+                self.save_file();
+            }
+        });
     }
 
     /// Takes over what the program wrote and says what happened to it.

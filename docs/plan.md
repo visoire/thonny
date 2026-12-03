@@ -517,6 +517,6 @@ Barrierefreiheits-Audit (BITV/EN 301 549-Prüfschritte), High Contrast; ≥ 95 %
 
 1. Echtes iPad und einen älteren Schul-PC testen (Spikes S1 und S4), Ergebnisse in `docs/spikes/`.
 2. Offline-Betrieb vollständig machen und im Flugmodus prüfen.
-3. Kleine Code-Korrekturen: seltener speichern, eigene Dialoge statt `prompt`/`confirm`, mehr Tasten in der Symbolleiste.
+3. Ein Fenster (oder eine fokussierte Ansicht) je Funktionsaufruf beim Debuggen, wichtig für Rekursion.
 
 Vollständige Liste mit Prioritäten: [`ROADMAP.md`](../ROADMAP.md).

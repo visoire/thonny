@@ -4,7 +4,9 @@
 use std::ops::Range;
 
 /// The keys of the tablet symbol bar, in order. `"Tab"` indents.
-pub const SYMBOL_BAR: &[&str] = &[":", "(", ")", "[", "]", "{", "}", "=", "_", "Tab"];
+/// The row scrolls on a narrow screen, so what is needed most comes first.
+pub const SYMBOL_BAR: &[&str] =
+    &["Tab", ":", "(", ")", "\"", "'", "=", "[", "]", "_", "#", "+", "-", "*", "/", "<", ">", "{", "}"];
 
 pub const INDENT: &str = "    ";
 

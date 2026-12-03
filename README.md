@@ -42,7 +42,8 @@ Python, and the main paths by [browser tests](e2e/README.md) in Chromium, Firefo
   stack, also inside your own modules.
 - Several files in tabs, kept in the browser between visits; new, open, save, rename, close,
   download all as a ZIP. Two tabs of the app do not silently overwrite each other.
-- Programs import your other files, and read and write text files (no folders).
+- Programs import your other files, and read and write text files. Binary files and folders that a
+  program makes last until Python restarts; they are not saved.
 - Find and replace, go to line, outline of classes and functions.
 - Hints for common errors.
 - `turtle` graphics in a panel (drawing only: no keyboard or mouse events).
@@ -51,7 +52,7 @@ Python, and the main paths by [browser tests](e2e/README.md) in Chromium, Firefo
 - Thirteen interface languages: English, German, French, Dutch, Luxembourgish, Spanish, Portuguese
   (Brazil), Italian, Chinese (simplified and traditional), Czech, Russian, Polish. Made with AI help
   and not yet checked by native speakers; Python's own messages stay in English.
-- Narrow windows (phone and tablet sizes) with a symbol bar.
+- Narrow windows (phone and tablet sizes) and touch screens with a bar of symbols above the keyboard.
 - The optimised build, including a start without the server once Python has loaded (Chromium).
 
 ### Not there yet

@@ -17,8 +17,17 @@ Not tried on a real iPad, Safari or Firefox.
 - A checklist for the tests that need real devices (`docs/spikes/S1-S4-geraete.md`).
 - Matching brackets are marked, and an opening bracket or quote brings its partner.
 - "Toggle breakpoint" in the Run menu, for the line with the caret.
+- The symbol bar for touch screens also has `"`, `'`, `#`, `+`, `-`, `*`, `/`, `<` and `>`, with
+  `Tab` first.
+- In a browser tab on an iPad or iPhone, a note says once that Safari may delete the stored files,
+  and that the app on the Home Screen starts without them. Not seen on a real device.
 
 ### Changed
+- The licence texts of Pyodide and CPython lie in `licenses/`; publishing no longer downloads them.
+- Names, line numbers and "are you sure?" are asked in a dialog of the app instead of the browser's
+  boxes. In a question that would lose work, Enter means "Cancel".
+- Files are stored in the browser a moment after typing stops (0.4 seconds), and at once when the
+  page is left or hidden, instead of after every key.
 - The editor is CodeMirror 6 instead of a plain text area. Each open file keeps its own undo history
   and scroll position while you change between files.
 - Syntax colours for programs up to about 200 000 bytes (before: 40 000).
@@ -28,6 +37,8 @@ Not tried on a real iPad, Safari or Firefox.
   Aivar Annamaa. The project remains unaffiliated.
 
 ### Fixed
+- Binary files, large files and folders that a program made are no longer deleted by the next
+  command. They stay until Python restarts, and are still not saved.
 - The Outline panel made typing very slow in long programs: it counted the lines from the start of
   the file again for every class and function.
 

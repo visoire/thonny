@@ -33,19 +33,17 @@ pub fn store(key: &str, value: &str) -> bool {
     }
 }
 
+/// Whether the page is open in the browser of an iPad or iPhone, not from the Home Screen. Only
+/// Safari's engine there has `navigator.standalone`.
+pub fn in_ios_browser_tab() -> bool {
+    js_sys::Reflect::get(&window().navigator(), &JsValue::from_str("standalone"))
+        .is_ok_and(|value| value.as_bool() == Some(false))
+}
+
 /// `SharedArrayBuffer` and blocking waits are only available to cross-origin isolated pages.
 pub fn is_cross_origin_isolated() -> bool {
     js_sys::Reflect::get(&js_sys::global(), &JsValue::from_str("crossOriginIsolated"))
         .is_ok_and(|value| value.is_truthy())
-}
-
-pub fn confirm(message: &str) -> bool {
-    window().confirm_with_message(message).unwrap_or(false)
-}
-
-/// `None` when the user cancels.
-pub fn prompt(message: &str, value: &str) -> Option<String> {
-    window().prompt_with_message_and_default(message, value).ok().flatten()
 }
 
 /// Offers `text` as a file download.
