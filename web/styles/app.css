@@ -1234,6 +1234,11 @@ button.link {
     font-size: 1em;
 }
 
+/* The browser's own link colours fail the contrast on the dark theme. */
+.about a {
+    color: var(--accent-text);
+}
+
 .about table {
     width: 100%;
     border-collapse: collapse;

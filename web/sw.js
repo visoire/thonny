@@ -6,12 +6,15 @@
 // The header technique is the one popularised by coi-serviceworker (Guido Zuidhof, MIT); this is
 // an independent implementation.
 
-const CACHE = "thonny-web-v1";
+// Change the Pyodide version here together with tools/fetch_pyodide.py: its files are served from
+// this cache without asking the server again.
+const CACHE = "thonny-web-v2-pyodide-0.29.5";
 
 // What the app needs without a server, besides the files index.html names.
 const FILES = [
     "manifest.webmanifest",
     "icons/icon.svg",
+    "icons/apple-touch-icon.png",
     "worker-bootstrap.js",
     ...["__init__", "files", "io", "tracer", "turtle_graphics", "values", "web"].map((name) => `thonny_rt/${name}.py`),
     ...["pyodide.mjs", "pyodide.asm.js", "pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json"].map(
@@ -46,7 +49,14 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(respond(request));
 });
 
-// Fetches what is missing and drops the files of earlier builds.
+// A name with a hash, or part of the pinned Pyodide: what is stored under it never changes.
+function unchanging(url) {
+    const path = new URL(url).pathname;
+    const name = path.split("/").pop();
+    return name.match(BUILT)?.[0] === name || path.startsWith(new URL("vendor/pyodide/", self.registration.scope).pathname);
+}
+
+// Fetches what is missing or may have changed, and drops the files of earlier builds.
 async function keepAll() {
     const cache = await caches.open(CACHE);
     const home = self.registration.scope;
@@ -58,8 +68,8 @@ async function keepAll() {
     await cache.put(home, page);
     for (const name of [...built, ...FILES]) {
         const url = new URL(name, home).href;
-        if (await cache.match(url)) continue;
-        const response = await fetch(url);
+        if (unchanging(url) && (await cache.match(url, { ignoreVary: true }))) continue;
+        const response = await fetch(url, { cache: "no-cache" });
         if (response.status === 200) await cache.put(url, response);
     }
     for (const request of await cache.keys()) {
@@ -68,11 +78,18 @@ async function keepAll() {
     }
 }
 
-// Network first, so an update is picked up as soon as there is a connection.
+// What never changes comes from the cache, so that a start does not wait for megabytes. Everything
+// else is asked for first, so that an update is picked up as soon as there is a connection.
 async function respond(request) {
     const cache = await caches.open(CACHE);
+    const fixed = unchanging(request.url);
+    if (fixed) {
+        const stored = await cache.match(request, { ignoreVary: true });
+        if (stored) return isolate(stored);
+    }
     try {
-        const response = await fetch(request);
+        // "no-cache": ask the server, even while the browser's own copy counts as fresh.
+        const response = await fetch(request, fixed ? undefined : { cache: "no-cache" });
         if (response.status === 200) await cache.put(request, response.clone());
         return isolate(response);
     } catch (error) {

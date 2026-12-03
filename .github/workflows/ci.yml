@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  # To publish the site again without a new commit.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -68,3 +70,55 @@ jobs:
           git checkout --quiet --detach FETCH_HEAD
       - run: rustup toolchain install
       - run: cargo check -p thonny-desktop --features gui --locked
+
+  # The public site, https://visoire.github.io/thonny/: main, once every check has passed.
+  site:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: [rust, python, desktop-skeleton]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      # actions/checkout cannot fetch this repository: it uses SHA-256 object names.
+      - name: Check out
+        shell: bash
+        run: |
+          git init --quiet --object-format=sha256 .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          git fetch --quiet --depth=1 origin "$GITHUB_REF"
+          git checkout --quiet --detach FETCH_HEAD
+      - run: rustup toolchain install
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: cargo install trunk --version 0.22.2 --locked
+      # Checked against a pinned checksum by the script.
+      - run: python tools/fetch_pyodide.py
+      - run: trunk build --release
+        working-directory: web
+      # What is handed out has to carry its licences. The versions are those of the pinned Pyodide
+      # 0.29.5 and of the CPython inside it.
+      - name: Add the licences
+        shell: bash
+        run: |
+          cp LICENSE-MIT LICENSE-APACHE web/dist/
+          cp NOTICE web/dist/NOTICE.txt
+          python tools/third_party_notices.py --texts web/dist/LICENSES-crates.txt
+          cp THIRD-PARTY-NOTICES.md web/dist/THIRD-PARTY-NOTICES.txt
+          curl --fail --silent --show-error --location --output web/dist/LICENSE-pyodide.txt \
+            https://raw.githubusercontent.com/pyodide/pyodide/0.29.5/LICENSE
+          curl --fail --silent --show-error --location --output web/dist/LICENSE-cpython.txt \
+            https://raw.githubusercontent.com/python/cpython/v3.13.2/LICENSE
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/dist
+      - id: deploy
+        uses: actions/deploy-pages@v4

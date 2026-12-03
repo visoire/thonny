@@ -5009,7 +5009,7 @@ dependencies = [
 
 [[package]]
 name = "thonny-app"
-version = "0.1.0-alpha.3"
+version = "0.1.0-alpha.4"
 dependencies = [
  "serde",
  "serde_json",
@@ -5018,14 +5018,14 @@ dependencies = [
 
 [[package]]
 name = "thonny-debugger"
-version = "0.1.0-alpha.3"
+version = "0.1.0-alpha.4"
 dependencies = [
  "thonny-protocol",
 ]
 
 [[package]]
 name = "thonny-desktop"
-version = "0.1.0-alpha.3"
+version = "0.1.0-alpha.4"
 dependencies = [
  "craft-behavior",
  "craft-ui",
@@ -5035,7 +5035,7 @@ dependencies = [
 
 [[package]]
 name = "thonny-protocol"
-version = "0.1.0-alpha.3"
+version = "0.1.0-alpha.4"
 dependencies = [
  "serde",
  "serde_json",
@@ -5043,7 +5043,7 @@ dependencies = [
 
 [[package]]
 name = "thonny-web"
-version = "0.1.0-alpha.3"
+version = "0.1.0-alpha.4"
 dependencies = [
  "console_error_panic_hook",
  "js-sys",

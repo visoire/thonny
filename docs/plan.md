@@ -1,6 +1,6 @@
 # Architektur- und Entwicklungsplan: Thonny-Neuimplementierung (`visoire/thonny`)
 
-> Stand: 2026-12-03 · Status: Phase 0 weitgehend umgesetzt, erste Teile aus Phase 1 und 2 (`0.1.0-alpha.3`, **teilweise produktiv / pre-alpha**) · Repo: `https://github.com/visoire/thonny`
+> Stand: 2026-12-03 · Status: Phase 0 weitgehend umgesetzt, erste Teile aus Phase 1 und 2 (`0.1.0-alpha.4`, **teilweise produktiv / pre-alpha**) · Repo: `https://github.com/visoire/thonny`
 >
 > Verbindlich für jede Änderung: [`PRINCIPLES.md`](../PRINCIPLES.md). Der offene Arbeitsstand steht in [`ROADMAP.md`](../ROADMAP.md), Änderungen in [`CHANGELOG.md`](../CHANGELOG.md). Dieser Plan beschreibt das Ziel und die Gründe, nicht den Ist-Stand (Abschnitt „Ist-Stand“ unten).
 >
@@ -8,7 +8,7 @@
 
 ---
 
-## Ist-Stand (0.1.0-alpha.3, 2026-12-03)
+## Ist-Stand (0.1.0-alpha.4, 2026-12-03)
 
 „Umgesetzt“ heißt: gebaut und in Chromium unter Windows ausprobiert (auch in Handy- und Tablet-Breite). **Nichts davon wurde auf einem echten iPad, in Safari oder in Firefox getestet.**
 
@@ -26,6 +26,14 @@
 - Haltepunkte bleiben erhalten und wandern mit ihren Zeilen.
 - Warnung und Wahl, wenn ein zweiter Tab andere Dateien gespeichert hat.
 - Der Service Worker speichert nach dem Laden von Python alle Dateien und entfernt alte Build-Stände.
+
+**Neu in `0.1.0-alpha.4`:**
+- Öffentliche Seite <https://visoire.github.io/thonny/> (Job `site` in `ci.yml`, nur nach bestandenen Prüfungen), mit Lizenztexten.
+- Stopp beim Debuggen oder bei wartendem `input()` beendet das Programm, ohne Python neu zu laden.
+- Der Editor scrollt zur Stelle, an der der Debugger steht.
+- Service Worker: Pyodide und Dateien mit Hash kommen zuerst aus dem Cache.
+- Kleinigkeiten: `turtle`-Canvas wird nicht bei jedem Zeichnen neu angelegt, PNG-Icon für iOS, Link zu Quellcode und Lizenzen.
+
 **Wichtigste Lücken gegenüber Thonny:**
 - CodeMirror 6, Vervollständigung, Klammerpaare.
 - Debug „faster“, ein Fenster pro Funktionsaufruf.
@@ -41,7 +49,8 @@ Vollständige Gegenüberstellung: Tabelle „Compared with Thonny 5.0.1“ in [`
 - Statt `coi-serviceworker` eine eigene, unabhängige Implementierung in `web/sw.js` (Technik wie dort).
 - Die Crates `assist`, `analysis`, `plotter`, `project`, `i18n`, `device`, `instrument`, `runtime-*` und `xtask` gibt es noch nicht; Fehlerhinweise, Gliederung, Dateien und Übersetzungen liegen als Module in `app`.
 - Dateien liegen im Browser-Speicher (`localStorage`), noch nicht in OPFS.
-- Stopp beendet weiterhin den Worker (Python-Zustand geht verloren); „Unterbrechen“ nicht, wirkt aber nicht während des Debuggens.
+- Stopp beendet bei einem rechnenden Programm außerhalb des Debuggers weiterhin den Worker; beim Debuggen und bei `input()` endet nur das Programm (`debug_stop`, dann `reset`). „Unterbrechen“ wirkt nicht während des Debuggens.
+- Die Pages-Veröffentlichung ist ein Job in `ci.yml` bei Push auf `main`, kein eigenes `pages.yml` nur für Tags.
 - Offline-Start: in Chromium geprüft (Release-Build; alle Dateien werden nach dem Laden von Python gespeichert), nicht auf iPad; wird noch nicht versprochen.
 
 **Offen aus Phase 0:** Spikes S1, S3, S4, S5 (brauchen ein echtes iPad bzw. ein Desktop-Fenster). S2 ist unter CPython und im Browser (Pyodide) geprüft, aber noch ohne automatischen Event-Vergleich beider Engines.

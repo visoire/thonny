@@ -55,16 +55,23 @@ pub fn Turtle(ide: Ide) -> impl IntoView {
 fn paint(canvas: &HtmlCanvasElement, drawing: &Drawing) {
     let (width, height) = (f64::from(canvas.client_width()), f64::from(canvas.client_height()));
     let ratio = window().device_pixel_ratio();
-    // Setting the size also clears the canvas and its state.
-    canvas.set_width((width * ratio) as u32);
-    canvas.set_height((height * ratio) as u32);
+    // Setting a size makes the browser allocate the picture anew, so only when it changed. A turtle
+    // program repaints many times a second.
+    let (device_width, device_height) = ((width * ratio) as u32, (height * ratio) as u32);
+    if canvas.width() != device_width {
+        canvas.set_width(device_width);
+    }
+    if canvas.height() != device_height {
+        canvas.set_height(device_height);
+    }
     let context = canvas.get_context("2d").ok().flatten();
     let Some(context) = context.and_then(|context| context.dyn_into::<CanvasRenderingContext2d>().ok()) else {
         return;
     };
-    let _ = context.scale(ratio, ratio);
+    // Set rather than multiplied: the context keeps its state from the last painting.
+    let _ = context.set_transform(ratio, 0.0, 0.0, ratio, 0.0, 0.0);
 
-    // Paper is white in both themes, because programs assume it.
+    // Paper is white in both themes, because programs assume it. This also covers the last painting.
     context.set_fill_style_str("white");
     context.fill_rect(0.0, 0.0, width, height);
     if let Some(color) = drawing.background() {

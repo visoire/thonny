@@ -1,7 +1,8 @@
 # Roadmap
 
-Status of `0.1.0-alpha.3` (2026-12-03): **pre-alpha, partly usable**.
+Status of `0.1.0-alpha.4` (2026-12-03): **pre-alpha, partly usable**.
 This is not yet a 1:1 copy of Thonny Desktop and not ready for lessons.
+Public site for trying it out: <https://visoire.github.io/thonny/>.
 
 This file lists what is done and what is **not yet done**, checked against the code. Details of what
 works are in [README.md](README.md), what changed in [CHANGELOG.md](CHANGELOG.md), the reasons
@@ -74,6 +75,8 @@ Priority: **A** = needed for a lesson, **B** = useful, **C** = rare or niche.
 - **B** Folders and files that are not text (today they are left out, and the shell says so).
 - **B** Keep files in the browser's own file system (OPFS) for more room than browser storage.
 - **B** Auto-closing brackets, matching bracket highlight, error line while typing.
+- **B** The plain editor recolours the whole file at every key, and every key stores all files:
+  measure on an old PC and an iPad with long programs.
 - **B** Completion (`Ctrl+Space`) and call tips.
 - **C** Cut, copy and paste in the Edit menu.
 - **C** Sharing a program as a link (the code stays in the part of the address that is not sent).
@@ -83,6 +86,8 @@ Priority: **A** = needed for a lesson, **B** = useful, **C** = rare or niche.
 - **B** Debug "faster" (listed in the menu as planned and disabled).
 - **B** Interrupt while debugging.
 - **B** Output limit and "squeeze" like Thonny, adjustable.
+- **C** Stop in a plain run that is computing still loads a new Python; it could try an interrupt
+  first.
 - **B** `turtle`: events (keys, clicks, timer), `undo`, saving the picture. Step back should rewind
   the drawing too.
 - **B** Plotter.
@@ -102,6 +107,8 @@ Priority: **A** = needed for a lesson, **B** = useful, **C** = rare or niche.
 - **B** Line numbers are 44 px wide on touch screens but only as high as a line of code: find a
   larger way to set breakpoints with a finger.
 - **A** Keyboard and screen reader check; VoiceOver on iPad.
+- **B** Menus without the ARIA menu roles and arrow keys; the browser's own boxes for names and
+  questions instead of dialogs of our own.
 - **A** Check shortcuts on real iPad and Mac keyboards.
 - **A** Have the translations checked by people who speak the languages; most were never read by one.
 - **B** Find, go to line and outline in simple mode without a keyboard (today it has no menu).
@@ -114,7 +121,7 @@ Priority: **A** = needed for a lesson, **B** = useful, **C** = rare or niche.
 ## 6. Desktop, devices, distribution
 
 - **B** Native app (craft-ui) with real CPython. Today it opens empty panels.
-- **B** Release ZIP of the web app and a hosting guide for school servers, XAMPP and GitHub Pages.
+- **B** Release ZIP of the web app and a hosting guide for school servers and XAMPP.
 - **B** MicroPython boards (Pico, ESP32, micro:bit): native and Chromium browsers. Not possible in
   Safari on iPad, which offers no access to serial ports or USB.
 - **C** Signed desktop releases.
@@ -122,6 +129,7 @@ Priority: **A** = needed for a lesson, **B** = useful, **C** = rare or niche.
 ## Project
 
 - **A** Name: "Thonny" needs the agreement of its maintainer, Aivar Annamaa, or the project gets
-  its own name. Until then it stays pre-alpha and says it is not affiliated.
+  its own name. This is **open although the site is now public**: ask before telling others about
+  it. Until then it stays pre-alpha and says it is not affiliated.
 - **B** `SECURITY.md`, `CONTRIBUTING.md`, privacy page for schools.
 - **B** Generate the colour tokens from `craft-theme` instead of copying them.

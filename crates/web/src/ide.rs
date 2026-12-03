@@ -32,6 +32,19 @@ const SETTINGS_KEY: &str = "thonny.settings";
 pub const MAX_FILE_BYTES: f64 = 1_000_000.0;
 /// Output is drawn at most this often, so a printing loop leaves time for the Stop button.
 const REDRAW_AFTER: Duration = Duration::from_millis(30);
+/// A program that was asked to end and has not by then gets a new Python instead.
+const STOP_WAIT: Duration = Duration::from_secs(2);
+
+/// How far a Stop that keeps the loaded Python has come.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Stopping {
+    /// The program is computing and is told to end when it next waits for the page.
+    ToTell,
+    /// It has been told to end.
+    Told,
+    /// It has ended, and Python is forgetting what it defined.
+    Namespace,
+}
 
 /// What of the debugger the panels draw.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -111,6 +124,9 @@ pub struct Ide {
     redraw_pending: StoredValue<bool>,
     repaint_pending: StoredValue<bool>,
     debugger: StoredValue<Option<Debugger>>,
+    stopping: StoredValue<Option<Stopping>>,
+    /// Counts the stops asked for, so that a late timeout knows whether it is still meant.
+    stops: StoredValue<u32>,
     runtime: StoredValue<Option<Runtime>, LocalStorage>,
 }
 
@@ -159,6 +175,8 @@ impl Ide {
             redraw_pending: StoredValue::new(false),
             repaint_pending: StoredValue::new(false),
             debugger: StoredValue::new(None),
+            stopping: StoredValue::new(None),
+            stops: StoredValue::new(0),
             runtime: StoredValue::new_local(None),
         };
 
@@ -290,7 +308,7 @@ impl Ide {
                     self.advance_debugger(|debugger| debugger.run_to_cursor(&file, line));
                 }
             }
-            C::StopRestart => self.restart(),
+            C::StopRestart => self.stop(),
             C::Interrupt => self.interrupt(),
             C::SendEof => {
                 if self.waiting_input.get_untracked() {
@@ -817,15 +835,81 @@ impl Ide {
         }
     }
 
-    fn restart(self) {
-        self.runtime.set_value(None);
-        self.end_debugging();
+    /// Stop/Restart. A program that is being debugged or waits for input is told to end, which
+    /// keeps the loaded Python. Anything else, and a second press, replaces Python.
+    fn stop(self) {
+        let status = self.status.get_untracked();
+        let waiting_input = self.waiting_input.get_untracked();
+        let running = matches!(status, RuntimeStatus::Running | RuntimeStatus::Debugging);
+        let reachable = waiting_input || status == RuntimeStatus::Debugging;
+        let can_block = self.runtime.with_value(|runtime| runtime.as_ref().is_some_and(Runtime::can_block));
+        if self.stopping.get_value().is_some() || !running || !reachable || !can_block {
+            self.restart();
+            return;
+        }
+        // Python sleeps when it asked for input, or when no step command is on its way. Otherwise
+        // it is told when it next reports.
+        let asleep = waiting_input
+            || self.debugger.with_value(|debugger| debugger.as_ref().is_some_and(|debugger| !debugger.is_busy()));
+        self.stopping.set_value(Some(Stopping::ToTell));
         self.waiting_input.set(false);
-        // Nothing of the old Python is left, so neither are its variables or errors.
+        self.end_debugging();
+        if asleep {
+            self.tell_to_end();
+        }
+        let asked = self.stops.get_value().wrapping_add(1);
+        self.stops.set_value(asked);
+        // A program may catch the request, or compute without ever reporting again.
+        set_timeout(
+            move || {
+                if self.stops.get_value() == asked && self.stopping.get_value().is_some() {
+                    self.restart();
+                }
+            },
+            STOP_WAIT,
+        );
+    }
+
+    fn tell_to_end(self) {
+        self.stopping.set_value(Some(Stopping::Told));
+        self.answer(&Command::DebugStop);
+    }
+
+    /// The program that was told to end has ended, or Python has forgotten it.
+    fn finish_stop(self, stage: Stopping) {
+        self.waiting_input.set(false);
+        self.end_debugging();
+        match stage {
+            // Stop means a fresh start, as in Thonny, so what the program defined is forgotten.
+            Stopping::ToTell | Stopping::Told => {
+                self.stopping.set_value(Some(Stopping::Namespace));
+                self.send(&Command::Reset);
+            }
+            Stopping::Namespace => {
+                self.stopping.set_value(None);
+                self.status.set(RuntimeStatus::Idle);
+                self.forget_results();
+                let text = untrack(|| self.text("The program was stopped."));
+                self.append(ShellStream::System, &format!("\n{text}\n"));
+            }
+        }
+    }
+
+    /// Variables, errors and drawings of a program that was stopped.
+    fn forget_results(self) {
         self.globals.set(Vec::new());
         self.exception.set(None);
         self.notice.set(None);
         self.close_drawing();
+    }
+
+    fn restart(self) {
+        self.stopping.set_value(None);
+        self.runtime.set_value(None);
+        self.end_debugging();
+        self.waiting_input.set(false);
+        // Nothing of the old Python is left, so neither are its variables or errors.
+        self.forget_results();
         self.append(ShellStream::System, &format!("\n{}\n", untrack(|| self.text("Python was restarted."))));
         self.start_runtime();
     }
@@ -849,11 +933,21 @@ impl Ide {
                 self.status.set(RuntimeStatus::Unavailable);
                 self.waiting_input.set(false);
                 self.end_debugging();
+                self.stopping.set_value(None);
             }
         }
     }
 
     fn handle(self, event: Event) {
+        // A program that is to end is told so as soon as it waits for the page again. One that
+        // waits again after that has caught the request, and only a new Python ends it.
+        if matches!(event, Event::InputRequest | Event::Debug(_)) {
+            match self.stopping.get_value() {
+                Some(Stopping::ToTell) => return self.tell_to_end(),
+                Some(Stopping::Told) => return self.restart(),
+                Some(Stopping::Namespace) | None => {}
+            }
+        }
         match event {
             Event::Ready { python_version, .. } => {
                 self.status.set(RuntimeStatus::Idle);
@@ -882,6 +976,10 @@ impl Ide {
             Event::Files { written, skipped } => self.take_files(written, skipped),
             Event::Draw { ops } => self.draw(ops),
             Event::Finished { exception, globals, .. } => {
+                if let Some(stage) = self.stopping.get_value() {
+                    self.finish_stop(stage);
+                    return;
+                }
                 self.status.set(RuntimeStatus::Idle);
                 self.waiting_input.set(false);
                 self.end_debugging();

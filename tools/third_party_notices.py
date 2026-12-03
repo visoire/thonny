@@ -32,6 +32,12 @@ The cross-origin isolation technique in `web/sw.js` was popularised by
 [coi-serviceworker](https://github.com/gzuidhof/coi-serviceworker) (MIT); the file here is an
 independent implementation.
 
+A copy of the app that is handed out, such as the public site, includes Pyodide and CPython. Their
+licences: [Pyodide](https://github.com/pyodide/pyodide/blob/0.29.5/LICENSE),
+[CPython](https://github.com/python/cpython/blob/v3.13.2/LICENSE). The site keeps copies as
+`LICENSE-pyodide.txt` and `LICENSE-cpython.txt`, and the crates' licence texts as
+`LICENSES-crates.txt`.
+
 ## Rust crates compiled into, or used to build, the web app
 """
 

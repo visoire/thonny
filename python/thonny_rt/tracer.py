@@ -548,6 +548,8 @@ def _last_child(node):
     if isinstance(node, ast.Slice):
         return node.step or node.upper or node.lower
     if isinstance(node, ast.Subscript):
+        # Exactly as Thonny 5.0.1, also on Python 3.9+: for a bare index such as xs[0] the
+        # container counts as the last part, because the index has no parts of its own.
         return _last_child(node.slice) or node.value
     if isinstance(node, ast.Raise):
         return node.cause or node.exc

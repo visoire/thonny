@@ -39,6 +39,12 @@ pub fn About(ide: Ide) -> impl IntoView {
                     )
                 }}
             </p>
+            // Followed only when clicked, in a new tab, so that the running program stays.
+            <p>
+                <a href="https://github.com/visoire/thonny" target="_blank" rel="noopener noreferrer">
+                    {move || ide.text("Source code and licences")}
+                </a>
+            </p>
             <h3>{move || ide.text("Keyboard shortcuts")}</h3>
             <table>
                 <tbody>{keys}</tbody>

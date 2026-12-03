@@ -319,16 +319,19 @@ pub fn Editor(ide: Ide) -> impl IntoView {
         }
     };
 
-    // Bring the marked match into view.
+    // Bring the marked match, or the part the debugger has reached, into view.
     let marked = NodeRef::<leptos::html::Pre>::new();
     Effect::new(move |_| {
-        if ide.search.current.get().is_none() {
+        let found = ide.search.current.get().is_some();
+        let stepped = active_frame(ide).is_some();
+        if !found && !stepped {
             return;
         }
         request_animation_frame(move || {
             let Some(Some(pre)) = marked.try_get_untracked() else { return };
             let Some(area) = ide.editor.get_untracked() else { return };
-            let Ok(Some(mark)) = pre.query_selector("mark.found") else { return };
+            // Every kind of mark carries this class.
+            let Ok(Some(mark)) = pre.query_selector("mark.focus") else { return };
             let Ok(mark) = mark.dyn_into::<web_sys::HtmlElement>() else { return };
             let reveal = |at: i32, size: i32, seen: i32, view: i32| {
                 (at < seen || at + size > seen + view).then(|| (at - view / 2).max(0))

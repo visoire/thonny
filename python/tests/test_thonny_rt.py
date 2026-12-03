@@ -255,6 +255,22 @@ class FilesTest(unittest.TestCase):
         self.run_program(source, [("helfer.py", "ZAHL = 2\n")])
         self.assertEqual(self.channel.text(), "2\n")
 
+    def test_a_program_stopped_while_waiting_for_input_hands_back_its_files(self):
+        self.channel.inputs = []
+        self.channel.receive = lambda: {"type": "debug_stop"}
+        finished = self.run_program("open('halb.txt', 'w').write('x')\ninput('? ')\nprint('nie')\n")
+        self.assertEqual(finished["status"], "stopped")
+        self.assertEqual(self.channel.text(), "? ")
+        (report,) = self.channel.of_type("files")
+        self.assertEqual(report["written"], [{"name": "halb.txt", "text": "x"}])
+
+    def test_reset_forgets_the_users_modules(self):
+        # The IDE sends this after Stop; the loaded Python stays, so it has to forget.
+        self.run_program("import helfer\n", [("helfer.py", "ZAHL = 1\n")])
+        self.assertIn("helfer", sys.modules)
+        self.session.handle({"v": 2, "type": "reset"})
+        self.assertNotIn("helfer", sys.modules)
+
     def test_written_files_come_back_and_binary_ones_are_named(self):
         source = (
             "open('neu.txt', 'w', encoding='utf-8').write('ü\\n')\n"

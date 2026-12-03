@@ -25,7 +25,7 @@ from .io import ChannelOutput, ChannelInput
 from .tracer import NiceTracer, StopRequested
 from .values import export_variables
 
-__version__ = "0.1.0-alpha.3"
+__version__ = "0.1.0-alpha.4"
 PROTOCOL_VERSION = 2
 
 _RUNTIME_DIR = str(Path(__file__).parent)
@@ -80,6 +80,13 @@ class Session:
         elif kind == "shell":
             self._shell(message["source"])
         elif kind == "reset":
+            # As far as one interpreter allows, as if it were new: the user's imported modules
+            # and the drawing go too.
+            if self._workdir is not None:
+                self._workdir.forget_modules()
+            if self._graphics:
+                turtle_graphics.new_screen()
+                self._turtle = turtle_graphics.public_module()
             self.namespace = self._fresh_namespace("<shell>")
             self._finish("ok")
         elif kind in ("debug_next", "debug_stop", "input", "eof", "interrupt"):

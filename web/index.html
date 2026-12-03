@@ -8,10 +8,13 @@
     <meta http-equiv="Content-Security-Policy"
           content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
     <meta name="referrer" content="no-referrer">
+    <meta name="description" content="Pre-alpha, unofficial web re-implementation of ideas from the Thonny Python IDE. Not made or endorsed by the Thonny project.">
     <meta name="color-scheme" content="light dark">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <title>Thonny Web (pre-alpha)</title>
     <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+    <!-- iOS takes no SVG for the home screen. The same design as icon.svg, 180 x 180. -->
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <link rel="manifest" href="manifest.webmanifest">
     <link data-trunk rel="rust" href="../crates/web/Cargo.toml" data-wasm-opt="z"
           data-wasm-opt-params="--enable-bulk-memory --enable-bulk-memory-opt --enable-nontrapping-float-to-int --enable-sign-ext --enable-mutable-globals --enable-reference-types --enable-multivalue">

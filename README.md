@@ -10,7 +10,10 @@ Desktop und noch nicht für den Unterricht freigegeben.*
 **This is not the Thonny project** and is not affiliated with or endorsed by it. The name is
 provisional and will be agreed with Thonny's maintainer, or changed.
 
-Version `0.1.0-alpha.3` ·
+**Try it:** <https://visoire.github.io/thonny/> — pre-alpha, for looking and testing, not yet for
+lessons.
+
+Version `0.1.0-alpha.4` ·
 [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Principles](PRINCIPLES.md) ·
 [Plan (German)](docs/plan.md)
 
@@ -27,8 +30,9 @@ licences and status.
 Tried in a Chromium browser on Windows, and covered by unit tests where the logic is in Rust or
 Python:
 
-- Writing a program, Run (`F5`), output, error report, Stop (also in an endless loop), Interrupt
-  (`Ctrl+C`), which keeps what Python knows.
+- Writing a program, Run (`F5`), output, error report, Stop (also in an endless loop; during
+  debugging and at `input()` without loading Python again), Interrupt (`Ctrl+C`), which keeps what
+  Python knows.
 - `input()`, end of input (`Ctrl+D`), the `>>>` prompt (also several lines), variables.
 - Debugging by expression: over, into, out, resume, run to cursor, step back, breakpoints, call
   stack, also inside your own modules.
@@ -61,6 +65,9 @@ The app is a set of static files. Your programs run in your browser and stay the
 storage and the files you save). No account, no telemetry, no cookies, no requests to other
 servers; the Content Security Policy allows connections to the app's own server only (it needs
 them to load Python).
+
+Whoever hosts the files sees the usual server logs, such as the visitor's address. For the public
+site that is GitHub (GitHub Pages).
 
 ## Layout
 
@@ -105,6 +112,9 @@ over HTTPS or from `localhost`. `input()` and debugging need cross-origin isolat
 `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`, or let
 the included service worker add them (it takes effect after one reload). Opening `index.html`
 from disk does not work.
+
+The public site is built by the `site` job in `.github/workflows/ci.yml`, after the checks, on
+every push to `main`.
 
 ## Keyboard
 

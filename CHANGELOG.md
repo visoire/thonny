@@ -9,6 +9,31 @@ not of Thonny Desktop. The reference for behaviour is Thonny 5.0.1.
 
 ## [Unreleased]
 
+## [0.1.0-alpha.4] – 2026-12-03
+
+The app is on the web, and fixes from a review of 0.1.0-alpha.3 against Thonny. Still pre-alpha.
+Tried only in Chromium on Windows, not on a real iPad, Safari or Firefox.
+
+### Added
+- A public site, <https://visoire.github.io/thonny/>, published after every check has passed on
+  `main`, together with the licences of what it hands out. It is unofficial and not made or
+  endorsed by the Thonny project.
+- A PNG icon for the iOS home screen.
+- Help dialog: a link to the source code and licences.
+
+### Changed
+- Stop during debugging, or while a program waits for `input()`, ends the program and keeps the
+  loaded Python, so there is no wait for a new one. Variables and your own imported modules are
+  forgotten as before. A program that catches the request, or does not answer within two seconds,
+  still gets a new Python, and so does Stop at any other time. Files the program had written come
+  back.
+- Pyodide and the files with a hash in their name are taken from the browser's cache without asking
+  the server, so a later start does not wait for them. Everything else is asked for first.
+
+### Fixed
+- The editor scrolls to the part the debugger has reached.
+- `turtle` graphics no longer set up the canvas anew at every repaint.
+
 ## [0.1.0-alpha.3] – 2026-12-03
 
 The basics that people who know Thonny reach for first. Still pre-alpha. Tried only in Chromium on
