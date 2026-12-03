@@ -1,15 +1,17 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 """Run from the repository root: ``python -m unittest discover -s python/tests``."""
 
+import os
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "python"))
 
-from thonny_rt import Session  # noqa: E402
+from thonny_rt import Session, turtle_graphics  # noqa: E402
 
 CORPUS = sorted((ROOT / "tests" / "corpus").glob("*.py"))
 
@@ -44,7 +46,7 @@ class ScriptedChannel:
 def execute(command, source, inputs=(), after_state=None):
     channel = ScriptedChannel(inputs)
     channel.after_state = after_state
-    Session(channel).handle({"v": 1, "type": command, "source": source, "filename": "main.py"})
+    Session(channel).handle({"v": 2, "type": command, "source": source, "filename": "main.py"})
     return channel
 
 
@@ -172,27 +174,236 @@ class SessionTest(unittest.TestCase):
     def test_the_shell_sees_the_programs_variables_and_prints_values(self):
         channel = ScriptedChannel()
         session = Session(channel)
-        session.handle({"v": 1, "type": "run", "source": "x = 6\n", "filename": "main.py"})
-        session.handle({"v": 1, "type": "shell", "source": "x * 7"})
+        session.handle({"v": 2, "type": "run", "source": "x = 6\n", "filename": "main.py"})
+        session.handle({"v": 2, "type": "shell", "source": "x * 7"})
         self.assertEqual(channel.text(), "42\n")
-        session.handle({"v": 1, "type": "reset"})
-        session.handle({"v": 1, "type": "shell", "source": "x"})
+        session.handle({"v": 2, "type": "reset"})
+        session.handle({"v": 2, "type": "shell", "source": "x"})
         self.assertEqual(channel.of_type("finished")[-1]["exception"]["type_name"], "NameError")
 
     def test_input_says_why_when_the_host_cannot_answer(self):
         channel = ScriptedChannel()
         channel.blocking = False
-        Session(channel).handle({"v": 1, "type": "run", "source": "input('x? ')", "filename": "main.py"})
+        Session(channel).handle({"v": 2, "type": "run", "source": "input('x? ')", "filename": "main.py"})
         self.assertEqual(channel.of_type("input_request"), [])
         exception = channel.of_type("finished")[-1]["exception"]
         self.assertIn("cross-origin isolation", exception["message"])
         self.assertNotIn("thonny_rt", exception["traceback"])
+
+    def test_an_interrupt_while_waiting_for_input_keeps_the_variables(self):
+        channel = ScriptedChannel()
+        channel.receive = lambda: {"type": "interrupt"}
+        session = Session(channel)
+        session.handle({"v": 2, "type": "run", "source": "x = 1\ninput()\nx = 2\n", "filename": "main.py"})
+        finished = channel.of_type("finished")[-1]
+        self.assertEqual(finished["status"], "stopped")
+        self.assertEqual(channel.text("stderr"), "KeyboardInterrupt\n")
+        self.assertEqual([(v["name"], v["value"]["repr"]) for v in finished["globals"]], [("x", "1")])
+
+    def test_the_shell_takes_blocks_and_several_lines(self):
+        channel = ScriptedChannel()
+        session = Session(channel)
+        session.handle({"v": 2, "type": "shell", "source": "for i in range(2):\n    i\n"})
+        session.handle({"v": 2, "type": "shell", "source": "a = 5\na\n"})
+        self.assertEqual(channel.text(), "0\n1\n5\n")
 
     def test_another_protocol_version_is_refused(self):
         channel = ScriptedChannel()
         Session(channel).handle({"v": 99, "type": "run", "source": "print(1)", "filename": "main.py"})
         self.assertEqual([message["type"] for message in channel.messages], ["error"])
 
+
+class FilesTest(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.folder = os.path.realpath(folder.name)
+        old = os.getcwd(), list(sys.path), sys.dont_write_bytecode, list(sys.argv)
+
+        def restore():
+            os.chdir(old[0])
+            sys.path[:], sys.dont_write_bytecode, sys.argv[:] = old[1], old[2], old[3]
+            for name in ("helfer",):
+                sys.modules.pop(name, None)
+
+        # Before the folder is removed: nothing may still be inside it.
+        self.addCleanup(restore)
+        self.channel = ScriptedChannel()
+        self.session = Session(self.channel, workdir=self.folder)
+
+    def run_program(self, source, files=(), command="run"):
+        del self.channel.messages[:]
+        everything = [{"name": "main.py", "text": source}]
+        everything += [{"name": name, "text": text} for name, text in files]
+        self.session.handle(
+            {"v": 2, "type": command, "source": source, "filename": "main.py", "files": everything}
+        )
+        self.assertEqual(self.channel.of_type("error"), [])
+        return self.channel.of_type("finished")[-1]
+
+    def test_a_program_imports_and_reads_the_other_files(self):
+        source = "import helfer\nprint(helfer.gruss(), open('namen.txt', encoding='utf-8').read())\n"
+        helper = "def gruss():\n    return 'Hallo'\n"
+        self.run_program(source, [("helfer.py", helper), ("namen.txt", "Jörg")])
+        self.assertEqual(self.channel.text(), "Hallo Jörg\n")
+        # Nothing was written, so nothing comes back.
+        self.assertEqual(self.channel.of_type("files"), [])
+
+    def test_an_edited_module_is_imported_anew(self):
+        source = "import helfer\nprint(helfer.ZAHL)\n"
+        self.run_program(source, [("helfer.py", "ZAHL = 1\n")])
+        self.run_program(source, [("helfer.py", "ZAHL = 2\n")])
+        self.assertEqual(self.channel.text(), "2\n")
+
+    def test_written_files_come_back_and_binary_ones_are_named(self):
+        source = (
+            "open('neu.txt', 'w', encoding='utf-8').write('ü\\n')\n"
+            "open('alt.txt', 'a', encoding='utf-8').write('2')\n"
+            "open('bild.bin', 'wb').write(b'\\xff\\x00')\n"
+        )
+        for command in ("run", "debug"):
+            with self.subTest(command=command):
+                self.run_program(source, [("alt.txt", "1")], command)
+                (report,) = self.channel.of_type("files")
+                self.assertEqual(
+                    {file["name"]: file["text"] for file in report["written"]}, {"neu.txt": "ü\n", "alt.txt": "12"}
+                )
+                self.assertEqual(report["skipped"], ["bild.bin"])
+
+    def test_a_file_the_ide_no_longer_has_is_gone(self):
+        self.run_program("pass\n", [("weg.txt", "x")])
+        finished = self.run_program("open('weg.txt')\n")
+        self.assertEqual(finished["exception"]["type_name"], "FileNotFoundError")
+
+    def test_an_error_in_another_file_names_that_file(self):
+        finished = self.run_program("import helfer\n", [("helfer.py", "x = 1\ny = x / 0\n")])
+        exception = finished["exception"]
+        self.assertEqual((exception["filename"], exception["line"]), ("helfer.py", 2))
+
+    def test_the_debugger_steps_into_the_users_modules(self):
+        source = "import json\nimport helfer\nprint(json.dumps(helfer.doppelt(4)))\n"
+        helper = '"""Hilfe."""\n\ndef doppelt(zahl):\n    return zahl * 2\n'
+        finders = list(sys.meta_path)
+        finished = self.run_program(source, [("helfer.py", helper)], "debug")
+        self.assertEqual((finished["status"], self.channel.text()), ("ok", "8\n"))
+        frames = [state["stack"][-1] for state in self.channel.of_type("debug")]
+        inside = {(frame["code_name"], frame["focus"]["line"]) for frame in frames if frame["filename"] == "helfer.py"}
+        self.assertIn(("<module>", 3), inside)
+        self.assertIn(("doppelt", 4), inside)
+        # The standard library is not stepped through, and nothing stays installed.
+        self.assertEqual({frame["filename"] for frame in frames}, {"main.py", "helfer.py"})
+        self.assertEqual(sys.meta_path, finders)
+
+    def test_errors_in_a_module_being_stepped_name_it(self):
+        for helper, line in (("x = 1\ny = x / 0\n", 2), ("x = (\n", 1)):
+            with self.subTest(helper=helper):
+                finished = self.run_program("import helfer\n", [("helfer.py", helper)], "debug")
+                exception = finished["exception"]
+                self.assertEqual((exception["filename"], exception["line"]), ("helfer.py", line))
+                self.assertNotIn("importlib", exception["traceback"])
+
+    def test_an_error_inside_a_library_marks_the_users_line(self):
+        finished =self.run_program("import json\n\njson.loads('{')\n")
+        exception = finished["exception"]
+        self.assertEqual((exception["filename"], exception["line"]), ("main.py", 3))
+
+    def test_a_name_with_a_folder_is_refused(self):
+        self.session.handle({"v": 2, "type": "shell", "source": "1", "files": [{"name": "../x", "text": ""}]})
+        self.assertEqual([message["type"] for message in self.channel.messages], ["error", "finished"])
+
+
+class TurtleTest(unittest.TestCase):
+    def setUp(self):
+        self.channel = ScriptedChannel()
+        self.session = Session(self.channel, graphics=True)
+        self.waits = []
+        turtle_graphics.connect(lambda ops: self.session.send("draw", ops=ops), sleep=self.waits.append)
+        self.addCleanup(sys.modules.pop, "turtle", None)
+
+    def draw(self, source, command="run"):
+        del self.channel.messages[:]
+        self.session.handle({"v": 2, "type": command, "source": source, "filename": "main.py"})
+        self.assertEqual(self.channel.of_type("error"), [])
+        ops = [op for message in self.channel.of_type("draw") for op in message["ops"]]
+        return ops, self.channel.of_type("finished")[-1]
+
+    def of(self, ops, kind):
+        return [op for op in ops if op["op"] == kind]
+
+    def test_a_square_has_four_lines_and_ends_where_it_began(self):
+        source = "from turtle import *\nfor _ in range(4):\n    forward(100)\n    left(90)\nprint(position(), heading())\n"
+        for command in ("run", "debug"):
+            with self.subTest(command=command):
+                ops, finished = self.draw(source, command)
+                self.assertEqual(finished["status"], "ok", finished["exception"])
+                lines = self.of(ops, "line")
+                self.assertEqual(len(lines), 4)
+                self.assertAlmostEqual(lines[1]["to"][0], 100)
+                self.assertAlmostEqual(lines[1]["to"][1], 100)
+                # As with the standard module, tiny rounding errors can show as -0.00.
+                self.assertRegex(self.channel.text(), r"^\(-?0\.00,-?0\.00\) 0\.0\n$")
+
+    def test_the_pen_circle_fill_and_logo_mode(self):
+        source = (
+            "import turtle\n"
+            "t = turtle.Turtle()\n"
+            "t.speed(0)\n"
+            "t.penup(); t.goto(10, 0); t.pendown()\n"
+            "t.begin_fill(); t.circle(50); t.end_fill()\n"
+            "print(round(t.distance(10, 0), 6), round(t.heading(), 6))\n"
+            "turtle.mode('logo')\n"
+            "t.speed(0)\n"
+            "t.forward(10)\n"
+            "print(t.position(), t.heading(), t.towards(10, 20))\n"
+        )
+        ops, finished = self.draw(source)
+        self.assertEqual(finished["status"], "ok", finished["exception"])
+        (fill,) = self.of(ops, "fill")
+        # Every corner of the circle lies 50 from its centre, left of the start.
+        for x, y in fill["points"]:
+            self.assertAlmostEqual((x - 10) ** 2 + (y - 50) ** 2, 2500, places=6)
+        self.assertEqual(self.channel.text(), "0.0 0.0\n(0.00,10.00) 0.0 45.0\n")
+        self.assertEqual(self.waits, [])
+
+    def test_speed_makes_it_wait_and_tracer_off_collects(self):
+        ops, _ = self.draw("import turtle\nturtle.speed(10)\nturtle.forward(1)\n")
+        self.assertEqual(len(self.waits), 1)
+        del self.waits[:]
+        ops, _ = self.draw("import turtle\nturtle.tracer(0)\nfor i in range(20):\n    turtle.forward(1)\n")
+        self.assertEqual(self.waits, [])
+        self.assertEqual(len(self.of(ops, "line")), 20)
+        self.assertEqual(len(self.channel.of_type("draw")), 1)
+
+    def test_colors_are_checked_and_events_say_they_are_missing(self):
+        for source, expected in (
+            ("import turtle\nturtle.color('rot')\n", "bad color string: rot"),
+            ("import turtle\nturtle.color(300, 0, 0)\n", "bad color sequence"),
+            ("import turtle\nturtle.onkey(print, 'a')\n", "onkey() is not supported here yet"),
+            ("import turtle\nturtle.Screen().listen()\n", "listen() is not supported here yet"),
+        ):
+            with self.subTest(source=source):
+                _, finished = self.draw(source)
+                self.assertIn(expected, finished["exception"]["message"])
+                self.assertEqual(finished["exception"]["line"], 2)
+                self.assertNotIn("thonny_rt", finished["exception"]["traceback"])
+        ops, _ = self.draw("import turtle\nturtle.colormode(255)\nturtle.color(255, 128, 0)\nturtle.forward(1)\n")
+        self.assertEqual(self.of(ops, "line")[0]["color"], "#ff8000")
+
+    def test_a_new_run_starts_with_a_fresh_turtle_but_the_shell_goes_on(self):
+        self.draw("import turtle\nturtle.forward(5)\n")
+        ops, _ = self.draw("turtle.forward(5)\n", "shell")
+        # The shell has the namespace of the run, so the drawing continues from x = 5.
+        self.assertEqual(self.of(ops, "line")[0]["to"], [10.0, 0.0])
+        ops, _ = self.draw("import turtle\nturtle.forward(1)\n")
+        self.assertEqual(self.of(ops, "line")[0]["from"], [0.0, 0.0])
+
+    def test_an_endless_drawing_stops_growing(self):
+        ops, finished = self.draw(
+            "import turtle\nturtle.tracer(0)\nfor i in range(20100):\n    turtle.forward(1)\n"
+        )
+        self.assertEqual(finished["status"], "ok")
+        self.assertEqual(len(self.of(ops, "line")), turtle_graphics.MAX_SHAPES)
+        self.assertEqual(self.channel.text("stderr").count("the drawing is full"), 1)
 
 if __name__ == "__main__":
     unittest.main()

@@ -7,7 +7,10 @@ use crate::{Settings, UiMode};
 pub enum PanelId {
     Editor,
     Shell,
+    /// Turtle graphics; there only while a program has drawn something.
+    Turtle,
     Variables,
+    Outline,
     Stack,
     Assistant,
 }
@@ -18,9 +21,11 @@ impl PanelId {
         match self {
             Self::Editor => "Editor",
             Self::Shell => "Shell",
+            Self::Turtle => "Turtle graphics",
             Self::Variables => "Variables",
             Self::Stack => "Stack",
             Self::Assistant => "Assistant",
+            Self::Outline => "Outline",
         }
     }
 }
@@ -59,11 +64,17 @@ pub struct Layout {
 impl Layout {
     /// The visible panels. As in Thonny's simple mode, the stack only appears there while
     /// debugging and the assistant only after an error.
-    pub fn new(settings: &Settings, debugging: bool, has_error: bool) -> Self {
+    pub fn new(settings: &Settings, debugging: bool, has_error: bool, has_drawing: bool) -> Self {
         let simple = settings.mode == UiMode::Simple;
         let mut panels = vec![(PanelId::Editor, Region::Center), (PanelId::Shell, Region::Bottom)];
+        if has_drawing {
+            panels.push((PanelId::Turtle, Region::RightTop));
+        }
         if settings.show_variables {
             panels.push((PanelId::Variables, Region::RightTop));
+        }
+        if settings.show_outline {
+            panels.push((PanelId::Outline, Region::RightTop));
         }
         if settings.show_stack && (!simple || debugging) {
             panels.push((PanelId::Stack, Region::RightBottom));
@@ -95,17 +106,19 @@ mod tests {
     #[test]
     fn simple_mode_adds_stack_and_assistant_only_when_needed() {
         let settings = Settings::default();
-        let calm = Layout::new(&settings, false, false);
+        let calm = Layout::new(&settings, false, false, false);
         assert!(calm.contains(PanelId::Variables) && !calm.contains(PanelId::Stack));
-        assert!(Layout::new(&settings, true, false).contains(PanelId::Stack));
-        assert!(Layout::new(&settings, false, true).contains(PanelId::Assistant));
+        assert!(!calm.contains(PanelId::Turtle));
+        assert!(Layout::new(&settings, true, false, false).contains(PanelId::Stack));
+        assert!(Layout::new(&settings, false, true, false).contains(PanelId::Assistant));
+        assert!(Layout::new(&settings, false, false, true).contains(PanelId::Turtle));
     }
 
     #[test]
     fn editor_and_shell_are_always_there() {
         let hidden =
             Settings { show_variables: false, show_stack: false, show_assistant: false, ..Settings::default() };
-        let layout = Layout::new(&hidden, true, true);
+        let layout = Layout::new(&hidden, true, true, false);
         assert!(layout.contains(PanelId::Editor) && layout.contains(PanelId::Shell));
         assert_eq!(layout.switchable().count(), 1);
         assert_eq!(layout.in_region(Region::RightTop).count(), 0);

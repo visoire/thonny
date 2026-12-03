@@ -119,6 +119,23 @@ fn resume_and_run_to_cursor_stop_on_their_line() {
 }
 
 #[test]
+fn run_to_cursor_tells_files_apart() {
+    let mut states = call_then_statement();
+    // The callee lives in a module.
+    for state in &mut states[2..4] {
+        state.stack[1].filename = "helfer.py".into();
+    }
+    let (mut debugger, rest) = started(states, Breakpoints::new());
+    let mut rest = rest;
+
+    let mut effect = debugger.run_to_cursor("helfer.py", 5);
+    while effect == Effect::RequestNext {
+        effect = debugger.on_state(rest.next().expect("line 5 of the module is reached"));
+    }
+    assert_eq!(shown(&debugger), (5, 2));
+}
+
+#[test]
 fn invisible_states_are_never_shown() {
     let mut states = call_then_statement();
     states[1].visible = false;

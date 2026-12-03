@@ -4,10 +4,12 @@
 use leptos::ev;
 use leptos::prelude::*;
 use thonny_app::highlight::{Token, TokenKind, tokens};
-use thonny_app::{RuntimeStatus, editing};
+use thonny_app::search::matches;
+use thonny_app::{CommandId, RuntimeStatus, editing};
 use thonny_debugger::position::byte_offset;
 use thonny_debugger::{SegmentKind, expression_box};
 use thonny_protocol::Frame;
+use wasm_bindgen::JsCast;
 
 use crate::ide::{Focus, Ide};
 
@@ -57,9 +59,158 @@ fn screen_column(source: &str, offset: usize) -> usize {
     line.chars().fold(0, |column, c| if c == '\t' { (column / TAB_WIDTH + 1) * TAB_WIDTH } else { column + 1 })
 }
 
+/// One tab per open file.
+#[component]
+pub fn FileTabs(ide: Ide) -> impl IntoView {
+    let tabs = Memo::new(move |_| {
+        ide.workspace.with(|files| files.files().iter().map(|file| (file.id, file.name.clone())).collect::<Vec<_>>())
+    });
+    let can_close = move || CommandId::CloseFile.is_enabled(ide.command_status());
+    view! {
+        <div class="panel-header file-tabs" role="group" aria-label=move || ide.text("Open files")>
+            <For each=move || tabs.get() key=Clone::clone let:tab>
+                {
+                    let (id, name) = tab;
+                    let chosen = move || ide.active_file.get() == id;
+                    let closing = {
+                        let name = name.clone();
+                        move || format!("{}: {name}", ide.text("Close"))
+                    };
+                    view! {
+                        <span class="file-tab" class:active=chosen>
+                            <button
+                                class="file-name"
+                                aria-current=move || chosen().to_string()
+                                on:click=move |_| ide.select_file(id)
+                            >
+                                {name}
+                            </button>
+                            <button
+                                class="file-close"
+                                aria-label=closing.clone()
+                                title=closing
+                                disabled=move || !can_close()
+                                on:click=move |_| ide.close_file(id)
+                            >
+                                "×"
+                            </button>
+                        </span>
+                    }
+                }
+            </For>
+        </div>
+    }
+}
+
+/// Find and replace, above the text.
+#[component]
+pub fn FindBar(ide: Ide) -> impl IntoView {
+    let search = ide.search;
+    let count = move || {
+        let needle = search.needle.get();
+        if needle.is_empty() {
+            return String::new();
+        }
+        let found = ide.code.with(|code| matches(code, &needle, search.case_sensitive.get()));
+        if found.is_empty() {
+            return ide.text("Not found");
+        }
+        let file = ide.active_file.get();
+        let at = search.current.get().and_then(|(of, start, _)| {
+            (of == file).then(|| found.iter().position(|range| range.start == start)).flatten()
+        });
+        match at {
+            Some(at) => format!("{}/{}", at + 1, found.len()),
+            None => found.len().to_string(),
+        }
+    };
+    let locked = move || !CommandId::ToggleComment.is_enabled(ide.command_status());
+    let keys = move |event: ev::KeyboardEvent| match event.key().as_str() {
+        "Escape" => {
+            event.prevent_default();
+            ide.close_search();
+        }
+        "Enter" if !event.is_composing() => {
+            event.prevent_default();
+            ide.find(!event.shift_key());
+        }
+        _ => {}
+    };
+    let field = move |value: RwSignal<String>, label: &'static str, node: NodeRef<leptos::html::Input>| {
+        view! {
+            <input
+                node_ref=node
+                type="text"
+                aria-label=move || ide.text(label)
+                placeholder=move || ide.text(label)
+                spellcheck="false"
+                {..leptos::attr::custom::custom_attribute("autocorrect", "off")}
+                autocapitalize="off"
+                autocomplete="off"
+                prop:value=move || value.get()
+                on:input=move |event| {
+                    value.set(event_target_value(&event));
+                    search.current.set(None);
+                }
+                on:keydown=keys
+            />
+        }
+    };
+    view! {
+        <div class="find-bar" role="search" on:keydown=move |event: ev::KeyboardEvent| {
+            if event.key() == "Escape" {
+                ide.close_search();
+            }
+        }>
+            <div class="find-row">
+                {field(search.needle, "Find", search.field)}
+                <output class="find-count" aria-live="polite">{count}</output>
+                <button on:click=move |_| ide.find(false)>{move || ide.text("Previous")}</button>
+                <button on:click=move |_| ide.find(true)>{move || ide.text("Next")}</button>
+                <button
+                    class="find-close"
+                    aria-label=move || ide.text("Close")
+                    title=move || ide.text("Close")
+                    on:click=move |_| ide.close_search()
+                >
+                    "×"
+                </button>
+            </div>
+            <div class="find-row">
+                {field(search.replacement, "Replace with", NodeRef::new())}
+                <button disabled=locked on:click=move |_| ide.replace()>{move || ide.text("Replace")}</button>
+                <button disabled=locked on:click=move |_| ide.replace_all()>{move || ide.text("Replace all")}</button>
+                <label>
+                    <input
+                        type="checkbox"
+                        prop:checked=move || search.case_sensitive.get()
+                        on:change=move |event| {
+                            search.case_sensitive.set(event_target_checked(&event));
+                            search.current.set(None);
+                        }
+                    />
+                    {move || ide.text("Case sensitive")}
+                </label>
+            </div>
+        </div>
+    }
+}
+
 #[component]
 pub fn Editor(ide: Ide) -> impl IntoView {
     let scroll = RwSignal::new((0, 0));
+    // Return to where this file was left.
+    if let Some(place) = ide.place() {
+        request_animation_frame(move || {
+            if let Some(area) = ide.editor.get_untracked() {
+                let _ = area.set_selection_range(place.start, place.end);
+                area.set_scroll_left(place.left);
+                area.set_scroll_top(place.top);
+                // The panel may be gone by now, so setting must not panic.
+                let _ = scroll.try_set((area.scroll_left(), area.scroll_top()));
+            }
+        });
+    }
     // After Escape the next Tab leaves the editor, so the keyboard is never trapped.
     let tab_leaves = StoredValue::new(false);
     let lines = Memo::new(move |_| ide.code.with(|code| code.matches('\n').count() + 1));
@@ -72,8 +223,18 @@ pub fn Editor(ide: Ide) -> impl IntoView {
     // The coloured program under the text area, split around the focus of the current debug step.
     let highlight = move || {
         let code = ide.code.get();
-        let failed_line = ide.exception.with(|exception| exception.as_ref().and_then(|e| e.line));
+        let name = ide.filename.get();
+        let failed_line = ide.exception.with(|exception| {
+            exception.as_ref().filter(|error| error.filename.as_deref() == Some(&name)).and_then(|error| error.line)
+        });
+        let file = ide.active_file.get();
+        let found = ide
+            .search
+            .current
+            .get()
+            .filter(|(of, start, end)| *of == file && start < end && code.get(*start..*end).is_some());
         let range = match active_frame(ide) {
+            _ if found.is_some() => found.map(|(_, start, end)| (start, end, "focus found")),
             Some(frame) => {
                 let start = byte_offset(&code, frame.focus.line, frame.focus.col);
                 let end = byte_offset(&code, frame.focus.end_line, frame.focus.end_col);
@@ -86,7 +247,9 @@ pub fn Editor(ide: Ide) -> impl IntoView {
                 Some((start, end, "focus error"))
             }),
         };
-        let colours = if code.len() <= COLOUR_UP_TO_BYTES {
+        // Data files are not Python and stay uncoloured.
+        let python = name.ends_with(".py") || name.ends_with(".pyw") || !name.contains('.');
+        let colours = if python && code.len() <= COLOUR_UP_TO_BYTES {
             tokens(&code)
         } else {
             vec![Token { start: 0, end: code.len(), kind: TokenKind::Plain }]
@@ -104,7 +267,7 @@ pub fn Editor(ide: Ide) -> impl IntoView {
 
     let expression = move || {
         let frame = active_frame(ide)?;
-        let source = ide.debug.with(|debug| debug.source.clone());
+        let source = ide.debugged_source(&frame.filename)?;
         let shown = expression_box(&source, &frame)?;
         let start = byte_offset(&source, shown.range.line, shown.range.col)?;
         let top = shown.range.line - 1;
@@ -156,6 +319,31 @@ pub fn Editor(ide: Ide) -> impl IntoView {
         }
     };
 
+    // Bring the marked match into view.
+    let marked = NodeRef::<leptos::html::Pre>::new();
+    Effect::new(move |_| {
+        if ide.search.current.get().is_none() {
+            return;
+        }
+        request_animation_frame(move || {
+            let Some(Some(pre)) = marked.try_get_untracked() else { return };
+            let Some(area) = ide.editor.get_untracked() else { return };
+            let Ok(Some(mark)) = pre.query_selector("mark.found") else { return };
+            let Ok(mark) = mark.dyn_into::<web_sys::HtmlElement>() else { return };
+            let reveal = |at: i32, size: i32, seen: i32, view: i32| {
+                (at < seen || at + size > seen + view).then(|| (at - view / 2).max(0))
+            };
+            if let Some(top) = reveal(mark.offset_top(), mark.offset_height(), area.scroll_top(), area.client_height())
+            {
+                area.set_scroll_top(top);
+            }
+            if let Some(left) = reveal(mark.offset_left(), mark.offset_width(), area.scroll_left(), area.client_width())
+            {
+                area.set_scroll_left(left);
+            }
+        });
+    });
+
     view! {
         <div class="editor">
             <div class="gutter">
@@ -183,7 +371,7 @@ pub fn Editor(ide: Ide) -> impl IntoView {
             </div>
             <div class="code-area">
                 <div class="under" aria-hidden="true">
-                    <pre class="highlight" style:transform=shift_content>{highlight}</pre>
+                    <pre class="highlight" node_ref=marked style:transform=shift_content>{highlight}</pre>
                 </div>
                 <textarea
                     node_ref=ide.editor
@@ -196,8 +384,10 @@ pub fn Editor(ide: Ide) -> impl IntoView {
                     readonly=debugging
                     prop:value=move || ide.code.get()
                     on:input=move |event| {
-                        ide.code.set(event_target_value(&event));
+                        ide.set_code(event_target_value(&event));
                         ide.exception.set(None);
+                        // The marked place has moved.
+                        ide.search.current.set(None);
                     }
                     on:keydown=keydown
                     on:focus=move |_| ide.focus.set(Focus::Editor)

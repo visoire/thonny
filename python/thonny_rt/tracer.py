@@ -16,13 +16,18 @@ Differences from Thonny:
 * Positions come from CPython's own ``ast`` (``end_lineno``), so ``asttokens`` is not needed.
 * Docstrings are not instrumented, so ``__doc__`` keeps working; annotations are left alone.
 * Statements inside ``match`` cases are stepped through; slices are not wrapped.
-* Only the main program is instrumented; imported modules run without stepping (not done yet).
+* The main program and the user's own modules (``.py`` files beside it) are instrumented; the
+  standard library and installed packages run without stepping. Packages (folders) are not looked
+  into, as the IDE has no folders.
 """
 
 import ast
 import builtins
 import inspect
+import os
 import sys
+from importlib.machinery import PathFinder, SourceFileLoader
+from importlib.util import decode_source
 
 from .values import export_value, export_variables
 
@@ -62,12 +67,53 @@ class _Frame:
         self.exported = None
 
 
+class _SteppingFinder:
+    """Imports modules that lie in ``folder`` instrumented, so they can be stepped through."""
+
+    def __init__(self, tracer, folder):
+        self._tracer = tracer
+        self._folder = folder
+
+    def find_spec(self, fullname, path=None, target=None):
+        if path is not None:  # inside a package, and the IDE has no folders
+            return None
+        spec = PathFinder.find_spec(fullname)
+        origin = spec.origin if spec is not None else None
+        if not origin or not origin.endswith(".py") or os.path.dirname(origin) != self._folder:
+            return None
+        spec.loader = _SteppingLoader(fullname, origin, self._tracer)
+        return spec
+
+    def install(self):
+        # Just before the finder of files, so that built-in modules still come first.
+        at = sys.meta_path.index(PathFinder) if PathFinder in sys.meta_path else len(sys.meta_path)
+        sys.meta_path.insert(at, self)
+
+    def remove(self):
+        if self in sys.meta_path:
+            sys.meta_path.remove(self)
+
+
+class _SteppingLoader(SourceFileLoader):
+    def __init__(self, fullname, path, tracer):
+        super().__init__(fullname, path)
+        self._tracer = tracer
+
+    def get_code(self, fullname):
+        """Compiled from the instrumented tree; never read from or written to a cache."""
+        path = self.get_filename(fullname)
+        return self._tracer.compile_module(decode_source(self.get_data(path)), path)
+
+
 class NiceTracer:
-    def __init__(self, channel, send, flush, filename):
+    def __init__(self, channel, send, flush, filename, folder=None):
         self._channel = channel
         self._send = send
         self._flush = flush
         self._filename = filename
+        # How compiled code names the files stepped through, and how the IDE names them.
+        self._names = {filename: filename}
+        self._folder = folder
         self._nodes = {}
         self._stack = []
         self._calls = 0
@@ -78,20 +124,31 @@ class NiceTracer:
 
     def run(self, source, namespace):
         """Runs ``source`` in ``namespace``. Errors of the program propagate to the caller."""
-        root = self.prepare(source)
+        root = self.prepare(source, self._filename)
         code = compile(root, self._filename, "exec")
         for name in _MARKERS:
             setattr(builtins, name, getattr(self, name))
+        finder = _SteppingFinder(self, self._folder) if self._folder else None
         previous = sys.gettrace()
         try:
+            if finder:
+                finder.install()
             sys.settrace(self._trace)
             exec(code, namespace)
         finally:
             sys.settrace(previous)
+            if finder:
+                finder.remove()
 
-    def prepare(self, source):
+    def compile_module(self, source, path):
+        """The code of one of the user's modules, ready to be stepped through."""
+        code = compile(self.prepare(source, path), path, "exec", dont_inherit=True)
+        self._names[path] = os.path.basename(path)
+        return code
+
+    def prepare(self, source, filename):
         """The instrumented syntax tree."""
-        root = ast.parse(source, self._filename, "exec")
+        root = ast.parse(source, filename, "exec")
         _tag_nodes(root)
         self._insert_expression_markers(root)
         self._insert_statement_markers(root)
@@ -127,7 +184,7 @@ class NiceTracer:
 
     def _is_interesting(self, frame):
         code = frame.f_code
-        return code.co_filename == self._filename and code.co_name not in _COMPREHENSION_FRAMES
+        return code.co_filename in self._names and code.co_name not in _COMPREHENSION_FRAMES
 
     def _handle_trace(self, frame, event, arg):
         name = frame.f_code.co_name
@@ -270,7 +327,7 @@ class NiceTracer:
         return {
             "id": item.serial,
             "code_name": code.co_name,
-            "filename": code.co_filename,
+            "filename": self._names.get(code.co_filename, code.co_filename),
             "first_line": max(code.co_firstlineno, 1),
             # A caller that has not reported anything yet cannot happen, but must not crash.
             "event": item.event if item.event != "call" else "before_statement",
@@ -286,10 +343,11 @@ class NiceTracer:
         if exception is None:
             return None
         kind, value, trace = exception
-        line = None
+        line, filename = None, None
         while trace is not None:
-            if trace.tb_frame.f_code.co_filename == self._filename:
-                line = trace.tb_lineno
+            name = self._names.get(trace.tb_frame.f_code.co_filename)
+            if name is not None:
+                line, filename = trace.tb_lineno, name
             trace = trace.tb_next
         try:
             message = str(value)
@@ -299,6 +357,7 @@ class NiceTracer:
             "type_name": kind.__name__,
             "message": message,
             "line": line,
+            "filename": filename,
             "traceback": f"{kind.__name__}: {message}\n",
         }
 

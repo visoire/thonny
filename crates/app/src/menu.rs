@@ -42,12 +42,13 @@ macro_rules! menu {
 
 /// The menu bar of regular mode, in Thonny's order. Simple mode has none.
 pub const MENUS: &[Menu] = &[
-    menu!("File": NewFile, OpenFile, SaveFile),
-    menu!("Edit": ToggleComment),
-    menu!("View": ToggleVariables, ToggleStack, ToggleAssistant, -, IncreaseFont, DecreaseFont, -, [themes], -,
-        SimpleMode),
+    menu!("File": NewFile, OpenFile, CloseFile, -, SaveFile, SaveAs, DownloadAll, RenameFile),
+    menu!("Edit": Undo, Redo, -, SelectAll, Indent, Dedent, ToggleComment, -, Find, GoToLine),
+    menu!("View": ToggleVariables, ToggleOutline, ToggleStack, ToggleAssistant, -, IncreaseFont, DecreaseFont, -,
+        [themes], -, SimpleMode),
     menu!("Run": Run, DebugNicer, DebugFaster, -, StepOver, StepInto, StepOut, Resume, RunToCursor, StepBack, -,
-        StopRestart, SendEof, ClearShell),
+        StopRestart, Interrupt, SendEof, ClearShell),
+    menu!("Help": About),
 ];
 
 /// The language picker, which both modes show at the end of the top bar.

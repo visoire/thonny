@@ -32,6 +32,7 @@ pub struct Settings {
     pub show_variables: bool,
     pub show_stack: bool,
     pub show_assistant: bool,
+    pub show_outline: bool,
 }
 
 impl Default for Settings {
@@ -44,6 +45,8 @@ impl Default for Settings {
             show_variables: true,
             show_stack: true,
             show_assistant: true,
+            // As in Thonny, the outline is opened when wanted.
+            show_outline: false,
         }
     }
 }
@@ -67,6 +70,7 @@ impl Settings {
             C::ToggleVariables => Some(self.show_variables),
             C::ToggleStack => Some(self.show_stack),
             C::ToggleAssistant => Some(self.show_assistant),
+            C::ToggleOutline => Some(self.show_outline),
             _ => None,
         }
     }
@@ -80,6 +84,7 @@ impl Settings {
             C::ToggleVariables => self.show_variables = !self.show_variables,
             C::ToggleStack => self.show_stack = !self.show_stack,
             C::ToggleAssistant => self.show_assistant = !self.show_assistant,
+            C::ToggleOutline => self.show_outline = !self.show_outline,
             C::CycleTheme => {
                 self.theme = match self.theme {
                     Theme::System => Theme::Light,

@@ -9,9 +9,9 @@ _FLUSH_AT = 4096
 class ChannelOutput(io.TextIOBase):
     """Sends text as ``stdout`` or ``stderr`` messages, a line or a large block at a time."""
 
-    def __init__(self, channel, stream):
+    def __init__(self, send, stream):
         super().__init__()
-        self._channel = channel
+        self._send = send
         self._stream = stream
         self._pending = []
         self._size = 0
@@ -38,15 +38,16 @@ class ChannelOutput(io.TextIOBase):
         text = "".join(self._pending).encode("utf-8", "backslashreplace").decode("utf-8")
         self._pending = []
         self._size = 0
-        self._channel.send({"v": 1, "type": self._stream, "text": text})
+        self._send(self._stream, text=text)
 
 
 class ChannelInput(io.TextIOBase):
     """Asks the IDE for a line. ``input()`` writes its prompt to stdout and then reads here."""
 
-    def __init__(self, channel, flush):
+    def __init__(self, channel, send, flush):
         super().__init__()
         self._channel = channel
+        self._send = send
         self._flush = flush
         self._buffer = ""
 
@@ -76,7 +77,7 @@ class ChannelInput(io.TextIOBase):
         # A web page without cross-origin isolation cannot answer while Python is running.
         if not getattr(self._channel, "blocking", True):
             raise RuntimeError("input() needs cross-origin isolation. Reload the page once.")
-        self._channel.send({"v": 1, "type": "input_request"})
+        self._send("input_request")
         while True:
             message = self._channel.receive()
             kind = message.get("type")
@@ -84,6 +85,8 @@ class ChannelInput(io.TextIOBase):
                 return message["text"] + "\n"
             if kind == "eof":
                 return ""
+            if kind == "interrupt":
+                raise KeyboardInterrupt
             if kind == "debug_stop":
                 from .tracer import StopRequested
 

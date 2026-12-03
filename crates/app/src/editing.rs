@@ -35,6 +35,76 @@ pub fn newline(text: &str, start: usize, end: usize) -> Edit {
     insert(text, start, end, &format!("\n{indent}{extra}"))
 }
 
+/// Whether Enter at the end of what was typed at the shell's prompt should run it. As at Python's
+/// own prompt: not while a bracket or a long string is open or a line ends in `\`, and a block runs
+/// only after an empty line. Python judges everything else.
+pub fn is_complete(source: &str) -> bool {
+    let mut depth = 0usize;
+    let mut quote: Option<(char, bool)> = None;
+    let mut block = false;
+    let mut continued = false;
+    // The last character that is neither space nor comment.
+    let mut last = ' ';
+    let mut characters = source.chars().peekable();
+    // `true` when two more of `c` follow, which are then taken.
+    let tripled = |characters: &mut std::iter::Peekable<std::str::Chars<'_>>, c: char| {
+        let mut ahead = characters.clone();
+        let three = ahead.next() == Some(c) && ahead.next() == Some(c);
+        if three {
+            *characters = ahead;
+        }
+        three
+    };
+    while let Some(c) = characters.next() {
+        continued = false;
+        if let Some((open, long)) = quote {
+            if c == '\\' {
+                characters.next();
+            } else if c == open && (!long || tripled(&mut characters, c)) {
+                quote = None;
+                last = c;
+            } else if c == '\n' && !long {
+                // An unfinished short string is an error Python should report.
+                return true;
+            }
+            continue;
+        }
+        match c {
+            '#' => {
+                while characters.peek().is_some_and(|next| *next != '\n') {
+                    characters.next();
+                }
+            }
+            '"' | '\'' => quote = Some((c, tripled(&mut characters, c))),
+            '(' | '[' | '{' => {
+                depth += 1;
+                last = c;
+            }
+            ')' | ']' | '}' => {
+                depth = depth.saturating_sub(1);
+                last = c;
+            }
+            '\\' if characters.peek().is_none_or(|next| *next == '\n') => {
+                continued = true;
+                characters.next();
+            }
+            '\n' => {
+                block |= depth == 0 && last == ':';
+                if depth == 0 {
+                    last = ' ';
+                }
+            }
+            _ if c.is_whitespace() => {}
+            _ => last = c,
+        }
+    }
+    block |= depth == 0 && last == ':';
+    let blank_end = source.contains('\n') && source.rsplit('\n').next().is_some_and(|line| line.trim().is_empty());
+    let decorated = source.trim_start().starts_with('@');
+    let open = depth > 0 || quote.is_some_and(|(_, long)| long) || continued;
+    !open && (!(block || decorated) || blank_end)
+}
+
 /// The whole lines a selection touches, as a byte range without the last line break.
 fn line_block(text: &str, start: usize, end: usize) -> (usize, usize) {
     let from = text[..start].rfind('\n').map_or(0, |at| at + 1);
@@ -183,6 +253,18 @@ mod tests {
         let less = dedent(line, line.len(), line.len());
         assert_eq!((less.text.as_str(), less.start), ("x:\ny", 4));
         assert_eq!(dedent(line, 0, 0).text, line);
+    }
+
+    #[test]
+    fn the_prompt_waits_while_something_is_open() {
+        for complete in ["1 + 1", "x = ':'", "print('(')  # (", "if x: pass", "for i in a:\n    i\n", "'unfinished", ""]
+        {
+            assert!(is_complete(complete), "{complete:?}");
+        }
+        for open in ["f(1,", "[", "'''text", "a = 1 + \\", "for i in a:", "for i in a:\n    print(i)", "@d", "x = {\n"]
+        {
+            assert!(!is_complete(open), "{open:?}");
+        }
     }
 
     #[test]

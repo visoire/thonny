@@ -1,6 +1,6 @@
 # Architektur- und Entwicklungsplan: Thonny-Neuimplementierung (`visoire/thonny`)
 
-> Stand: 2026-12-03 · Status: Phase 0 weitgehend umgesetzt (`0.1.0-alpha.2`, **teilweise produktiv / pre-alpha**) · Repo: `https://github.com/visoire/thonny`
+> Stand: 2026-12-03 · Status: Phase 0 weitgehend umgesetzt, erste Teile aus Phase 1 und 2 (`0.1.0-alpha.3`, **teilweise produktiv / pre-alpha**) · Repo: `https://github.com/visoire/thonny`
 >
 > Verbindlich für jede Änderung: [`PRINCIPLES.md`](../PRINCIPLES.md). Der offene Arbeitsstand steht in [`ROADMAP.md`](../ROADMAP.md), Änderungen in [`CHANGELOG.md`](../CHANGELOG.md). Dieser Plan beschreibt das Ziel und die Gründe, nicht den Ist-Stand (Abschnitt „Ist-Stand“ unten).
 >
@@ -8,16 +8,41 @@
 
 ---
 
-## Ist-Stand (0.1.0-alpha.2, 2026-12-03)
+## Ist-Stand (0.1.0-alpha.3, 2026-12-03)
 
-**Umgesetzt:** Cargo-Workspace mit `protocol`, `debugger`, `app`, `web` (Leptos), `desktop` (Gerüst); `thonny_rt` mit NiceTracer-Port, `input()` und Shell; Pyodide 0.29.5 im Worker; eigener Service Worker für Cross-Origin-Isolation; Editor (noch Textfeld), Shell, Variablen, Aufrufstapel, Fehleranzeige; Debuggen mit Ausdrucks-Box, Drüber/Hinein/Heraus/Weiter/Bis zum Cursor/Schritt zurück/Haltepunkte; Simple/Regular, Hell/Dunkel, 13 Sprachen (KI-Übersetzungen, nicht muttersprachlich geprüft), Syntaxfarben, neues Design; CI.
+„Umgesetzt“ heißt: gebaut und in Chromium unter Windows ausprobiert (auch in Handy- und Tablet-Breite). **Nichts davon wurde auf einem echten iPad, in Safari oder in Firefox getestet.**
+
+**Umgesetzt in `0.1.0-alpha.1`/`.2`:** Cargo-Workspace mit `protocol`, `debugger`, `app`, `web` (Leptos), `desktop` (Gerüst); `thonny_rt` mit NiceTracer-Port, `input()` und Shell; Pyodide 0.29.5 im Worker; eigener Service Worker für Cross-Origin-Isolation; Editor (noch Textfeld), Shell, Variablen, Aufrufstapel, Fehleranzeige; Debuggen mit Ausdrucks-Box, Drüber/Hinein/Heraus/Weiter/Bis zum Cursor/Schritt zurück/Haltepunkte; Simple/Regular, Hell/Dunkel, 13 Sprachen (KI-Übersetzungen, nicht muttersprachlich geprüft), Syntaxfarben, neues Design; CI.
+
+**Neu in `0.1.0-alpha.3`:**
+- Mehrere Dateien in Tabs; eigene Module importieren, Textdateien lesen und schreiben.
+- Suchen/Ersetzen, Gehe zu Zeile.
+- Mehrzeilige Eingabe in der Shell; Unterbrechen (`Ctrl+C`) über den Interrupt-Puffer, ohne den Python-Zustand zu verlieren.
+- Assistent mit Hinweisen zu häufigen Fehlern (eigene Texte, kein Port der Thonny-Helfer).
+- Gliederung (Outline), Hilfe-Dialog mit Tastenkürzeln.
+- `turtle` im Panel (eigene Implementierung in `thonny_rt`, Zeichenbefehle über das Protokoll, Version 2).
+- Debuggen springt in eigene Module (Import-Hook für `.py`-Dateien neben dem Programm); der Editor folgt der laufenden Datei, „Bis zum Cursor“ wirkt auch dort.
+- Alle Dateien als ZIP herunterladen (eigener kleiner Schreiber ohne Kompression, keine neue Abhängigkeit).
+- Haltepunkte bleiben erhalten und wandern mit ihren Zeilen.
+- Warnung und Wahl, wenn ein zweiter Tab andere Dateien gespeichert hat.
+- Der Service Worker speichert nach dem Laden von Python alle Dateien und entfernt alte Build-Stände.
+**Wichtigste Lücken gegenüber Thonny:**
+- CodeMirror 6, Vervollständigung, Klammerpaare.
+- Debug „faster“, ein Fenster pro Funktionsaufruf.
+- Heap-Modus, Object inspector, Plotter, Program tree, Files-Ansicht, Notes/TODO.
+- `turtle`-Ereignisse (Tasten, Maus, Timer), `undo`, Bilder, eigene Formen.
+- Pakete (`micropip`), `matplotlib`, MicroPython-Geräte.
+- Ordner und Binärdateien, ZIP-Import, Einstellungsdialog, native Desktop-App.
+
+Vollständige Gegenüberstellung: Tabelle „Compared with Thonny 5.0.1“ in [`ROADMAP.md`](../ROADMAP.md).
 
 **Abweichungen vom Plan:**
 - Editor noch ohne CodeMirror 6.
 - Statt `coi-serviceworker` eine eigene, unabhängige Implementierung in `web/sw.js` (Technik wie dort).
-- Die Crates `assist`, `analysis`, `plotter`, `project`, `i18n`, `device`, `instrument`, `runtime-*` und `xtask` gibt es noch nicht; Übersetzungen liegen in `app`.
-- Stopp beendet den Worker (Python-Zustand geht verloren); Interrupt-Puffer noch nicht.
-- Offline-Start: in Chromium ab dem zweiten Besuch geprüft (Release-Build), nicht auf iPad; wird noch nicht versprochen.
+- Die Crates `assist`, `analysis`, `plotter`, `project`, `i18n`, `device`, `instrument`, `runtime-*` und `xtask` gibt es noch nicht; Fehlerhinweise, Gliederung, Dateien und Übersetzungen liegen als Module in `app`.
+- Dateien liegen im Browser-Speicher (`localStorage`), noch nicht in OPFS.
+- Stopp beendet weiterhin den Worker (Python-Zustand geht verloren); „Unterbrechen“ nicht, wirkt aber nicht während des Debuggens.
+- Offline-Start: in Chromium geprüft (Release-Build; alle Dateien werden nach dem Laden von Python gespeichert), nicht auf iPad; wird noch nicht versprochen.
 
 **Offen aus Phase 0:** Spikes S1, S3, S4, S5 (brauchen ein echtes iPad bzw. ein Desktop-Fenster). S2 ist unter CPython und im Browser (Pyodide) geprüft, aber noch ohne automatischen Event-Vergleich beider Engines.
 

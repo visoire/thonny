@@ -60,7 +60,18 @@ commands! {
     NewFile => ("new", "New", "New", true),
     OpenFile => ("open", "Open…", "Open", true),
     SaveFile => ("save", "Save", "Save", true),
+    SaveAs => ("save_as", "Save as…", "Save as", true),
+    DownloadAll => ("download_all", "Download all files (ZIP)", "ZIP", true),
+    RenameFile => ("rename", "Rename…", "Rename", true),
+    CloseFile => ("close", "Close", "Close", true),
+    Undo => ("undo", "Undo", "Undo", true),
+    Redo => ("redo", "Redo", "Redo", true),
+    SelectAll => ("select_all", "Select all", "Select all", true),
+    Indent => ("indent", "Indent", "Indent", true),
+    Dedent => ("dedent", "Dedent", "Dedent", true),
     ToggleComment => ("toggle_comment", "Toggle comment", "Comment", true),
+    Find => ("find", "Find & Replace…", "Find", true),
+    GoToLine => ("go_to_line", "Go to line…", "Go to line", true),
     Run => ("run", "Run current script", "Run", true),
     DebugNicer => ("debug_nicer", "Debug current script (nicer)", "Debug", true),
     DebugFaster => ("debug_faster", "Debug current script (faster)", "Fast", false),
@@ -71,16 +82,19 @@ commands! {
     RunToCursor => ("run_to_cursor", "Run to cursor", "To cursor", true),
     StepBack => ("step_back", "Step back", "Back", true),
     StopRestart => ("stop_restart", "Stop/Restart backend", "Stop", true),
+    Interrupt => ("interrupt", "Interrupt execution", "Interrupt", true),
     SendEof => ("send_eof", "Send EOF", "EOF", true),
     ClearShell => ("clear_shell", "Clear shell", "Clear", true),
     ToggleVariables => ("view_variables", "Variables", "Variables", true),
     ToggleStack => ("view_stack", "Stack", "Stack", true),
+    ToggleOutline => ("view_outline", "Outline", "Outline", true),
     ToggleAssistant => ("view_assistant", "Assistant", "Assistant", true),
     SimpleMode => ("simple_mode", "Switch to simple mode", "Simple", true),
     RegularMode => ("regular_mode", "Switch to regular mode", "Regular", true),
     CycleTheme => ("cycle_theme", "Change theme", "Theme", true),
     IncreaseFont => ("increase_font", "Increase font size", "Larger", true),
     DecreaseFont => ("decrease_font", "Decrease font size", "Smaller", true),
+    About => ("about", "About Thonny Web", "About", true),
 }
 
 impl CommandId {
@@ -94,8 +108,10 @@ impl CommandId {
             return false;
         }
         match self {
-            Self::NewFile | Self::OpenFile => !matches!(status.runtime, Running | Debugging),
-            Self::ToggleComment => status.runtime != Debugging,
+            Self::NewFile | Self::OpenFile | Self::SaveAs | Self::RenameFile | Self::CloseFile => {
+                !matches!(status.runtime, Running | Debugging)
+            }
+            Self::Undo | Self::Redo | Self::Indent | Self::Dedent | Self::ToggleComment => status.runtime != Debugging,
             Self::Run | Self::DebugNicer => status.runtime == Idle,
             Self::StepOver | Self::StepInto | Self::StepOut | Self::Resume | Self::RunToCursor => {
                 status.runtime == Debugging && status.can_step
@@ -104,6 +120,8 @@ impl CommandId {
             // Always: after Python has crashed, restarting is the way out.
             Self::StopRestart => true,
             Self::SendEof => matches!(status.runtime, Running | Debugging),
+            // While debugging, Stop is the way out.
+            Self::Interrupt => status.runtime == Running,
             _ => true,
         }
     }

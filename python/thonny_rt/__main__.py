@@ -1,5 +1,8 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
-"""Native host: ``python -m thonny_rt``. One JSON message per line on stdin and stdout."""
+"""Native host: ``python -m thonny_rt``. One JSON message per line on stdin and stdout.
+
+With ``--graphics``, ``import turtle`` sends drawing steps instead of opening a window.
+"""
 
 import json
 import sys
@@ -30,7 +33,7 @@ class StdioChannel:
 def main():
     # The real streams carry the protocol; the user's program gets replacements.
     channel = StdioChannel(sys.__stdin__.buffer, sys.__stdout__.buffer)
-    session = Session(channel)
+    session = Session(channel, graphics="--graphics" in sys.argv[1:])
     session.ready()
     while True:
         session.handle(channel.receive())

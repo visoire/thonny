@@ -11,7 +11,7 @@ use std::path::PathBuf;
 use std::process::{Child, ChildStdin, ChildStdout, Command as Process, Stdio};
 
 use thonny_debugger::{Breakpoints, Debugger, Effect, StepCommand, expression_box};
-use thonny_protocol::{Command, DebugMode, Event, RunStatus, decode, encode};
+use thonny_protocol::{Command, DebugMode, Draw, Event, RunStatus, decode, encode};
 
 struct Runtime {
     child: Child,
@@ -21,6 +21,10 @@ struct Runtime {
 
 impl Runtime {
     fn start() -> Option<Self> {
+        Self::start_with(&[])
+    }
+
+    fn start_with(options: &[&str]) -> Option<Self> {
         let python_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../python");
         for candidate in ["python3", "python", "py"] {
             // Windows has `python` aliases that only print an advertisement for the Store.
@@ -30,6 +34,7 @@ impl Runtime {
             }
             let spawned = Process::new(candidate)
                 .args(["-B", "-m", "thonny_rt"])
+                .args(options)
                 .current_dir(&python_dir)
                 .stdin(Stdio::piped())
                 .stdout(Stdio::piped())
@@ -85,7 +90,12 @@ struct Session {
 impl Session {
     fn debug(source: &str) -> Option<Self> {
         let mut runtime = Runtime::start()?;
-        runtime.send(&Command::Debug { source: source.into(), filename: "main.py".into(), mode: DebugMode::Nicer });
+        runtime.send(&Command::Debug {
+            source: source.into(),
+            filename: "main.py".into(),
+            mode: DebugMode::Nicer,
+            files: Vec::new(),
+        });
         let debugger = Debugger::new("main.py", Breakpoints::new());
         let mut session = Self { runtime, debugger, output: String::new(), finished: None };
         session.pump();
@@ -203,4 +213,50 @@ fn stepping_into_recursion_stacks_one_frame_per_call() {
     }
     assert_eq!(deepest, 5, "the module and four calls of summe");
     assert_eq!(session.finished.map(|finished| finished.0), Some(RunStatus::Ok));
+}
+
+/// The drawing steps are written by hand in Python and read by the Rust types: every kind must fit.
+#[test]
+fn every_drawing_step_of_the_turtle_module_can_be_read() {
+    let Some(mut runtime) = Runtime::start_with(&["--graphics"]) else { return };
+    let source = "import turtle\n\
+                  turtle.speed(0)\n\
+                  turtle.bgcolor('light blue')\n\
+                  turtle.begin_fill()\n\
+                  for _ in range(3):\n    turtle.forward(30)\n    turtle.left(120)\n\
+                  turtle.end_fill()\n\
+                  turtle.dot(5, 'red')\n\
+                  turtle.write('Hallo', font=('Arial', 10, 'bold'))\n\
+                  turtle.stamp()\n\
+                  turtle.clear()\n\
+                  turtle.clearscreen()\n";
+    runtime.send(&Command::Run { source: source.into(), filename: "main.py".into(), files: Vec::new() });
+    let mut seen = std::collections::BTreeSet::new();
+    loop {
+        match runtime.receive() {
+            Event::Draw { ops } => {
+                for op in ops {
+                    seen.insert(match op {
+                        Draw::Line { .. } => "line",
+                        Draw::Dot { .. } => "dot",
+                        Draw::Text { .. } => "text",
+                        Draw::FillStart { .. } => "fill_start",
+                        Draw::Fill { .. } => "fill",
+                        Draw::Stamp { .. } => "stamp",
+                        Draw::Turtle { .. } => "turtle",
+                        Draw::Clear { .. } => "clear",
+                        Draw::Background { .. } => "background",
+                        Draw::Reset => "reset",
+                    });
+                }
+            }
+            Event::Finished { status, exception, .. } => {
+                assert_eq!(status, RunStatus::Ok, "{exception:?}");
+                break;
+            }
+            Event::Error { message } => panic!("{message}"),
+            _ => {}
+        }
+    }
+    assert_eq!(seen.len(), 10, "{seen:?}");
 }

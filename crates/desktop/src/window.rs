@@ -20,7 +20,7 @@ struct Skeleton {
 impl Skeleton {
     fn new() -> Self {
         let settings = Settings::default();
-        let layout = Layout::new(&settings, false, false);
+        let layout = Layout::new(&settings, false, false, false);
         Self { settings, layout }
     }
 

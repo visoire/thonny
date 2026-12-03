@@ -1,16 +1,18 @@
 //! The Thonny layout: toolbar on top, editor above the shell, variables, stack and assistant on
 //! the right. Narrow screens get one column with a segment switcher below the editor.
 
+mod about;
 mod editor;
 mod icons;
 mod panels;
 mod shell;
 mod toolbar;
+mod turtle;
 
 use leptos::ev;
 use leptos::prelude::*;
 use thonny_app::keymap::Pressed;
-use thonny_app::{Layout, LayoutClass, PanelId, Region, Theme, command_for};
+use thonny_app::{CommandId, Layout, LayoutClass, PanelId, Region, Theme, command_for};
 use wasm_bindgen::JsCast;
 
 use crate::ide::{Ide, MAX_FILE_BYTES};
@@ -30,9 +32,18 @@ pub fn App() -> impl IntoView {
             meta: event.meta_key(),
         };
         if let Some(command) = command_for(&pressed, ide.platform) {
+            // Ctrl+C copies when something is selected, and does nothing special while idle.
+            if command == CommandId::Interrupt
+                && (has_selection() || !command.is_enabled(untrack(|| ide.command_status())))
+            {
+                return;
+            }
             // Also when disabled: Ctrl+R must not reload the page and lose a running program.
             event.prevent_default();
-            ide.execute(command);
+            // Nothing happens behind an open dialog.
+            if !ide.about.get_untracked().is_some_and(|dialog| dialog.open()) {
+                ide.execute(command);
+            }
         }
     });
     on_cleanup(move || handle.remove());
@@ -52,25 +63,29 @@ pub fn App() -> impl IntoView {
     let layout = Memo::new(move |_| {
         let debugging = ide.debug.with(|debug| debug.state.is_some());
         let failed = ide.exception.with(Option::is_some);
-        ide.settings.with(|settings| Layout::new(settings, debugging, failed))
+        let drawn = ide.drawn.get();
+        ide.settings.with(|settings| Layout::new(settings, debugging, failed, drawn))
     });
 
     let open_file = move |event: ev::Event| {
         let input = event.target().and_then(|target| target.dyn_into::<web_sys::HtmlInputElement>().ok());
         let Some(input) = input else { return };
-        let Some(file) = input.files().and_then(|files| files.get(0)) else { return };
+        let Some(list) = input.files() else { return };
+        let chosen: Vec<_> = (0..list.length()).filter_map(|at| list.get(at)).collect();
         // So choosing the same file again fires another change.
         input.set_value("");
-        if file.size() > MAX_FILE_BYTES {
-            ide.report("The file is too large for the editor (more than 1 MB).");
-            return;
-        }
-        let name = file.name();
         wasm_bindgen_futures::spawn_local(async move {
-            let read = wasm_bindgen_futures::JsFuture::from(file.text()).await;
-            match read.ok().and_then(|text| text.as_string()) {
-                Some(text) => ide.open_file(name, &text),
-                None => ide.report("The file could not be read."),
+            // One after the other, so the tabs keep the order of the choice.
+            for file in chosen {
+                if file.size() > MAX_FILE_BYTES {
+                    ide.report_file(&file.name(), "The file is too large for the editor (more than 1 MB).");
+                    continue;
+                }
+                let read = wasm_bindgen_futures::JsFuture::from(file.text()).await;
+                match read.ok().and_then(|text| text.as_string()) {
+                    Some(text) => ide.open_file(file.name(), &text),
+                    None => ide.report_file(&file.name(), "The file could not be read."),
+                }
             }
         });
     };
@@ -78,11 +93,31 @@ pub fn App() -> impl IntoView {
     view! {
         <div class="app" style=move || format!("--code-size: {}px", ide.settings.with(|s| s.font_size))>
             <toolbar::Toolbar ide/>
-            <input type="file" accept=".py,.txt,text/x-python" class="hidden" node_ref=ide.file_input on:change=open_file/>
+            <input
+                type="file"
+                accept=".py,.pyw,.txt,.csv,.json,.md,text/*"
+                multiple
+                class="hidden"
+                node_ref=ide.file_input
+                on:change=open_file
+            />
             {move || ide.notice.get().map(|key| view! { <div class="notice" role="status">{ide.text(key)}</div> })}
             {move || ide.not_stored.get().then(|| view! {
                 <div class="notice" role="alert">
                     {ide.text("Your program is not being kept in this browser. Use Save before you close the page.")}
+                </div>
+            })}
+            {move || ide.changed_elsewhere.get().then(|| view! {
+                <div class="notice choice" role="alert">
+                    <span>{move || ide.text(
+                        "These files were changed in another tab. Until you choose, this tab does not keep your changes.",
+                    )}</span>
+                    <button on:click=move |_| ide.load_other_files()>
+                        {move || ide.text("Load the other version")}
+                    </button>
+                    <button on:click=move |_| ide.keep_these_files()>
+                        {move || ide.text("Keep this version")}
+                    </button>
                 </div>
             })}
             {move || match ide.layout.get() {
@@ -91,8 +126,27 @@ pub fn App() -> impl IntoView {
             }}
             <toolbar::SymbolBar ide/>
             <toolbar::StatusBar ide/>
+            <about::About ide/>
         </div>
     }
+}
+
+/// Whether text is selected, in the page or in the focused field.
+fn has_selection() -> bool {
+    if window().get_selection().ok().flatten().is_some_and(|selection| !selection.is_collapsed()) {
+        return true;
+    }
+    let Some(active) = document().active_element() else { return false };
+    let differs = |start: Result<Option<u32>, wasm_bindgen::JsValue>,
+                   end: Result<Option<u32>, wasm_bindgen::JsValue>| {
+        matches!((start, end), (Ok(Some(start)), Ok(Some(end))) if start != end)
+    };
+    if let Some(area) = active.dyn_ref::<web_sys::HtmlTextAreaElement>() {
+        return differs(area.selection_start(), area.selection_end());
+    }
+    active
+        .dyn_ref::<web_sys::HtmlInputElement>()
+        .is_some_and(|input| differs(input.selection_start(), input.selection_end()))
 }
 
 fn wide(ide: Ide, layout: Memo<Layout>) -> impl IntoView {
@@ -156,20 +210,42 @@ fn narrow(ide: Ide, layout: Memo<Layout>) -> impl IntoView {
 
 fn frame(ide: Ide, panel: PanelId) -> impl IntoView {
     let body = match panel {
-        PanelId::Editor => view! { <editor::Editor ide/> }.into_any(),
+        // A new text area per file, so that undo never reaches into another file.
+        PanelId::Editor => (move || {
+            ide.active_file.track();
+            view! { <editor::Editor ide/> }
+        })
+        .into_any(),
         PanelId::Shell => view! { <shell::Shell ide/> }.into_any(),
+        PanelId::Turtle => view! { <turtle::Turtle ide/> }.into_any(),
         PanelId::Variables => view! { <panels::Variables ide/> }.into_any(),
+        PanelId::Outline => view! { <panels::Outline ide/> }.into_any(),
         PanelId::Stack => view! { <panels::Stack ide/> }.into_any(),
         PanelId::Assistant => view! { <panels::Assistant ide/> }.into_any(),
     };
-    let class = format!("panel panel-{}", panel.title().to_lowercase());
+    // "Turtle graphics" becomes "panel-turtle".
+    let name = panel.title().split(' ').next().unwrap_or_default().to_lowercase();
+    let class = format!("panel panel-{name}");
+    let header =
+        if panel == PanelId::Editor {
+            let find_bar = move || ide.search.open.get().then(|| view! { <editor::FindBar ide/> });
+            view! { <editor::FileTabs ide/> {find_bar} }.into_any()
+        } else {
+            // The drawing stays after the program ended, until it is closed or the next run.
+            let close = (panel == PanelId::Turtle).then(|| view! {
+            <button class="panel-close" on:click=move |_| ide.close_drawing()>{move || ide.text("Close")}</button>
+        });
+            view! {
+                <h2 class="panel-header">
+                    <span class="panel-tab">{move || ide.text(panel.title())}</span>
+                    {close}
+                </h2>
+            }
+            .into_any()
+        };
     view! {
         <section class=class aria-label=move || ide.text(panel.title())>
-            <h2 class="panel-header">
-                <span class="panel-tab">
-                    {move || if panel == PanelId::Editor { ide.filename.get() } else { ide.text(panel.title()) }}
-                </span>
-            </h2>
+            {header}
             {body}
         </section>
     }

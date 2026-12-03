@@ -90,6 +90,14 @@ pub fn Toolbar(ide: Ide) -> impl IntoView {
                     </button>
                 })}
                 <button
+                    class="top-button about-open"
+                    title=move || ide.text(CommandId::About.label())
+                    aria-label=move || ide.text(CommandId::About.label())
+                    on:click=move |_| ide.execute(CommandId::About)
+                >
+                    {icons::draw(icons::HELP)}
+                </button>
+                <button
                     class="top-button theme-toggle"
                     title=theme_label
                     aria-label=theme_label
@@ -313,6 +321,8 @@ pub fn StatusBar(ide: Ide) -> impl IntoView {
         RuntimeStatus::Unavailable => "state bad",
         _ => "state busy",
     };
+    // Refused by the browser, or held back until the user decides between two tabs' files.
+    let unsaved = move || ide.not_stored.get() || ide.changed_elsewhere.get();
     view! {
         <footer class="statusbar">
             <span class=state>
@@ -323,9 +333,9 @@ pub fn StatusBar(ide: Ide) -> impl IntoView {
                 {move || ide.text("Pre-alpha, partly usable · not a 1:1 copy of Thonny")}
                 " " {env!("CARGO_PKG_VERSION")}
             </span>
-            <span class=move || if ide.not_stored.get() { "saved bad" } else { "saved good" }>
+            <span class=move || if unsaved() { "saved bad" } else { "saved good" }>
                 <span class="dot" aria-hidden="true"></span>
-                {move || ide.text(if ide.not_stored.get() { "Not saved" } else { "Saved in this browser" })}
+                {move || ide.text(if unsaved() { "Not saved" } else { "Saved in this browser" })}
             </span>
         </footer>
     }

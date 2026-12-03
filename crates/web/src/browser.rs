@@ -43,11 +43,25 @@ pub fn confirm(message: &str) -> bool {
     window().confirm_with_message(message).unwrap_or(false)
 }
 
+/// `None` when the user cancels.
+pub fn prompt(message: &str, value: &str) -> Option<String> {
+    window().prompt_with_message_and_default(message, value).ok().flatten()
+}
+
 /// Offers `text` as a file download.
 pub fn download(filename: &str, text: &str) -> Result<(), JsValue> {
     let parts = js_sys::Array::of1(&JsValue::from_str(text));
-    let blob = web_sys::Blob::new_with_str_sequence(&parts)?;
-    let url = web_sys::Url::create_object_url_with_blob(&blob)?;
+    offer(filename, &web_sys::Blob::new_with_str_sequence(&parts)?)
+}
+
+/// Offers `bytes` as a file download.
+pub fn download_bytes(filename: &str, bytes: &[u8]) -> Result<(), JsValue> {
+    let parts = js_sys::Array::of1(&js_sys::Uint8Array::from(bytes));
+    offer(filename, &web_sys::Blob::new_with_u8_array_sequence(&parts)?)
+}
+
+fn offer(filename: &str, blob: &web_sys::Blob) -> Result<(), JsValue> {
+    let url = web_sys::Url::create_object_url_with_blob(blob)?;
     let anchor = leptos::prelude::document().create_element("a")?.dyn_into::<web_sys::HtmlAnchorElement>()?;
     anchor.set_href(&url);
     anchor.set_download(filename);
@@ -87,6 +101,23 @@ pub fn register_service_worker() {
             && session.set_item(FLAG, "1").is_ok()
         {
             let _ = window().location().reload();
+        }
+    });
+}
+
+/// Asks the service worker to keep every file of the app, for use without a server. Called once
+/// Python has loaded, so that its large files come from the browser's cache.
+pub fn keep_for_offline() {
+    let navigator = window().navigator();
+    if !js_sys::Reflect::has(&navigator, &JsValue::from_str("serviceWorker")).unwrap_or(false) {
+        return;
+    }
+    let Ok(ready) = navigator.service_worker().ready() else { return };
+    wasm_bindgen_futures::spawn_local(async move {
+        let Ok(registration) = wasm_bindgen_futures::JsFuture::from(ready).await else { return };
+        let Ok(registration) = registration.dyn_into::<web_sys::ServiceWorkerRegistration>() else { return };
+        if let Some(worker) = registration.active() {
+            let _ = worker.post_message(&JsValue::from_str("keep"));
         }
     });
 }

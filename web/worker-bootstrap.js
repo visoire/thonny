@@ -6,14 +6,16 @@
 // Page -> busy worker: the SharedArrayBuffer, because a worker running Python receives nothing.
 //   Int32 [0] = 1 when an answer is ready, Int32 [1] = its length, bytes from 8 = UTF-8 JSON.
 //   Mirrored in crates/web/src/runtime.rs.
+// Page -> computing worker: a second shared word, which Pyodide watches for interrupts.
 // Worker -> page: {kind: "event", json} | {kind: "unavailable" | "broken", reason}.
 
 const PYODIDE = new URL("./vendor/pyodide/", self.location.href);
-const RUNTIME_FILES = ["__init__.py", "io.py", "tracer.py", "values.py", "web.py"];
+const RUNTIME_FILES = ["__init__.py", "files.py", "io.py", "tracer.py", "turtle_graphics.py", "values.py", "web.py"];
 const HEADER_BYTES = 8;
 
 let answers = null; // {header: Int32Array, body: Uint8Array}
 let handle = null; // thonny_rt's command handler
+let interrupt = null; // Uint8Array over the page's interrupt word
 const early = []; // commands that arrived while Pyodide was loading
 
 self.onmessage = async ({ data }) => {
@@ -24,6 +26,7 @@ self.onmessage = async ({ data }) => {
                 body: new Uint8Array(data.buffer, HEADER_BYTES),
             };
         }
+        if (data.interrupt) interrupt = new Uint8Array(data.interrupt);
         await boot();
     } else if (data.kind === "command") {
         if (handle) run(data.json);
@@ -72,6 +75,7 @@ async function boot() {
             pyodide.FS.writeFile(`/lib/thonny/thonny_rt/${name}`, await response.text());
         }
         pyodide.runPython("import sys; sys.path.insert(0, '/lib/thonny')");
+        if (interrupt) pyodide.setInterruptBuffer(interrupt);
         // Without a shared buffer the page cannot answer a running program; undefined is Python's None.
         handle = pyodide.pyimport("thonny_rt.web").start(post, answers ? wait : undefined);
         early.splice(0).forEach(run);

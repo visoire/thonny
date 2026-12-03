@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use crate::TextRange;
+use crate::{Draw, SourceFile, TextRange};
 
 /// A Python value as shown in the Variables panel and the expression box.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -82,7 +82,10 @@ pub struct Frame {
 pub struct ExceptionInfo {
     pub type_name: String,
     pub message: String,
+    /// Where in the user's own files the error happened: a line, and the file it belongs to.
     pub line: Option<u32>,
+    #[serde(default)]
+    pub filename: Option<String>,
     /// The traceback as CPython formats it, without the runtime's own frames.
     pub traceback: String,
 }
@@ -132,6 +135,16 @@ pub enum Event {
     InputRequest,
     /// The program waits at a state until [`crate::Command::DebugNext`].
     Debug(DebugState),
+    /// Turtle graphics, in drawing order.
+    Draw {
+        ops: Vec<Draw>,
+    },
+    /// Sent before [`Event::Finished`] when the program created or changed files.
+    Files {
+        written: Vec<SourceFile>,
+        /// Files that cannot be kept: not text, too large, too many or inside a folder.
+        skipped: Vec<String>,
+    },
     /// A run, debug session or shell entry ended.
     Finished {
         status: RunStatus,

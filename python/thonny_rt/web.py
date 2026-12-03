@@ -9,6 +9,9 @@ import json
 
 from . import Session
 
+# In Pyodide's in-memory file system, which lives as long as the worker.
+WORKDIR = "/home/thonny"
+
 
 class JsChannel:
     def __init__(self, post, wait):
@@ -25,7 +28,7 @@ class JsChannel:
 
 def start(post, wait):
     """Announces readiness and returns the function that takes commands while idle."""
-    session = Session(JsChannel(post, wait))
+    session = Session(JsChannel(post, wait), workdir=WORKDIR, graphics=True)
     session.ready()
 
     def handle(text):

@@ -10,8 +10,9 @@ Desktop und noch nicht für den Unterricht freigegeben.*
 **This is not the Thonny project** and is not affiliated with or endorsed by it. The name is
 provisional and will be agreed with Thonny's maintainer, or changed.
 
-Version `0.1.0-alpha.2` · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) ·
-[Principles](PRINCIPLES.md) · [Plan (German)](docs/plan.md)
+Version `0.1.0-alpha.3` ·
+[Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Principles](PRINCIPLES.md) ·
+[Plan (German)](docs/plan.md)
 
 ## Principles
 
@@ -26,26 +27,32 @@ licences and status.
 Tried in a Chromium browser on Windows, and covered by unit tests where the logic is in Rust or
 Python:
 
-- Writing a program, Run (`F5`), output, error report, Stop (also in an endless loop).
-- `input()`, end of input (`Ctrl+D`), the `>>>` prompt, variables.
+- Writing a program, Run (`F5`), output, error report, Stop (also in an endless loop), Interrupt
+  (`Ctrl+C`), which keeps what Python knows.
+- `input()`, end of input (`Ctrl+D`), the `>>>` prompt (also several lines), variables.
 - Debugging by expression: over, into, out, resume, run to cursor, step back, breakpoints, call
-  stack.
-- New, Open, Save as a `.py` file; the program is kept in the browser between visits.
+  stack, also inside your own modules.
+- Several files in tabs, kept in the browser between visits; new, open, save, rename, close,
+  download all as a ZIP. Two tabs of the app do not silently overwrite each other.
+- Programs import your other files, and read and write text files (no folders).
+- Find and replace, go to line, outline of classes and functions.
+- Hints for common errors.
+- `turtle` graphics in a panel (drawing only: no keyboard or mouse events).
 - Indent, dedent, comment on and off, automatic indentation after `:`.
 - Simple and regular mode, light and dark theme, code font size, syntax colours.
 - Thirteen interface languages: English, German, French, Dutch, Luxembourgish, Spanish, Portuguese
   (Brazil), Italian, Chinese (simplified and traditional), Czech, Russian, Polish. Made with AI help
   and not yet checked by native speakers; Python's own messages stay in English.
 - Narrow windows (phone and tablet sizes) with a symbol bar.
-- The optimised build, including a start without the server after a second visit (Chromium).
+- The optimised build, including a start without the server once Python has loaded (Chromium).
 
 ### Not there yet
 
-A real code editor (it is still a plain text area with colours laid under it), explanations of
-errors, several files, find and replace, "faster" debugging, stepping into your own modules,
-multi-line input at the prompt, heap view, plots, turtle graphics, packages, MicroPython devices, a
-usable desktop app. Offline use is not promised yet. **Nothing has been tried on a real iPad, on
-Safari or on Firefox.**
+A real code editor (it is still a plain text area with colours laid under it, and undo is lost when
+you change files), completion, "faster" debugging, a window per function call, heap view, object
+inspector, plotter, packages, MicroPython devices, folders and files that are not text, a usable
+desktop app. Offline use is not promised yet. **Nothing has been tried on a real iPad, on Safari or
+on Firefox.**
 The full list is in [ROADMAP.md](ROADMAP.md).
 
 ## Privacy
@@ -102,9 +109,10 @@ from disk does not work.
 ## Keyboard
 
 Thonny's desktop keys work (`F5` run, `Ctrl+F5` debug, `F6` step over, `F7` step into, `F8` resume,
-`Ctrl+F8` run to cursor, `Ctrl+B` step back, `Ctrl+F2` stop). On iPad and Mac, `⌃5`–`⌃8` stand in
-for the function keys, because on a German Apple keyboard `⌥5`–`⌥9` type `[ ] | { }`. The menus
-show every shortcut.
+`Ctrl+F8` run to cursor, `Ctrl+B` step back, `Ctrl+F2` stop). Also `Ctrl+F` find, `Ctrl+G` go to
+line, `Ctrl+Shift+S` save as (`⌘` on Apple keyboards) and `Ctrl+C` interrupt. On iPad and Mac,
+`⌃5`–`⌃8` stand in for the function keys, because on a German Apple keyboard `⌥5`–`⌥9` type
+`[ ] | { }`. The menus and the Help dialog show the shortcuts.
 
 ## Development
 

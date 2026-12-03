@@ -6,18 +6,20 @@
 //! `python/thonny_rt` too, and [`PROTOCOL_VERSION`] moves when old messages stop being readable.
 
 mod command;
+mod draw;
 mod event;
 mod range;
 
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 
-pub use command::{Command, DebugMode};
+pub use command::{Command, DebugMode, SourceFile};
+pub use draw::{Draw, TurtleLook};
 pub use event::{DebugState, Evaluation, Event, ExceptionInfo, Frame, RunStatus, StepEvent, ValueInfo, Variable};
 pub use range::TextRange;
 
 /// The version both sides send. Mirrored by `PROTOCOL_VERSION` in `python/thonny_rt/__init__.py`.
-pub const PROTOCOL_VERSION: u32 = 1;
+pub const PROTOCOL_VERSION: u32 = 2;
 
 #[derive(Serialize, Deserialize)]
 struct Envelope<T> {
@@ -73,7 +75,12 @@ mod tests {
 
     #[test]
     fn commands_and_events_survive_a_round_trip() {
-        let command = Command::Debug { source: "x = 1\n".into(), filename: "main.py".into(), mode: DebugMode::Nicer };
+        let command = Command::Debug {
+            source: "x = 1\n".into(),
+            filename: "main.py".into(),
+            mode: DebugMode::Nicer,
+            files: vec![SourceFile { name: "daten.txt".into(), text: "ä\n".into() }],
+        };
         assert_eq!(decode::<Command>(&encode(&command).unwrap()).unwrap(), command);
 
         let range = TextRange { line: 1, col: 0, end_line: 1, end_col: 5 };

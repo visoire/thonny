@@ -11,17 +11,22 @@ A *channel* connects the runtime to the IDE. It has two methods: ``send(message:
 
 import builtins
 import linecache
+import os
+import ast
 import platform
+import signal
 import sys
 import traceback
 from pathlib import Path
 
+from . import turtle_graphics
+from .files import Workdir
 from .io import ChannelOutput, ChannelInput
 from .tracer import NiceTracer, StopRequested
 from .values import export_variables
 
-__version__ = "0.1.0-alpha.2"
-PROTOCOL_VERSION = 1
+__version__ = "0.1.0-alpha.3"
+PROTOCOL_VERSION = 2
 
 _RUNTIME_DIR = str(Path(__file__).parent)
 
@@ -29,13 +34,23 @@ __all__ = ["PROTOCOL_VERSION", "Session", "__version__"]
 
 
 class Session:
-    """One backend process: a namespace and the programs run in it."""
+    """One backend process: a namespace and the programs run in it.
 
-    def __init__(self, channel):
+    ``workdir`` is a folder the session may empty and fill with the IDE's files; see ``files.py``.
+    With ``graphics``, programs that import ``turtle`` draw in the IDE; see ``turtle_graphics.py``.
+    Without it the Python in use keeps its own module, which opens a window where there is one.
+    """
+
+    def __init__(self, channel, workdir=None, graphics=False):
         self._channel = channel
-        self.stdout = ChannelOutput(channel, "stdout")
-        self.stderr = ChannelOutput(channel, "stderr")
-        self.stdin = ChannelInput(channel, flush=self._flush)
+        self._workdir = Workdir(workdir) if workdir else None
+        self._graphics = graphics
+        if graphics:
+            turtle_graphics.connect(lambda ops: self.send("draw", ops=ops))
+            self._turtle = turtle_graphics.public_module()
+        self.stdout = ChannelOutput(self.send, "stdout")
+        self.stderr = ChannelOutput(self.send, "stderr")
+        self.stdin = ChannelInput(channel, self.send, flush=self._flush)
         self.namespace = self._fresh_namespace("<shell>")
 
     def send(self, message_type, **fields):
@@ -50,6 +65,14 @@ class Session:
             self.send("error", message=f"unsupported protocol version {message.get('v')!r}")
             return
         kind = message.get("type")
+        if kind in ("run", "debug", "shell"):
+            if not self._take_files(message.get("files", []), kind):
+                return
+            if self._graphics:
+                if kind != "shell":
+                    turtle_graphics.new_screen()
+                    self._turtle = turtle_graphics.public_module()
+                _offer_turtle(self._turtle, message.get("files", []))
         if kind == "run":
             self._run(message["source"], message["filename"])
         elif kind == "debug":
@@ -59,7 +82,7 @@ class Session:
         elif kind == "reset":
             self.namespace = self._fresh_namespace("<shell>")
             self._finish("ok")
-        elif kind in ("debug_next", "debug_stop", "input", "eof"):
+        elif kind in ("debug_next", "debug_stop", "input", "eof", "interrupt"):
             # Answers to a program that has already ended.
             pass
         else:
@@ -67,28 +90,47 @@ class Session:
 
     # -- commands ----------------------------------------------------------
 
+    def _take_files(self, files, kind):
+        """Puts the IDE's files in place. ``False`` when that failed and nothing may run."""
+        if self._workdir is None:
+            if files:
+                self.send("error", message="this backend does not take files")
+                self._finish("stopped")
+                return False
+            return True
+        try:
+            if kind != "shell":
+                self._workdir.forget_modules()
+            self._workdir.replace(files)
+            self._workdir.enter()
+        except (OSError, ValueError, KeyError) as error:
+            self.send("error", message=f"the files could not be prepared: {error}")
+            self._finish("stopped")
+            return False
+        return True
+
     def _run(self, source, filename):
+        sys.argv = [filename]
         self.namespace = self._fresh_namespace(filename)
         _remember_source(filename, source)
-        self._execute(lambda: exec(compile(source, filename, "exec"), self.namespace))
+        self._execute(lambda: exec(compile(source, filename, "exec"), self.namespace), filename)
 
     def _debug(self, source, filename, mode):
         if mode != "nicer":
             self.send("error", message=f"debug mode {mode!r} is not implemented yet")
             return
+        sys.argv = [filename]
         self.namespace = self._fresh_namespace(filename)
         _remember_source(filename, source)
-        tracer = NiceTracer(self._channel, self.send, self._flush, filename)
-        self._execute(lambda: tracer.run(source, self.namespace))
+        folder = self._workdir.path if self._workdir else None
+        tracer = NiceTracer(self._channel, self.send, self._flush, filename, folder)
+        self._execute(lambda: tracer.run(source, self.namespace), filename)
 
     def _shell(self, source):
         def evaluate():
-            # "single" makes expression values print, as at the >>> prompt.
-            try:
-                code = compile(source, "<shell>", "single")
-            except SyntaxError:
-                code = compile(source, "<shell>", "exec")
-            exec(code, self.namespace)
+            # "single" makes expression values print, as at the >>> prompt, also for several lines.
+            tree = ast.parse(source, "<shell>", "exec")
+            exec(compile(ast.Interactive(body=tree.body), "<shell>", "single"), self.namespace)
 
         _remember_source("<shell>", source)
         self._execute(evaluate)
@@ -101,10 +143,13 @@ class Session:
             namespace["__file__"] = filename
         return namespace
 
-    def _execute(self, action):
+    def _execute(self, action, filename="<shell>"):
         old = sys.stdout, sys.stderr, sys.stdin
+        # A compiled copy beside the user's module could outlive an edit.
+        sys.dont_write_bytecode = sys.dont_write_bytecode or self._workdir is not None
         sys.stdout, sys.stderr, sys.stdin = self.stdout, self.stderr, self.stdin
         status, exception = "ok", None
+        previous = _on_interrupt(signal.default_int_handler)
         try:
             action()
         except StopRequested:
@@ -117,42 +162,95 @@ class Session:
             self.stderr.write("KeyboardInterrupt\n")
         except BaseException as error:  # the user's program may raise anything
             status = "error"
-            exception = describe_exception(error)
+            exception = describe_exception(error, filename, self._workdir and self._workdir.path)
             self.stderr.write(exception["traceback"])
         finally:
+            # An interrupt that arrives now is too late and must not break the report.
+            _on_interrupt(signal.SIG_IGN)
             self._flush()
             sys.stdout, sys.stderr, sys.stdin = old
+        self._report_files()
         self._finish(status, exception)
+        _on_interrupt(previous)
+
+    def _report_files(self):
+        if self._workdir is None:
+            return
+        try:
+            written, skipped = self._workdir.changes()
+        except OSError as error:
+            self.send("error", message=f"the files could not be read back: {error}")
+            return
+        if written or skipped:
+            self.send("files", written=written, skipped=skipped)
 
     def _flush(self):
         self.stdout.flush()
         self.stderr.flush()
+        if self._graphics:
+            turtle_graphics.flush()
 
     def _finish(self, status, exception=None):
         self.send("finished", status=status, exception=exception, globals=export_variables(self.namespace))
 
 
-def describe_exception(error):
-    """The exception as the IDE shows it, without frames of this package."""
+def _offer_turtle(module, files):
+    """Makes ``import turtle`` find ``module``, unless the user has a file of that name."""
+    if any(file.get("name") == "turtle.py" for file in files):
+        if sys.modules.get("turtle") is module:
+            del sys.modules["turtle"]
+    else:
+        sys.modules["turtle"] = module
+
+
+def _on_interrupt(handler):
+    """Sets what Ctrl+C does and returns what it did. Only the main thread may."""
+    try:
+        return signal.signal(signal.SIGINT, handler) if handler is not None else None
+    except ValueError:
+        return None
+
+
+def describe_exception(error, main, workdir=None):
+    """The exception as the IDE shows it, without frames of this package.
+
+    The line is the deepest one in the user's own files, never one inside a library.
+    """
     report = traceback.TracebackException.from_exception(error)
     link, seen = report, set()
     while link is not None and id(link) not in seen:
         seen.add(id(link))
+        # The import machinery is no part of the program either.
         link.stack = traceback.StackSummary.from_list(
-            [frame for frame in link.stack if not frame.filename.startswith(_RUNTIME_DIR)]
+            [frame for frame in link.stack if not frame.filename.startswith((_RUNTIME_DIR, "<frozen importlib"))]
         )
         link = link.__cause__ or link.__context__
 
+    places = [(frame.filename, frame.lineno) for frame in report.stack]
     if isinstance(error, SyntaxError):
-        line = error.lineno
-    else:
-        line = report.stack[-1].lineno if report.stack else None
+        places.append((error.filename, error.lineno))
+    filename, line = None, None
+    for place, number in reversed(places):
+        name = user_file(place, main, workdir)
+        if name is not None:
+            filename, line = name, number
+            break
     return {
         "type_name": type(error).__name__,
         "message": _safe_str(error),
         "line": line,
+        "filename": filename,
         "traceback": "".join(report.format()),
     }
+
+
+def user_file(path, main, workdir):
+    """The IDE's name for ``path``, or ``None`` if it is not one of the user's files."""
+    if path == main:
+        return main
+    if workdir and isinstance(path, str) and os.path.dirname(path) == workdir:
+        return os.path.basename(path)
+    return None
 
 
 def _safe_str(error):

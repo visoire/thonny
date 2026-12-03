@@ -1,7 +1,10 @@
-//! Variables, stack and assistant.
+//! Variables, outline, stack and assistant.
 
 use leptos::prelude::*;
-use thonny_protocol::Variable;
+use thonny_app::Workspace;
+use thonny_app::assist::explain;
+use thonny_app::outline::outline;
+use thonny_protocol::{ExceptionInfo, Variable};
 
 use crate::ide::Ide;
 
@@ -63,7 +66,7 @@ pub fn Stack(ide: Ide) -> impl IntoView {
                         .rev()
                         .map(|frame| view! {
                             <div class="call">
-                                <h3>{frame.code_name} " · " {frame.focus.line}</h3>
+                                <h3>{frame.code_name} " · " {frame.filename} ":" {frame.focus.line}</h3>
                                 {frame.locals.map(|locals| table(ide, locals))}
                             </div>
                         })
@@ -75,7 +78,71 @@ pub fn Stack(ide: Ide) -> impl IntoView {
     }
 }
 
-/// Shows the error as Python reports it. Explaining it is the job of `thonny-assist`, not built.
+/// The classes and functions of the file in the editor; choosing one goes there.
+#[component]
+pub fn Outline(ide: Ide) -> impl IntoView {
+    let found = Memo::new(move |_| {
+        let python = ide.filename.with(|name| name.ends_with(".py") || name.ends_with(".pyw"));
+        if python { ide.code.with(|code| outline(code)) } else { Vec::new() }
+    });
+    view! {
+        <div class="panel-body">
+            {move || {
+                let items = found.get();
+                if items.is_empty() {
+                    return view! { <p class="empty">{ide.text("No definitions yet")}</p> }.into_any();
+                }
+                view! {
+                    <ul class="outline">
+                        {items
+                            .into_iter()
+                            .map(|item| {
+                                let line = item.line;
+                                view! {
+                                    <li style=format!("--depth: {}", item.depth)>
+                                        <button on:click=move |_| ide.go_to(&ide.filename.get_untracked(), line)>
+                                            <span class="kind">{if item.is_class { "class" } else { "def" }}</span>
+                                            {item.name}
+                                        </button>
+                                    </li>
+                                }
+                            })
+                            .collect_view()}
+                    </ul>
+                }
+                    .into_any()
+            }}
+        </div>
+    }
+}
+
+/// What may have caused the error, in the user's language.
+fn hints(ide: Ide, error: &ExceptionInfo) -> AnyView {
+    let files = ide.workspace.with_untracked(Workspace::sources);
+    let found = explain(&error.type_name, &error.message, &files);
+    if found.is_empty() {
+        return view! { <p class="empty">{ide.text("There is no explanation for this error yet.")}</p> }.into_any();
+    }
+    view! {
+        <ul class="hints">
+            {found
+                .into_iter()
+                .map(|hint| {
+                    let text = ide.text(hint.key);
+                    view! { <li>{match hint.subject { Some(subject) => text.replace("{}", &subject), None => text }}</li> }
+                })
+                .collect_view()}
+        </ul>
+    }
+    .into_any()
+}
+
+/// Whether there is a file to go to: an error at the shell's prompt names none.
+fn is_open(ide: Ide, name: &str) -> bool {
+    ide.workspace.with(|files| files.files().iter().any(|file| file.name == name))
+}
+
+/// The error as Python reports it, and hints about it.
 #[component]
 pub fn Assistant(ide: Ide) -> impl IntoView {
     view! {
@@ -84,14 +151,25 @@ pub fn Assistant(ide: Ide) -> impl IntoView {
                 let live = ide.debug.with(|debug| debug.state.as_ref().and_then(|state| state.exception.clone()));
                 match live.or_else(|| ide.exception.get()) {
                     None => view! { <p class="empty">{ide.text("No errors")}</p> }.into_any(),
-                    Some(error) => view! {
-                        <div class="error-report">
-                            <h3>{error.type_name}</h3>
-                            <p>{error.message}</p>
-                            <p class="empty">{ide.text("Explanations of errors are not built yet.")}</p>
-                        </div>
+                    Some(error) => {
+                        let advice = hints(ide, &error);
+                        view! {
+                            <div class="error-report">
+                                <h3>{error.type_name}</h3>
+                                <p>{error.message}</p>
+                                {error.filename.zip(error.line).filter(|(file, _)| is_open(ide, file)).map(|(file, line)| {
+                                    let shown = format!("{file}:{line}");
+                                    view! {
+                                        <p>
+                                            <button class="link" on:click=move |_| ide.go_to(&file, line)>{shown}</button>
+                                        </p>
+                                    }
+                                })}
+                                {advice}
+                            </div>
+                        }
+                        .into_any()
                     }
-                    .into_any(),
                 }
             }}
         </div>

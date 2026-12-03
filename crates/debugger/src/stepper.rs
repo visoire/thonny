@@ -21,7 +21,7 @@ pub enum StepCommand {
     StepOver,
     StepOut,
     Resume,
-    /// Resume until the given line of the main file is reached.
+    /// Resume until the given line is reached, in the main file unless given with [`Debugger::run_to_cursor`].
     RunToCursor {
         line: u32,
     },
@@ -55,7 +55,8 @@ struct Recorded {
 
 #[derive(Debug)]
 pub struct Debugger {
-    main_file: String,
+    /// Where the line of a run to the cursor lies.
+    target_file: String,
     breakpoints: Breakpoints,
     history: VecDeque<Recorded>,
     history_limit: usize,
@@ -75,7 +76,7 @@ impl Debugger {
             StepCommand::StepInto
         };
         Self {
-            main_file: main_file.into(),
+            target_file: main_file.into(),
             breakpoints,
             history: VecDeque::new(),
             history_limit: DEFAULT_HISTORY_LIMIT,
@@ -148,6 +149,16 @@ impl Debugger {
         self.advance()
     }
 
+    /// Runs until `line` of `file`, which may be one of the program's modules. Ignored while an
+    /// earlier command is still running.
+    pub fn run_to_cursor(&mut self, file: &str, line: u32) -> Effect {
+        if self.is_busy() {
+            return Effect::Ignore;
+        }
+        file.clone_into(&mut self.target_file);
+        self.issue(StepCommand::RunToCursor { line })
+    }
+
     fn step_cursor_back(&mut self) {
         if self.cursor > 0 {
             if let Some(recorded) = self.history.get_mut(self.cursor) {
@@ -201,7 +212,7 @@ impl Debugger {
             StepCommand::RunToCursor { line } => {
                 self.at_breakpoint(frame, issued)
                     || (frame.event == StepEvent::BeforeStatement
-                        && frame.filename == self.main_file
+                        && frame.filename == self.target_file
                         && frame.focus.line == line
                         && issued.at.is_none_or(|(id, focus, _)| focus.line != line || frame.id != id))
             }

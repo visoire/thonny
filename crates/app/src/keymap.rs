@@ -52,6 +52,10 @@ const fn meta(key: &'static str) -> Chord {
     Chord { meta: true, ..plain(key) }
 }
 
+const fn meta_shift(key: &'static str) -> Chord {
+    Chord { meta: true, shift: true, ..plain(key) }
+}
+
 const fn alt(key: &'static str) -> Chord {
     Chord { alt: true, ..plain(key) }
 }
@@ -116,6 +120,8 @@ pub fn shortcuts(command: CommandId, platform: Platform) -> &'static [Chord] {
         (C::StopRestart, Mac) => const { &[ctrl("F2"), ctrl("2")] },
         (C::StopRestart, IPad) => const { &[ctrl("2"), ctrl("F2")] },
         (C::SendEof, _) => const { &[ctrl("d")] },
+        // With text selected the shells leave Ctrl+C to copying.
+        (C::Interrupt, _) => const { &[ctrl("c")] },
         (C::ClearShell, Desktop) => const { &[ctrl("l")] },
         (C::ClearShell, Mac | IPad) => const { &[meta("k")] },
         // Desktop browsers keep Ctrl+N for a new window, so no shortcut is offered there.
@@ -126,6 +132,13 @@ pub fn shortcuts(command: CommandId, platform: Platform) -> &'static [Chord] {
         (C::OpenFile, Mac | IPad) => const { &[meta("o"), ctrl("o")] },
         (C::SaveFile, Desktop) => const { &[ctrl("s")] },
         (C::SaveFile, Mac | IPad) => const { &[meta("s")] },
+        // Undo, redo and select all are the browser's own keys in every text field.
+        (C::Find, Desktop) => const { &[ctrl("f")] },
+        (C::Find, Mac | IPad) => const { &[meta("f")] },
+        (C::GoToLine, Desktop) => const { &[ctrl("g")] },
+        (C::GoToLine, Mac | IPad) => const { &[meta("g")] },
+        (C::SaveAs, Desktop) => const { &[ctrl_shift("s")] },
+        (C::SaveAs, Mac | IPad) => const { &[meta_shift("s")] },
         (C::ToggleComment, Desktop) => const { &[alt("3"), ctrl("/")] },
         (C::ToggleComment, Mac | IPad) => const { &[meta("/")] },
         (C::IncreaseFont, Desktop) => const { &[ctrl("+")] },

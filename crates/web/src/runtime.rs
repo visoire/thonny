@@ -2,7 +2,8 @@
 //!
 //! An idle worker takes commands by `postMessage`. A busy one cannot receive messages, so answers
 //! to a running program (input, the next debug step) go into a `SharedArrayBuffer` it waits on:
-//! two `i32` words (state, length), then the UTF-8 JSON.
+//! two `i32` words (state, length), then the UTF-8 JSON. A second buffer of one word is Pyodide's
+//! interrupt buffer: writing 2 (SIGINT) into it raises `KeyboardInterrupt` in the running program.
 
 use thonny_protocol::{Command, Event, decode, encode};
 use wasm_bindgen::closure::Closure;
@@ -31,6 +32,7 @@ struct Answers {
 pub struct Runtime {
     worker: web_sys::Worker,
     answers: Option<Answers>,
+    interrupt: Option<js_sys::Int32Array>,
     _on_message: Closure<dyn Fn(web_sys::MessageEvent)>,
     _on_error: Closure<dyn Fn(web_sys::ErrorEvent)>,
 }
@@ -66,9 +68,16 @@ impl Runtime {
         } else {
             None
         };
+        let interrupt = if answers.is_some() {
+            let buffer = js_sys::SharedArrayBuffer::new(4);
+            set(&init, "interrupt", &buffer)?;
+            Some(js_sys::Int32Array::new(&buffer))
+        } else {
+            None
+        };
         worker.post_message(&init)?;
 
-        Ok(Self { worker, answers, _on_message: on_message, _on_error: on_error })
+        Ok(Self { worker, answers, interrupt, _on_message: on_message, _on_error: on_error })
     }
 
     /// Whether a running program can wait for the page.
@@ -82,7 +91,20 @@ impl Runtime {
         let message = js_sys::Object::new();
         set(&message, "kind", &JsValue::from_str("command"))?;
         set(&message, "json", &JsValue::from_str(&json))?;
+        // An interrupt left over from before must not stop the new command.
+        if let Some(interrupt) = &self.interrupt {
+            js_sys::Atomics::store(interrupt, 0, 0)?;
+        }
         self.worker.post_message(&message)
+    }
+
+    /// Raises `KeyboardInterrupt` in the computing program.
+    pub fn interrupt(&self) -> Result<(), JsValue> {
+        let Some(interrupt) = &self.interrupt else {
+            return Err(JsValue::from_str("the page is not cross-origin isolated"));
+        };
+        js_sys::Atomics::store(interrupt, 0, 2)?;
+        Ok(())
     }
 
     /// Answers the program the worker is running.

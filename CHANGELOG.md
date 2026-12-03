@@ -9,6 +9,48 @@ not of Thonny Desktop. The reference for behaviour is Thonny 5.0.1.
 
 ## [Unreleased]
 
+## [0.1.0-alpha.3] – 2026-12-03
+
+The basics that people who know Thonny reach for first. Still pre-alpha. Tried only in Chromium on
+Windows (also at phone and tablet sizes), not on a real iPad, Safari or Firefox.
+
+### Added
+- Several files in tabs: new, open, close (asks first when work would be lost), rename, save as.
+  The browser keeps all of them. The program an earlier version kept moves into the first tab.
+- Programs can import your other files, and read and write them. A file a program writes appears
+  in a tab; a tab you changed while the program ran keeps your text. Text files only, at most
+  50 files of 1 MB each, no folders.
+- Find and replace (`Ctrl+F`) and go to line (`Ctrl+G`).
+- The `>>>` prompt takes several lines: an unfinished statement, such as a loop, continues on the
+  next line instead of being sent.
+- Interrupt (`Ctrl+C` without a selection) ends the running program and keeps what Python knows.
+  Needs cross-origin isolation; during debugging use Stop.
+- Assistant: hints for common errors in the thirteen languages, and a link to the line. The hints
+  are our own wording and are suggestions, not a diagnosis.
+- Outline of the classes and functions of a file (View menu); choosing one goes to its line.
+- `turtle` graphics: `import turtle` draws in a panel. It is an implementation of our own, not Tk:
+  no keyboard, mouse or timer events, no `undo`, background pictures or own shapes (these raise an
+  error), at most 20 000 steps of a drawing.
+- Help menu and `?` button: status, privacy, licence and the keyboard shortcuts.
+- Debugging steps into your own modules; the editor follows to the file that is running, and
+  breakpoints and run to cursor work there too.
+- File menu: download all files as one ZIP.
+- When another tab of the app has stored different files, this tab says so and stops storing until
+  you choose which version stays.
+- Offline: once Python has loaded, every file of the app is kept, and files of earlier builds are
+  removed. Still not promised, as it has not been tried on an iPad.
+
+### Changed
+- The messages between interface and Python are version 2: they carry the files, interrupts,
+  written files and drawing steps.
+- A syntax error or traceback now names the file it is in, also when it is one of your modules.
+- Breakpoints are kept between visits and stay with their lines while the text changes.
+- Messages about a file that cannot be opened name the file.
+- On touch screens the line numbers, which set breakpoints, are 44 px wide. They stay as high as a
+  line of code.
+- On narrow screens the five menus fit on one line, a drawing takes no more room than the program,
+  and the editor grows while the find bar is open, so that the code stays in sight.
+
 ## [0.1.0-alpha.2] – 2026-12-03
 
 New look and thirteen languages. Still pre-alpha; not tried on a real iPad, Safari or Firefox.
