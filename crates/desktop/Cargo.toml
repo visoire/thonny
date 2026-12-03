@@ -1,0 +1,23 @@
+[package]
+name = "thonny-desktop"
+description = "The native shell, on craft-ui. A skeleton: no editor, shell or Python yet."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[features]
+default = []
+# Opens the craft-ui window. Off by default: it compiles egui, eframe and wgpu.
+gui = ["dep:craft-behavior", "dep:craft-ui", "dep:egui"]
+
+[dependencies]
+thonny-app = { workspace = true }
+craft-behavior = { workspace = true, optional = true }
+craft-ui = { workspace = true, features = ["app"], optional = true }
+egui = { workspace = true, optional = true }
+
+[lints]
+workspace = true

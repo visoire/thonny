@@ -1,0 +1,57 @@
+[package]
+name = "thonny-web"
+description = "The browser shell: a Leptos DOM interface over the shared Rust core."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+thonny-app = { workspace = true }
+thonny-debugger = { workspace = true }
+thonny-protocol = { workspace = true }
+
+leptos = { workspace = true }
+wasm-bindgen = { workspace = true }
+wasm-bindgen-futures = { workspace = true }
+js-sys = { workspace = true }
+console_error_panic_hook = { workspace = true }
+
+[dependencies.web-sys]
+workspace = true
+features = [
+    "Blob",
+    "Document",
+    "Element",
+    "ErrorEvent",
+    "Event",
+    "EventTarget",
+    "File",
+    "FileList",
+    "HtmlAnchorElement",
+    "HtmlDocument",
+    "HtmlElement",
+    "HtmlInputElement",
+    "HtmlTextAreaElement",
+    "KeyboardEvent",
+    "Location",
+    "MessageEvent",
+    "Navigator",
+    "Selection",
+    "ServiceWorkerContainer",
+    "Storage",
+    "Url",
+    "VisualViewport",
+    "Window",
+    "Worker",
+    "WorkerOptions",
+    "WorkerType",
+]
+
+[lints]
+workspace = true

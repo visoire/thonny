@@ -1,0 +1,19 @@
+[build]
+target = "index.html"
+dist = "dist"
+# Relative URLs, so the build runs from any folder: GitHub Pages, a school server, XAMPP.
+public_url = "./"
+
+[watch]
+# The sources live outside this folder.
+watch = [".", "../crates", "../python/thonny_rt"]
+ignore = ["dist", "vendor"]
+
+[serve]
+addresses = ["127.0.0.1"]
+port = 8765
+
+# What a configured server should send too. Elsewhere sw.js adds them.
+[serve.headers]
+Cross-Origin-Opener-Policy = "same-origin"
+Cross-Origin-Embedder-Policy = "require-corp"

@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Installs the toolchain, components and target named in rust-toolchain.toml.
+      - run: rustup toolchain install
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: cargo fmt --check
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo test --workspace --locked
+        env:
+          THONNY_REQUIRE_PYTHON: "1"
+      - run: cargo check -p thonny-web --target wasm32-unknown-unknown --locked
+      - run: cargo clippy -p thonny-web --target wasm32-unknown-unknown --locked -- -D warnings
+
+  python:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: python -B -m unittest discover -s python/tests -v
+
+  desktop-skeleton:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install
+      - run: cargo check -p thonny-desktop --features gui --locked

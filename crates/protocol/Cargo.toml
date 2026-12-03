@@ -1,0 +1,16 @@
+[package]
+name = "thonny-protocol"
+description = "Versioned messages between the IDE core and the Python runtime."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+[lints]
+workspace = true

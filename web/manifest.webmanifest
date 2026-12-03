@@ -1,0 +1,15 @@
+{
+  "name": "Thonny Web (pre-alpha)",
+  "short_name": "Thonny",
+  "description": "Python IDE for learning, running entirely in the browser.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#e2e2e2",
+  "theme_color": "#f0f0f0",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

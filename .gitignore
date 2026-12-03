@@ -1,0 +1,12 @@
+/target/
+/web/dist/
+__pycache__/
+*.pyc
+
+# Agent tool folders.
+/.claude/
+/.cursor/
+
+# Fetched by tools/fetch_pyodide.py, never committed.
+/web/vendor/pyodide/*
+!/web/vendor/pyodide/README.md

@@ -1,0 +1,55 @@
+This repository is licensed under MIT OR Apache-2.0, at your option.
+It builds on the work below. This project is not affiliated with or endorsed by
+the Thonny project.
+
+-------------------------------------------------------------------------------
+Thonny 5.0.1  (https://thonny.org)
+-------------------------------------------------------------------------------
+Portions are ported from Thonny:
+
+  python/thonny_rt/tracer.py        from the "nicer" debugger (NiceTracer)
+  crates/debugger/src/stepper.rs    the step commands' stopping rules
+  crates/protocol/src/range.rs      the notion of a text range
+
+The MIT License (MIT)
+
+Copyright (c) 2026 Aivar Annamaa
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+-------------------------------------------------------------------------------
+craft-libs  (https://github.com/storytold/craft-libs), MIT OR Apache-2.0
+-------------------------------------------------------------------------------
+Copyright (c) 2026 ArtCraft Team and the craft-libs contributors
+
+The desktop shell depends on craft-libs. The colour, radius and size values in
+web/styles/app.css are copied from its "ArtCraft" theme tokens.
+
+-------------------------------------------------------------------------------
+coi-serviceworker  (https://github.com/gzuidhof/coi-serviceworker), MIT
+-------------------------------------------------------------------------------
+web/sw.js uses the technique this project made popular: a service worker that
+adds the cross-origin isolation headers. No code is copied from it.
+
+-------------------------------------------------------------------------------
+Not part of this repository
+-------------------------------------------------------------------------------
+Pyodide (https://pyodide.org, MPL-2.0) is fetched by tools/fetch_pyodide.py and
+served alongside the app. A distribution that includes it must include its
+licence.
