@@ -2,6 +2,7 @@
 //! the right. Narrow screens get one column with a segment switcher below the editor.
 
 mod editor;
+mod icons;
 mod panels;
 mod shell;
 mod toolbar;
@@ -75,7 +76,7 @@ pub fn App() -> impl IntoView {
     };
 
     view! {
-        <div class="app" style:font-size=move || format!("{}px", ide.settings.with(|s| s.font_size))>
+        <div class="app" style=move || format!("--code-size: {}px", ide.settings.with(|s| s.font_size))>
             <toolbar::Toolbar ide/>
             <input type="file" accept=".py,.txt,text/x-python" class="hidden" node_ref=ide.file_input on:change=open_file/>
             {move || ide.notice.get().map(|key| view! { <div class="notice" role="status">{ide.text(key)}</div> })}
@@ -165,7 +166,9 @@ fn frame(ide: Ide, panel: PanelId) -> impl IntoView {
     view! {
         <section class=class aria-label=move || ide.text(panel.title())>
             <h2 class="panel-header">
-                {move || if panel == PanelId::Editor { ide.filename.get() } else { ide.text(panel.title()) }}
+                <span class="panel-tab">
+                    {move || if panel == PanelId::Editor { ide.filename.get() } else { ide.text(panel.title()) }}
+                </span>
             </h2>
             {body}
         </section>

@@ -79,7 +79,6 @@ commands! {
     SimpleMode => ("simple_mode", "Switch to simple mode", "Simple", true),
     RegularMode => ("regular_mode", "Switch to regular mode", "Regular", true),
     CycleTheme => ("cycle_theme", "Change theme", "Theme", true),
-    CycleLanguage => ("cycle_language", "Change language", "Language", true),
     IncreaseFont => ("increase_font", "Increase font size", "Larger", true),
     DecreaseFont => ("decrease_font", "Decrease font size", "Smaller", true),
 }

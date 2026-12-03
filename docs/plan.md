@@ -1,6 +1,6 @@
 # Architektur- und Entwicklungsplan: Thonny-Neuimplementierung (`visoire/thonny`)
 
-> Stand: 2026-12-03 · Status: Phase 0 weitgehend umgesetzt (`0.1.0-alpha.1`, **teilweise produktiv / pre-alpha**) · Repo: `https://github.com/visoire/thonny`
+> Stand: 2026-12-03 · Status: Phase 0 weitgehend umgesetzt (`0.1.0-alpha.2`, **teilweise produktiv / pre-alpha**) · Repo: `https://github.com/visoire/thonny`
 >
 > Verbindlich für jede Änderung: [`PRINCIPLES.md`](../PRINCIPLES.md). Der offene Arbeitsstand steht in [`ROADMAP.md`](../ROADMAP.md), Änderungen in [`CHANGELOG.md`](../CHANGELOG.md). Dieser Plan beschreibt das Ziel und die Gründe, nicht den Ist-Stand (Abschnitt „Ist-Stand“ unten).
 >
@@ -8,16 +8,16 @@
 
 ---
 
-## Ist-Stand (0.1.0-alpha.1, 2026-12-03)
+## Ist-Stand (0.1.0-alpha.2, 2026-12-03)
 
-**Umgesetzt:** Cargo-Workspace mit `protocol`, `debugger`, `app`, `web` (Leptos), `desktop` (Gerüst); `thonny_rt` mit NiceTracer-Port, `input()` und Shell; Pyodide 0.29.5 im Worker; eigener Service Worker für Cross-Origin-Isolation; Editor (noch Textfeld), Shell, Variablen, Aufrufstapel, Fehleranzeige; Debuggen mit Ausdrucks-Box, Drüber/Hinein/Heraus/Weiter/Bis zum Cursor/Schritt zurück/Haltepunkte; Simple/Regular, Hell/Dunkel, Deutsch/Englisch; CI.
+**Umgesetzt:** Cargo-Workspace mit `protocol`, `debugger`, `app`, `web` (Leptos), `desktop` (Gerüst); `thonny_rt` mit NiceTracer-Port, `input()` und Shell; Pyodide 0.29.5 im Worker; eigener Service Worker für Cross-Origin-Isolation; Editor (noch Textfeld), Shell, Variablen, Aufrufstapel, Fehleranzeige; Debuggen mit Ausdrucks-Box, Drüber/Hinein/Heraus/Weiter/Bis zum Cursor/Schritt zurück/Haltepunkte; Simple/Regular, Hell/Dunkel, 13 Sprachen (KI-Übersetzungen, nicht muttersprachlich geprüft), Syntaxfarben, neues Design; CI.
 
 **Abweichungen vom Plan:**
 - Editor noch ohne CodeMirror 6.
 - Statt `coi-serviceworker` eine eigene, unabhängige Implementierung in `web/sw.js` (Technik wie dort).
 - Die Crates `assist`, `analysis`, `plotter`, `project`, `i18n`, `device`, `instrument`, `runtime-*` und `xtask` gibt es noch nicht; Übersetzungen liegen in `app`.
 - Stopp beendet den Worker (Python-Zustand geht verloren); Interrupt-Puffer noch nicht.
-- Offline-Start ist nicht getestet und wird nicht versprochen.
+- Offline-Start: in Chromium ab dem zweiten Besuch geprüft (Release-Build), nicht auf iPad; wird noch nicht versprochen.
 
 **Offen aus Phase 0:** Spikes S1, S3, S4, S5 (brauchen ein echtes iPad bzw. ein Desktop-Fenster). S2 ist unter CPython und im Browser (Pyodide) geprüft, aber noch ohne automatischen Event-Vergleich beider Engines.
 

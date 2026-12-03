@@ -1,6 +1,6 @@
 # Roadmap
 
-Status of `0.1.0-alpha.1` (2026-12-03): **pre-alpha, partly usable**. This is not yet a 1:1 copy of
+Status of `0.1.0-alpha.2` (2026-12-03): **pre-alpha, partly usable**. This is not yet a 1:1 copy of
 Thonny Desktop and not ready for lessons.
 
 This file lists what is **not yet done**, checked against the code. What works is listed in
@@ -24,10 +24,12 @@ Priority: **A** = needed for a lesson, **B** = useful, **C** = rare or niche.
 
 - **A** Try on a real iPad (Safari, on-screen keyboard, Magic Keyboard, Home Screen) and write down
   the results; same for an old school PC at 1366×768.
-- **A** Offline use: a service worker exists, but offline start is untested and not promised. Cache
-  all files on install, including Pyodide, then test in flight mode.
-- **A** Replace the plain text area by CodeMirror 6 (syntax colours, reliable touch selection, undo
-  that survives opening a file). Needs a small JavaScript bridge.
+- **A** Offline use: in Chromium the app starts without its server after a second visit, but not
+  after the first one, and old versions stay in the cache. Cache all files on install, including
+  Pyodide, drop old ones, then test in flight mode on an iPad. Until then it is not promised.
+- **A** Replace the plain text area by CodeMirror 6 (reliable touch selection, undo that survives
+  opening a file, colours for large files). Needs a small JavaScript bridge. Until then, check that
+  the colours stay exactly under the text on Safari.
 - **A** Two open tabs overwrite each other's stored program. Detect and warn, or keep one per tab.
 - **A** Browser tests (Chromium and WebKit) in CI for run, `input()`, debugging, Stop and data safety.
 - **B** Automatic check that the stored program survives reload, crash and update.
@@ -72,15 +74,17 @@ Priority: **A** = needed for a lesson, **B** = useful, **C** = rare or niche.
 - **A** Touch targets of at least 44 px for the line numbers (breakpoints).
 - **A** Keyboard and screen reader check; VoiceOver on iPad.
 - **A** Check shortcuts on real iPad and Mac keyboards.
+- **A** Have the translations checked by people who speak the languages; most were never read by one.
 - **B** Translate the remaining English messages that come from Python and the runtime.
+- **B** Choose the language from the browser's setting on the first visit (today: German).
 - **B** Adjustable panel sizes.
 - **B** High contrast theme.
-- **C** Import Thonny's translations (their licence has to be checked first).
+- **C** Compare our translations with Thonny's (their licence has to be checked first).
 
 ## 6. Desktop, devices, distribution
 
 - **B** Native app (craft-ui) with real CPython. Today it opens empty panels.
-- **A** Test the optimised build (`trunk build --release`); only the development build has been tried.
+
 - **B** Release ZIP of the web app and a hosting guide for school servers, XAMPP and GitHub Pages.
 - **B** MicroPython boards (Pico, ESP32, micro:bit): native and Chromium browsers. Not possible in
   Safari on iPad, which offers no access to serial ports or USB.

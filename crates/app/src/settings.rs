@@ -87,12 +87,6 @@ impl Settings {
                     Theme::Dark => Theme::System,
                 }
             }
-            C::CycleLanguage => {
-                self.language = match self.language {
-                    Language::German => Language::English,
-                    Language::English => Language::German,
-                }
-            }
             C::IncreaseFont => self.font_size = (self.font_size + 1).min(*FONT_SIZE_RANGE.end()),
             C::DecreaseFont => self.font_size = (self.font_size - 1).max(*FONT_SIZE_RANGE.start()),
             _ => return false,

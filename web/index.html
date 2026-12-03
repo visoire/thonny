@@ -13,7 +13,8 @@
     <title>Thonny Web (pre-alpha)</title>
     <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
     <link rel="manifest" href="manifest.webmanifest">
-    <link data-trunk rel="rust" href="../crates/web/Cargo.toml" data-wasm-opt="z">
+    <link data-trunk rel="rust" href="../crates/web/Cargo.toml" data-wasm-opt="z"
+          data-wasm-opt-params="--enable-bulk-memory --enable-bulk-memory-opt --enable-nontrapping-float-to-int --enable-sign-ext --enable-mutable-globals --enable-reference-types --enable-multivalue">
     <link data-trunk rel="css" href="styles/app.css">
     <link data-trunk rel="copy-file" href="manifest.webmanifest">
     <link data-trunk rel="copy-file" href="sw.js">

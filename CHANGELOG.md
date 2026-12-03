@@ -9,6 +9,28 @@ not of Thonny Desktop. The reference for behaviour is Thonny 5.0.1.
 
 ## [Unreleased]
 
+## [0.1.0-alpha.2] – 2026-12-03
+
+New look and thirteen languages. Still pre-alpha; not tried on a real iPad, Safari or Firefox.
+
+### Changed
+- New look: a compact title bar with the menus, a grouped toolbar with line icons of our own in
+  place of emoji, tab-like panel headers, menus with ticks and aligned shortcuts, a status line
+  that shows the state and whether the program is saved, and clearer light and dark colours.
+- The font size commands now change the code (editor, shell, variables), not the whole interface.
+- The theme link is now an icon button, and the View menu offers the three themes directly.
+
+### Added
+- Thirteen languages, chosen from the globe button in both modes: English, German, French, Dutch,
+  Luxembourgish, Spanish, Portuguese (Brazil), Italian, simplified and traditional Chinese, Czech,
+  Russian and Polish (the set Structorizer Web offers). The translations are our own, made with AI
+  help, and **have not been checked by native speakers**. Messages from Python stay in English.
+- Syntax colours in the editor, for programs up to about 40 000 bytes.
+
+### Fixed
+- The optimised build (`trunk build --release`) failed in `wasm-opt`. It now builds and was tried
+  in Chromium: run, `input()`, debugging, Stop, and starting again without the server after a
+  second visit.
 ## [0.1.0-alpha.1] – 2026-12-03
 
 First published state: the foundation (Rust core, web app, Python runtime). Not a 1:1 copy of

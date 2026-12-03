@@ -39,7 +39,7 @@ craft-libs  (https://github.com/storytold/craft-libs), MIT OR Apache-2.0
 Copyright (c) 2026 ArtCraft Team and the craft-libs contributors
 
 The desktop shell depends on craft-libs. The colour, radius and size values in
-web/styles/app.css are copied from its "ArtCraft" theme tokens.
+web/styles/app.css start from its "ArtCraft" theme tokens; several are adjusted.
 
 -------------------------------------------------------------------------------
 coi-serviceworker  (https://github.com/gzuidhof/coi-serviceworker), MIT

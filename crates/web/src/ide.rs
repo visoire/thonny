@@ -201,7 +201,6 @@ impl Ide {
             | C::SimpleMode
             | C::RegularMode
             | C::CycleTheme
-            | C::CycleLanguage
             | C::IncreaseFont
             | C::DecreaseFont => {}
         }

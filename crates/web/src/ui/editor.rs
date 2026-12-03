@@ -3,6 +3,7 @@
 
 use leptos::ev;
 use leptos::prelude::*;
+use thonny_app::highlight::{Token, TokenKind, tokens};
 use thonny_app::{RuntimeStatus, editing};
 use thonny_debugger::position::byte_offset;
 use thonny_debugger::{SegmentKind, expression_box};
@@ -11,6 +12,36 @@ use thonny_protocol::Frame;
 use crate::ide::{Focus, Ide};
 
 const TAB_WIDTH: usize = 4;
+/// Longer programs stay uncoloured, so that typing in them stays quick.
+const COLOUR_UP_TO_BYTES: usize = 40_000;
+
+fn token_class(kind: TokenKind) -> Option<&'static str> {
+    Some(match kind {
+        TokenKind::Plain => return None,
+        TokenKind::Keyword => "tok-keyword",
+        TokenKind::Builtin => "tok-builtin",
+        TokenKind::Definition => "tok-definition",
+        TokenKind::Number => "tok-number",
+        TokenKind::Text => "tok-text",
+        TokenKind::Comment => "tok-comment",
+        TokenKind::Decorator => "tok-decorator",
+    })
+}
+
+/// The coloured pieces of `code` between two byte offsets.
+fn pieces(code: &str, tokens: &[Token], from: usize, to: usize) -> impl IntoView + use<> {
+    tokens
+        .iter()
+        .filter(|token| token.start < to && token.end > from)
+        .map(|token| {
+            let text = code[token.start.max(from)..token.end.min(to)].to_owned();
+            match token_class(token.kind) {
+                Some(class) => view! { <span class=class>{text}</span> }.into_any(),
+                None => text.into_any(),
+            }
+        })
+        .collect_view()
+}
 
 /// The active frame, when it runs the program in the editor.
 fn active_frame(ide: Ide) -> Option<Frame> {
@@ -38,7 +69,7 @@ pub fn Editor(ide: Ide) -> impl IntoView {
         format!("translate({}px, {}px)", -x, -y)
     };
 
-    // The program text split around the focus of the current debug step.
+    // The coloured program under the text area, split around the focus of the current debug step.
     let highlight = move || {
         let code = ide.code.get();
         let failed_line = ide.exception.with(|exception| exception.as_ref().and_then(|e| e.line));
@@ -55,14 +86,19 @@ pub fn Editor(ide: Ide) -> impl IntoView {
                 Some((start, end, "focus error"))
             }),
         };
+        let colours = if code.len() <= COLOUR_UP_TO_BYTES {
+            tokens(&code)
+        } else {
+            vec![Token { start: 0, end: code.len(), kind: TokenKind::Plain }]
+        };
         match range {
             Some((start, end, class)) if start <= end => view! {
-                {code[..start].to_owned()}
-                <mark class=class>{code[start..end].to_owned()}</mark>
-                {code[end..].to_owned()}
+                {pieces(&code, &colours, 0, start)}
+                <mark class=class>{pieces(&code, &colours, start, end)}</mark>
+                {pieces(&code, &colours, end, code.len())}
             }
             .into_any(),
-            _ => code.into_any(),
+            _ => pieces(&code, &colours, 0, code.len()).into_any(),
         }
     };
 

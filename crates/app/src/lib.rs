@@ -4,6 +4,7 @@
 
 pub mod command;
 pub mod editing;
+pub mod highlight;
 pub mod i18n;
 pub mod keymap;
 pub mod layout;

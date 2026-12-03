@@ -6,6 +6,10 @@ use crate::{CommandId, UiMode};
 pub enum MenuItem {
     Command(CommandId),
     Separator,
+    /// The choice of theme: automatic, light, dark.
+    Themes,
+    /// The choice among all languages.
+    Languages,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -18,6 +22,12 @@ pub struct Menu {
 macro_rules! item {
     (-) => {
         MenuItem::Separator
+    };
+    ([themes]) => {
+        MenuItem::Themes
+    };
+    ([languages]) => {
+        MenuItem::Languages
     };
     ($command:ident) => {
         MenuItem::Command(CommandId::$command)
@@ -34,39 +44,40 @@ macro_rules! menu {
 pub const MENUS: &[Menu] = &[
     menu!("File": NewFile, OpenFile, SaveFile),
     menu!("Edit": ToggleComment),
-    menu!("View": ToggleVariables, ToggleStack, ToggleAssistant, -, IncreaseFont, DecreaseFont, -, CycleTheme,
-        CycleLanguage, -, SimpleMode),
+    menu!("View": ToggleVariables, ToggleStack, ToggleAssistant, -, IncreaseFont, DecreaseFont, -, [themes], -,
+        SimpleMode),
     menu!("Run": Run, DebugNicer, DebugFaster, -, StepOver, StepInto, StepOut, Resume, RunToCursor, StepBack, -,
         StopRestart, SendEof, ClearShell),
 ];
 
-pub fn toolbar(mode: UiMode) -> &'static [CommandId] {
-    use CommandId as C;
+/// The language picker, which both modes show at the end of the top bar.
+pub const LANGUAGE_MENU: Menu = menu!("Language": [languages]);
+
+/// Buttons that belong together, under one title.
+#[derive(Clone, Copy, Debug)]
+pub struct ToolGroup {
+    /// English text and translation key.
+    pub title: &'static str,
+    pub commands: &'static [CommandId],
+}
+
+macro_rules! group {
+    ($title:literal: $($command:ident),*) => {
+        ToolGroup { title: $title, commands: &[$(CommandId::$command),*] }
+    };
+}
+
+pub fn toolbar(mode: UiMode) -> &'static [ToolGroup] {
     match mode {
         UiMode::Simple => &[
-            C::NewFile,
-            C::OpenFile,
-            C::SaveFile,
-            C::Run,
-            C::DebugNicer,
-            C::StepOver,
-            C::StepInto,
-            C::StepOut,
-            C::Resume,
-            C::StopRestart,
+            group!("File": NewFile, OpenFile, SaveFile),
+            group!("Run": Run, DebugNicer, StopRestart),
+            group!("Debug": StepOver, StepInto, StepOut, Resume),
         ],
         UiMode::Regular => &[
-            C::NewFile,
-            C::OpenFile,
-            C::SaveFile,
-            C::Run,
-            C::DebugNicer,
-            C::StepOver,
-            C::StepInto,
-            C::StepOut,
-            C::Resume,
-            C::StepBack,
-            C::StopRestart,
+            group!("File": NewFile, OpenFile, SaveFile),
+            group!("Run": Run, DebugNicer, StopRestart),
+            group!("Debug": StepOver, StepInto, StepOut, Resume, RunToCursor, StepBack),
         ],
     }
 }
@@ -78,15 +89,20 @@ mod tests {
     #[test]
     fn every_implemented_command_is_reachable_from_regular_mode() {
         let in_menus: Vec<_> = MENUS.iter().flat_map(|menu| menu.items).collect();
-        for command in CommandId::ALL.iter().filter(|command| **command != CommandId::RegularMode) {
+        // Leaving simple mode and cycling the theme have buttons of their own.
+        let elsewhere = [CommandId::RegularMode, CommandId::CycleTheme];
+        for command in CommandId::ALL.iter().filter(|command| !elsewhere.contains(command)) {
             assert!(in_menus.contains(&&MenuItem::Command(*command)), "{command:?}");
         }
+        assert!(in_menus.contains(&&MenuItem::Themes));
+        assert!(LANGUAGE_MENU.items.contains(&MenuItem::Languages));
     }
 
     #[test]
     fn simple_mode_can_run_debug_and_stop() {
+        let shown: Vec<_> = toolbar(UiMode::Simple).iter().flat_map(|group| group.commands).collect();
         for command in [CommandId::Run, CommandId::DebugNicer, CommandId::StopRestart] {
-            assert!(toolbar(UiMode::Simple).contains(&command));
+            assert!(shown.contains(&&command));
         }
     }
 }

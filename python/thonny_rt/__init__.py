@@ -20,7 +20,7 @@ from .io import ChannelOutput, ChannelInput
 from .tracer import NiceTracer, StopRequested
 from .values import export_variables
 
-__version__ = "0.1.0-alpha.1"
+__version__ = "0.1.0-alpha.2"
 PROTOCOL_VERSION = 1
 
 _RUNTIME_DIR = str(Path(__file__).parent)

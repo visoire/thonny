@@ -1,144 +1,248 @@
+//! The bars: title with menus, tool buttons, the tablet's symbol row and the status line.
+
+use leptos::ev;
 use leptos::prelude::*;
 use thonny_app::editing::SYMBOL_BAR;
-use thonny_app::menu::{MENUS, MenuItem, toolbar};
-use thonny_app::{CommandId, RuntimeStatus, Theme, UiMode, shortcuts};
+use thonny_app::menu::{LANGUAGE_MENU, MENUS, Menu, MenuItem, toolbar};
+use thonny_app::{CommandId, Language, RuntimeStatus, Theme, UiMode, shortcuts};
 use wasm_bindgen::JsCast;
 
+use super::icons;
 use crate::ide::{Focus, Ide};
 
-/// The glyph above a toolbar caption. The caption carries the meaning.
-fn glyph(command: CommandId) -> &'static str {
-    use CommandId as C;
-    match command {
-        C::NewFile => "＋",
-        C::OpenFile => "📂",
-        C::SaveFile => "💾",
-        C::Run => "▶",
-        C::DebugNicer => "🐞",
-        C::StepOver => "↷",
-        C::StepInto => "↓",
-        C::StepOut => "↑",
-        C::Resume => "⏵",
-        C::StepBack => "↶",
-        C::StopRestart => "■",
-        _ => "•",
-    }
-}
-
-/// Menu label plus shortcut, for tooltips and menus.
-fn hint(ide: Ide, command: CommandId) -> String {
-    let mut text = if command.is_implemented() {
+/// The command's name, saying so when the feature is only planned.
+fn label(ide: Ide, command: CommandId) -> String {
+    if command.is_implemented() {
         ide.text(command.label())
     } else {
         format!("{} ({})", ide.text(command.label()), ide.text("Planned, not built yet"))
-    };
-    if ide.settings.with(|settings| settings.is_checked(command)) == Some(true) {
-        text.insert_str(0, "✓ ");
     }
-    if command == CommandId::CycleTheme {
-        text = format!("{text}: {}", theme_name(ide));
-    }
-    if let Some(chord) = shortcuts(command, ide.platform).first() {
-        text.push_str("  ");
-        text.push_str(&chord.label(ide.platform));
-    }
-    text
 }
 
-/// The chosen theme. The first click can lead to one that looks the same, so it is named.
-fn theme_name(ide: Ide) -> String {
-    ide.text(match ide.settings.with(|settings| settings.theme) {
+fn shortcut(ide: Ide, command: CommandId) -> Option<String> {
+    shortcuts(command, ide.platform).first().map(|chord| chord.label(ide.platform))
+}
+
+fn tooltip(ide: Ide, command: CommandId) -> String {
+    let name = label(ide, command);
+    match shortcut(ide, command) {
+        Some(keys) => format!("{name}  {keys}"),
+        None => name,
+    }
+}
+
+fn theme_key(theme: Theme) -> &'static str {
+    match theme {
         Theme::System => "Auto",
         Theme::Light => "Light",
         Theme::Dark => "Dark",
-    })
+    }
 }
+
+/// Which menu is open, by title.
+type OpenMenu = RwSignal<Option<&'static str>>;
 
 #[component]
 pub fn Toolbar(ide: Ide) -> impl IntoView {
     let mode = Memo::new(move |_| ide.settings.with(|settings| settings.mode));
+    let theme = Memo::new(move |_| ide.settings.with(|settings| settings.theme));
+    let language = Memo::new(move |_| ide.settings.with(|settings| settings.language));
+    let open: OpenMenu = RwSignal::new(None);
+
+    let menubar = move || {
+        (mode.get() == UiMode::Regular).then(|| {
+            view! {
+                <nav class="menubar">
+                    {MENUS
+                        .iter()
+                        .map(|menu| {
+                            let name = move || ide.text(menu.title);
+                            dropdown(ide, menu, open, "menu", name, view! { {name} }.into_any())
+                        })
+                        .collect_view()}
+                </nav>
+            }
+        })
+    };
+    let theme_label = move || format!("{}: {}", ide.text("Theme"), ide.text(theme_key(theme.get())));
+    let language_face = view! {
+        {icons::draw(icons::GLOBE)}
+        <span class="top-label">{move || language.get().name()}</span>
+    }
+    .into_any();
+
     view! {
-        <header>
-            {move || (mode.get() == UiMode::Regular).then(|| view! { <MenuBar ide/> })}
-            <div class="toolbar" role="toolbar" aria-label=move || ide.text("Toolbar")>
+        <header class="top" on:keydown=move |event: ev::KeyboardEvent| if event.key() == "Escape" { open.set(None) }>
+            <div class="titlebar">
+                <img class="logo" src="icons/icon.svg" alt="" width="22" height="22"/>
+                <span class="brand">"Thonny"</span>
+                <span class="badge">"pre-alpha"</span>
+                {menubar}
+                <span class="spacer"></span>
+                {move || (mode.get() == UiMode::Simple).then(|| view! {
+                    <button
+                        class="top-button mode-switch"
+                        title=move || ide.text(CommandId::RegularMode.label())
+                        on:click=move |_| ide.execute(CommandId::RegularMode)
+                    >
+                        {icons::draw(icons::LAYOUT)}
+                        <span class="top-label">{move || ide.text(CommandId::RegularMode.label())}</span>
+                    </button>
+                })}
+                <button
+                    class="top-button theme-toggle"
+                    title=theme_label
+                    aria-label=theme_label
+                    on:click=move |_| ide.execute(CommandId::CycleTheme)
+                >
+                    {move || icons::draw(icons::theme(theme.get()))}
+                </button>
+                {dropdown(
+                    ide,
+                    &LANGUAGE_MENU,
+                    open,
+                    "menu align-right language-menu",
+                    move || format!("{}: {}", ide.text("Language"), language.get().name()),
+                    language_face,
+                )}
+            </div>
+            <div
+                class="toolbar"
+                class:simple=move || mode.get() == UiMode::Simple
+                role="toolbar"
+                aria-label=move || ide.text("Toolbar")
+            >
                 {move || {
                     toolbar(mode.get())
                         .iter()
-                        .map(|&command| view! {
-                            <button
-                                class=format!("tool tool-{}", command.name())
-                                title=move || hint(ide, command)
-                                disabled=move || !command.is_enabled(ide.command_status())
-                                on:click=move |_| ide.execute(command)
-                            >
-                                <span class="glyph" aria-hidden="true">{glyph(command)}</span>
-                                <span class="caption">{move || ide.text(command.caption())}</span>
-                            </button>
+                        .map(|group| view! {
+                            <div class="tool-group" role="group" aria-label=move || ide.text(group.title)>
+                                <div class="tool-row">
+                                    {group.commands.iter().map(|&command| tool(ide, command)).collect_view()}
+                                </div>
+                                <span class="group-label" aria-hidden="true">{move || ide.text(group.title)}</span>
+                            </div>
                         })
                         .collect_view()
                 }}
-                <span class="spacer"></span>
-                {move || (mode.get() == UiMode::Simple).then(|| view! {
-                    <button class="link" on:click=move |_| ide.execute(CommandId::RegularMode)>
-                        {move || ide.text(CommandId::RegularMode.label())}
-                    </button>
-                })}
-                <button class="link" on:click=move |_| ide.execute(CommandId::CycleTheme)>
-                    {move || format!("{}: {}", ide.text(CommandId::CycleTheme.caption()), theme_name(ide))}
-                </button>
             </div>
+            {move || open.get().map(|_| view! { <div class="menu-scrim" on:click=move |_| open.set(None)></div> })}
         </header>
     }
 }
 
-#[component]
-fn MenuBar(ide: Ide) -> impl IntoView {
-    // Which menu is open.
-    let open = RwSignal::new(None::<&'static str>);
+fn tool(ide: Ide, command: CommandId) -> impl IntoView {
     view! {
-        <nav class="menubar" on:keydown=move |event| if event.key() == "Escape" { open.set(None) }>
-            {MENUS
-                .iter()
-                .map(|menu| view! {
-                    <div class="menu">
-                        <button
-                            aria-haspopup="true"
-                            aria-expanded=move || (open.get() == Some(menu.title)).to_string()
-                            on:click=move |_| {
-                                let next = (open.get_untracked() != Some(menu.title)).then_some(menu.title);
-                                open.set(next);
-                            }
-                        >
-                            {move || ide.text(menu.title)}
-                        </button>
-                        {move || (open.get() == Some(menu.title)).then(|| view! {
-                            <div class="menu-items">
-                                {menu
-                                    .items
-                                    .iter()
-                                    .map(|item| match *item {
-                                        MenuItem::Separator => view! { <hr/> }.into_any(),
-                                        MenuItem::Command(command) => view! {
-                                            <button
-                                                disabled=move || !command.is_enabled(ide.command_status())
-                                                on:click=move |_| {
-                                                    open.set(None);
-                                                    ide.execute(command);
-                                                }
-                                            >
-                                                {move || hint(ide, command)}
-                                            </button>
-                                        }
-                                        .into_any(),
-                                    })
-                                    .collect_view()}
-                            </div>
-                        })}
-                    </div>
-                })
-                .collect_view()}
-            {move || open.get().map(|_| view! { <div class="menu-scrim" on:click=move |_| open.set(None)></div> })}
-        </nav>
+        <button
+            class=format!("tool tool-{}", command.name())
+            title=move || tooltip(ide, command)
+            disabled=move || !command.is_enabled(ide.command_status())
+            on:click=move |_| ide.execute(command)
+        >
+            {icons::draw(icons::command(command))}
+            <span class="caption">{move || ide.text(command.caption())}</span>
+        </button>
+    }
+}
+
+fn dropdown(
+    ide: Ide,
+    menu: &'static Menu,
+    open: OpenMenu,
+    class: &'static str,
+    name: impl Fn() -> String + Copy + Send + Sync + 'static,
+    face: AnyView,
+) -> impl IntoView {
+    let is_open = move || open.get() == Some(menu.title);
+    view! {
+        <div class=class>
+            <button
+                class="menu-button"
+                aria-haspopup="true"
+                aria-expanded=move || is_open().to_string()
+                aria-label=name
+                on:click=move |_| {
+                    let next = (open.get_untracked() != Some(menu.title)).then_some(menu.title);
+                    open.set(next);
+                }
+            >
+                {face}
+            </button>
+            {move || is_open().then(|| view! {
+                <div class="menu-items">
+                    {menu.items.iter().map(|&item| entries(ide, item, open)).collect_view()}
+                </div>
+            })}
+        </div>
+    }
+}
+
+/// One line of a menu: a mark when chosen, the text, and the shortcut at the end.
+fn entry(
+    checked: impl Fn() -> Option<bool> + Copy + Send + Sync + 'static,
+    text: impl Fn() -> String + Send + Sync + 'static,
+    keys: Option<String>,
+    disabled: impl Fn() -> bool + Send + Sync + 'static,
+    open: OpenMenu,
+    chosen: impl Fn() + 'static,
+) -> impl IntoView {
+    view! {
+        <button
+            class="menu-item"
+            aria-pressed=move || checked().map(|on| on.to_string())
+            disabled=disabled
+            on:click=move |_| {
+                open.set(None);
+                chosen();
+            }
+        >
+            <span class="check">{move || (checked() == Some(true)).then(|| icons::draw(icons::CHECK))}</span>
+            <span class="label">{text}</span>
+            {keys.map(|keys| view! { <kbd>{keys}</kbd> })}
+        </button>
+    }
+}
+
+fn entries(ide: Ide, item: MenuItem, open: OpenMenu) -> AnyView {
+    match item {
+        MenuItem::Separator => view! { <hr/> }.into_any(),
+        MenuItem::Command(command) => entry(
+            move || ide.settings.with(|settings| settings.is_checked(command)),
+            move || label(ide, command),
+            shortcut(ide, command),
+            move || !command.is_enabled(ide.command_status()),
+            open,
+            move || ide.execute(command),
+        )
+        .into_any(),
+        MenuItem::Themes => [Theme::System, Theme::Light, Theme::Dark]
+            .into_iter()
+            .map(|theme| {
+                entry(
+                    move || Some(ide.settings.with(|settings| settings.theme == theme)),
+                    move || format!("{}: {}", ide.text("Theme"), ide.text(theme_key(theme))),
+                    None,
+                    || false,
+                    open,
+                    move || ide.settings.update(|settings| settings.theme = theme),
+                )
+            })
+            .collect_view()
+            .into_any(),
+        MenuItem::Languages => Language::ALL
+            .into_iter()
+            .map(|language| {
+                entry(
+                    move || Some(ide.settings.with(|settings| settings.language == language)),
+                    move || language.name().to_owned(),
+                    None,
+                    || false,
+                    open,
+                    move || ide.settings.update(|settings| settings.language = language),
+                )
+            })
+            .collect_view()
+            .into_any(),
     }
 }
 
@@ -168,6 +272,8 @@ pub fn SymbolBar(ide: Ide) -> impl IntoView {
                 .collect_view()}
             <button
                 class="symbol-done"
+                aria-label=move || ide.text("Hide keyboard")
+                title=move || ide.text("Hide keyboard")
                 on:pointerdown=|event| event.prevent_default()
                 on:click=|_| {
                     if let Some(active) = document().active_element()
@@ -177,7 +283,7 @@ pub fn SymbolBar(ide: Ide) -> impl IntoView {
                     }
                 }
             >
-                "⌄"
+                {icons::draw(icons::HIDE_KEYBOARD)}
             </button>
         </div>
     }
@@ -202,12 +308,24 @@ pub fn StatusBar(ide: Ide) -> impl IntoView {
         }
         text
     };
+    let state = move || match ide.status.get() {
+        RuntimeStatus::Idle => "state good",
+        RuntimeStatus::Unavailable => "state bad",
+        _ => "state busy",
+    };
     view! {
         <footer class="statusbar">
-            <span role="status">{text}</span>
+            <span class=state>
+                <span class="dot" aria-hidden="true"></span>
+                <span role="status">{text}</span>
+            </span>
             <span class="stage">
                 {move || ide.text("Pre-alpha, partly usable · not a 1:1 copy of Thonny")}
                 " " {env!("CARGO_PKG_VERSION")}
+            </span>
+            <span class=move || if ide.not_stored.get() { "saved bad" } else { "saved good" }>
+                <span class="dot" aria-hidden="true"></span>
+                {move || ide.text(if ide.not_stored.get() { "Not saved" } else { "Saved in this browser" })}
             </span>
         </footer>
     }

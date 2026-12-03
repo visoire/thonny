@@ -10,7 +10,7 @@ Desktop und noch nicht für den Unterricht freigegeben.*
 **This is not the Thonny project** and is not affiliated with or endorsed by it. The name is
 provisional and will be agreed with Thonny's maintainer, or changed.
 
-Version `0.1.0-alpha.1` · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) ·
+Version `0.1.0-alpha.2` · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) ·
 [Principles](PRINCIPLES.md) · [Plan (German)](docs/plan.md)
 
 ## Principles
@@ -32,15 +32,20 @@ Python:
   stack.
 - New, Open, Save as a `.py` file; the program is kept in the browser between visits.
 - Indent, dedent, comment on and off, automatic indentation after `:`.
-- Simple and regular mode, light and dark theme, German and English, font size.
+- Simple and regular mode, light and dark theme, code font size, syntax colours.
+- Thirteen interface languages: English, German, French, Dutch, Luxembourgish, Spanish, Portuguese
+  (Brazil), Italian, Chinese (simplified and traditional), Czech, Russian, Polish. Made with AI help
+  and not yet checked by native speakers; Python's own messages stay in English.
 - Narrow windows (phone and tablet sizes) with a symbol bar.
+- The optimised build, including a start without the server after a second visit (Chromium).
 
 ### Not there yet
 
-Syntax colours (the editor is a plain text area), explanations of errors, several files, find and
-replace, "faster" debugging, stepping into your own modules, multi-line input at the prompt, heap
-view, plots, turtle graphics, packages, MicroPython devices, a usable desktop app. Offline use is
-not promised yet. **Nothing has been tried on a real iPad, on Safari or on Firefox.**
+A real code editor (it is still a plain text area with colours laid under it), explanations of
+errors, several files, find and replace, "faster" debugging, stepping into your own modules,
+multi-line input at the prompt, heap view, plots, turtle graphics, packages, MicroPython devices, a
+usable desktop app. Offline use is not promised yet. **Nothing has been tried on a real iPad, on
+Safari or on Firefox.**
 The full list is in [ROADMAP.md](ROADMAP.md).
 
 ## Privacy

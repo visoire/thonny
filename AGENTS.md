@@ -18,7 +18,8 @@ pre-alpha for as long as that is true.
 3. The UI changes state only through the commands in `thonny-app`, so both shells behave alike.
 4. Never present unfinished behaviour as working: say so in the UI.
 5. User-facing text goes through `thonny_app::tr` with English as the key. German is the first
-   translation.
+   translation. A new text needs all thirteen languages in `crates/app/src/i18n.rs`; write them
+   yourself, never copy them from a GPL project.
 6. Keyboard use without traps, visible focus, 4.5:1 text contrast, colour never the only signal.
 7. Privacy: no telemetry, no third-party origins, no personal data in code, fixtures or logs.
 

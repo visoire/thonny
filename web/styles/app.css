@@ -1,45 +1,55 @@
-/* Colour, radius and size values are the Craft design tokens of the "ArtCraft" theme
-   (storytold/craft-libs, crates/theme, MIT OR Apache-2.0), copied from its token dumps.
+/* Starts from the Craft design tokens of the "ArtCraft" theme (storytold/craft-libs, crates/theme,
+   MIT OR Apache-2.0); the surface, line and state colours are adjusted for this app.
    Generating this block from craft-theme is planned (xtask). */
 
 :root {
     color-scheme: light;
-    --surface-background: #e2e2e2;
-    --surface-panel: #f0f0f0;
-    --surface-chrome: #f0f0f0;
-    --surface-raised: #f6f6f6;
+    --surface-background: #e9eaee;
+    --surface-chrome: #f7f8fa;
+    --surface-panel: #f7f8fa;
+    --surface-raised: #ffffff;
     --surface-sunken: #ffffff;
-    --surface-control: #e2e2e2;
-    --text-normal: #141414;
-    --text-muted: #404040;
-    --text-faint: #585858;
-    --text-disabled: #868686;
-    --text-on-accent: #ffffff;
-    --line-divider: #d6d6d6;
-    --line-control-edge: #bababa;
-    --line-focus: #4f82c8;
+    --text-normal: #1d1e21;
+    --text-muted: #45474d;
+    --text-faint: #63666e;
+    --text-disabled: #a4a7ae;
+    --line-divider: #dcdee3;
+    --line-control-edge: #c3c6cd;
+    --line-focus: #2f7fd8;
     --accent-strong: #1b77d7;
-    --accent-text: #1062c4;
-    --state-hover: #e2e2e2;
-    --state-selected: #cccccc;
+    --accent-text: #0f5fbd;
+    --state-hover: #e9ebf0;
+    --state-active: #dce0e7;
+    --state-selected: #e0edfc;
     --text-selection: #378ef046;
+    --status-good: #2c8a14;
     --status-good-bg: #def7d6;
     --status-good-border: #9ade85;
     --status-warn-bg: #fdecd0;
     --status-warn-border: #e6b96b;
     --status-warn-fg: #7a5600;
+    --status-bad: #cc3333;
     --status-bad-bg: #ffe8e7;
     --status-bad-border: #ffa5a2;
     --status-bad-fg: #9a383b;
     --status-info-bg: #e4f0ff;
     --status-info-border: #99c4ff;
 
+    --code-keyword: #7a3e9d;
+    --code-builtin: #0a678f;
+    --code-definition: #1f4fbf;
+    --code-number: #9a4b00;
+    --code-text: #17722f;
+    --code-comment: #646970;
+    --code-decorator: #855600;
+
     --radius-control: 6px;
     --radius-surface: 8px;
     --control-height: 30px;
-    --gap: 8px;
+    --gap: 6px;
     --editor-pad: 8px;
     --line-height: 1.5em;
+    --code-size: 15px;
     --font-ui: system-ui, -apple-system, "Segoe UI", sans-serif;
     --font-code: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace;
 }
@@ -47,64 +57,84 @@
 @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
         color-scheme: dark;
-        --surface-background: #424242;
-        --surface-panel: #535353;
-        --surface-chrome: #535353;
-        --surface-raised: #5e5e5e;
-        --surface-sunken: #282828;
-        --surface-control: #626262;
-        --text-normal: #eeeeee;
-        --text-muted: #dfdfdf;
-        --text-faint: #c8c8c8;
-        --text-disabled: #868686;
-        --line-divider: #3e3e3e;
-        --line-control-edge: #686868;
-        --line-focus: #7db3fc;
-        --accent-text: #bfd9ff;
-        --state-hover: #626262;
-        --state-selected: #6b6b6b;
+        --surface-background: #141518;
+        --surface-chrome: #232429;
+        --surface-panel: #232429;
+        --surface-raised: #2d2f35;
+        --surface-sunken: #1b1c20;
+        --text-normal: #e8e9ec;
+        --text-muted: #c5c7cd;
+        --text-faint: #9da0a8;
+        --text-disabled: #62656d;
+        --line-divider: #35373e;
+        --line-control-edge: #4b4e57;
+        --line-focus: #6cabf5;
+        --accent-strong: #4a98ec;
+        --accent-text: #93c3ff;
+        --state-hover: #33353c;
+        --state-active: #3e4149;
+        --state-selected: #243a57;
+        --status-good: #6fce55;
         --status-good-bg: #12250c;
         --status-good-border: #226300;
         --status-warn-bg: #291d06;
         --status-warn-border: #6c4c00;
         --status-warn-fg: #ffd07e;
+        --status-bad: #ff7b72;
         --status-bad-bg: #321515;
         --status-bad-border: #8a2f33;
         --status-bad-fg: #ffcbc8;
         --status-info-bg: #142030;
         --status-info-border: #2d5387;
+        --code-keyword: #d3a4f5;
+        --code-builtin: #6fc7e8;
+        --code-definition: #8ab4ff;
+        --code-number: #f0b072;
+        --code-text: #8fd18f;
+        --code-comment: #969ca6;
+        --code-decorator: #e5c07b;
     }
 }
 
 /* The same dark values again for the explicit choice. */
 :root[data-theme="dark"] {
     color-scheme: dark;
-    --surface-background: #424242;
-    --surface-panel: #535353;
-    --surface-chrome: #535353;
-    --surface-raised: #5e5e5e;
-    --surface-sunken: #282828;
-    --surface-control: #626262;
-    --text-normal: #eeeeee;
-    --text-muted: #dfdfdf;
-    --text-faint: #c8c8c8;
-    --text-disabled: #868686;
-    --line-divider: #3e3e3e;
-    --line-control-edge: #686868;
-    --line-focus: #7db3fc;
-    --accent-text: #bfd9ff;
-    --state-hover: #626262;
-    --state-selected: #6b6b6b;
+    --surface-background: #141518;
+    --surface-chrome: #232429;
+    --surface-panel: #232429;
+    --surface-raised: #2d2f35;
+    --surface-sunken: #1b1c20;
+    --text-normal: #e8e9ec;
+    --text-muted: #c5c7cd;
+    --text-faint: #9da0a8;
+    --text-disabled: #62656d;
+    --line-divider: #35373e;
+    --line-control-edge: #4b4e57;
+    --line-focus: #6cabf5;
+    --accent-strong: #4a98ec;
+    --accent-text: #93c3ff;
+    --state-hover: #33353c;
+    --state-active: #3e4149;
+    --state-selected: #243a57;
+    --status-good: #6fce55;
     --status-good-bg: #12250c;
     --status-good-border: #226300;
     --status-warn-bg: #291d06;
     --status-warn-border: #6c4c00;
     --status-warn-fg: #ffd07e;
+    --status-bad: #ff7b72;
     --status-bad-bg: #321515;
     --status-bad-border: #8a2f33;
     --status-bad-fg: #ffcbc8;
     --status-info-bg: #142030;
     --status-info-border: #2d5387;
+    --code-keyword: #d3a4f5;
+    --code-builtin: #6fc7e8;
+    --code-definition: #8ab4ff;
+    --code-number: #f0b072;
+    --code-text: #8fd18f;
+    --code-comment: #969ca6;
+    --code-decorator: #e5c07b;
 }
 
 /* Larger targets for fingers and pens. */
@@ -130,11 +160,13 @@ body {
     -webkit-text-size-adjust: 100%;
 }
 
+/* The bars keep their size; the font size commands change the code. */
 .app {
     display: flex;
     flex-direction: column;
     height: var(--visible-height, 100dvh);
     padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    font-size: 14px;
 }
 
 .hidden {
@@ -144,8 +176,8 @@ body {
 button {
     font: inherit;
     color: inherit;
-    background: var(--surface-control);
-    border: 1px solid transparent;
+    background: var(--surface-raised);
+    border: 1px solid var(--line-control-edge);
     border-radius: var(--radius-control);
     min-height: var(--control-height);
     cursor: pointer;
@@ -153,7 +185,11 @@ button {
 }
 
 button:hover:not(:disabled) {
-    border-color: var(--line-control-edge);
+    background: var(--state-hover);
+}
+
+button:active:not(:disabled) {
+    background: var(--state-active);
 }
 
 button:disabled {
@@ -170,21 +206,82 @@ button:disabled {
     background: var(--text-selection);
 }
 
-/* ---- menu and toolbar ---- */
+.icon {
+    width: 1.25em;
+    height: 1.25em;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
 
-header {
+.icon.filled {
+    fill: currentColor;
+}
+
+/* ---- title bar and menus ---- */
+
+.top {
     background: var(--surface-chrome);
     border-bottom: 1px solid var(--line-divider);
 }
 
-.menubar {
+.titlebar {
     display: flex;
-    padding: 2px var(--gap);
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px;
+    padding: 4px 8px;
+    border-bottom: 1px solid var(--line-divider);
 }
 
-.menubar > .menu > button {
+.logo {
+    display: block;
+}
+
+.brand {
+    margin-left: 6px;
+    font-weight: 650;
+    letter-spacing: 0.01em;
+}
+
+.badge {
+    margin: 0 8px 0 6px;
+    padding: 1px 7px;
+    font-size: 0.72em;
+    color: var(--status-warn-fg);
+    background: var(--status-warn-bg);
+    border: 1px solid var(--status-warn-border);
+    border-radius: 99px;
+    white-space: nowrap;
+}
+
+.spacer {
+    flex: 1;
+}
+
+.menubar {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.menu-button,
+.top-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: var(--control-height);
+    padding: 0 10px;
     background: transparent;
-    padding: 0 12px;
+    border-color: transparent;
+    white-space: nowrap;
+}
+
+.menu-button[aria-expanded="true"] {
+    background: var(--state-active);
 }
 
 .menu {
@@ -193,30 +290,63 @@ header {
 
 .menu-items {
     position: absolute;
-    z-index: 20;
-    top: 100%;
+    z-index: 30;
+    top: calc(100% + 2px);
     left: 0;
-    min-width: 18rem;
-    max-height: 70vh;
+    min-width: 17rem;
+    max-width: calc(100vw - 16px);
+    max-height: 75vh;
     overflow: auto;
     display: flex;
     flex-direction: column;
-    padding: 4px;
+    padding: 5px;
     background: var(--surface-raised);
     border: 1px solid var(--line-control-edge);
     border-radius: var(--radius-surface);
-    box-shadow: 0 8px 24px #00000040;
+    box-shadow: 0 10px 28px #00000038;
 }
 
-.menu-items button {
+.align-right .menu-items {
+    left: auto;
+    right: 0;
+}
+
+.language-menu .menu-items {
+    min-width: 13rem;
+}
+
+.menu-item {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    padding: 3px 10px 3px 4px;
     background: transparent;
+    border-color: transparent;
     text-align: left;
-    padding: 0 10px;
-    white-space: pre;
+}
+
+.menu-item .check {
+    display: inline-flex;
+    justify-content: center;
+    width: 1.3em;
+    color: var(--accent-text);
+}
+
+.menu-item .label {
+    flex: 1;
+}
+
+.menu-item kbd {
+    font: inherit;
+    font-size: 0.85em;
+    color: var(--text-faint);
+    white-space: nowrap;
 }
 
 .menu-items hr {
     width: 100%;
+    margin: 4px 0;
     border: 0;
     border-top: 1px solid var(--line-divider);
 }
@@ -224,16 +354,47 @@ header {
 .menu-scrim {
     position: fixed;
     inset: 0;
-    z-index: 10;
+    z-index: 20;
 }
+
+/* Open menus lie above the scrim. */
+.menu {
+    z-index: 25;
+}
+
+/* ---- toolbar ---- */
 
 /* Wraps rather than scrolls, so Stop is never off screen. */
 .toolbar {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px;
     align-items: stretch;
-    padding: 6px var(--gap);
+    row-gap: 4px;
+    padding: 4px 4px 2px;
+}
+
+.tool-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 6px;
+    border-right: 1px solid var(--line-divider);
+}
+
+.tool-group:last-child {
+    border-right: 0;
+}
+
+.tool-row {
+    display: flex;
+    gap: 2px;
+    width: 100%;
+}
+
+.group-label {
+    font-size: 0.7em;
+    color: var(--text-faint);
 }
 
 .tool {
@@ -241,69 +402,154 @@ header {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    min-width: 3.9rem;
-    padding: 2px 6px;
+    gap: 2px;
+    min-width: 38px;
+    min-height: 34px;
+    padding: 4px 8px;
     background: transparent;
+    border-color: transparent;
     line-height: 1.2;
 }
 
-.tool .glyph {
-    font-size: 1.15em;
+.tool .icon {
+    width: 21px;
+    height: 21px;
 }
 
 .tool .caption {
-    font-size: 0.75em;
-}
-
-.tool:disabled .glyph {
-    opacity: 0.4;
-}
-
-.tool-run:not(:disabled) .glyph {
-    color: #2f8f12;
-}
-
-.tool-stop_restart:not(:disabled) .glyph {
-    color: #d23c3c;
-}
-
-.spacer {
-    flex: 1;
-}
-
-.link {
-    background: transparent;
-    color: var(--accent-text);
+    font-size: 0.78em;
     white-space: nowrap;
-    align-self: center;
-    font-size: 0.85em;
+}
+
+.tool:disabled .icon {
+    opacity: 0.55;
+}
+
+.tool-run:not(:disabled) .icon {
+    color: var(--status-good);
+}
+
+.tool-stop_restart:not(:disabled) .icon {
+    color: var(--status-bad);
+}
+
+.tool-debug_nicer:not(:disabled) .icon {
+    color: var(--accent-strong);
+}
+
+/* Simple mode: large captioned buttons, no group titles. */
+.toolbar.simple {
+    padding-bottom: 4px;
+}
+
+.simple .tool {
+    min-width: 4.4rem;
+    min-height: 48px;
+}
+
+.simple .group-label {
+    display: none;
+}
+
+/* Regular mode with a mouse: icons only. The caption stays for screen readers. */
+@media (pointer: fine) {
+    .toolbar:not(.simple) .caption {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+}
+
+@media (pointer: coarse) {
+    .tool {
+        min-width: 3.5rem;
+        min-height: 48px;
+    }
+
+    .app {
+        font-size: 15px;
+    }
 }
 
 .notice {
-    padding: 6px var(--gap);
+    padding: 6px 12px;
     background: var(--status-warn-bg);
     color: var(--status-warn-fg);
     border-bottom: 1px solid var(--status-warn-border);
 }
 
-/* Phones: even rows. */
-@media (max-width: 599px) {
-    .toolbar {
-        gap: 2px;
-        padding: 4px;
+/* Narrow windows: the menus get their own line, the right-hand buttons keep icons only. */
+@media (max-width: 699px) {
+    .menubar {
+        order: 3;
+        width: 100%;
     }
 
-    .tool {
-        flex: 1 0 18%;
+    .top-button .top-label,
+    .menu-button .top-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    /* Menus span the screen instead of hanging off their button. */
+    .menu-items {
+        position: fixed;
+        top: auto;
+        left: 8px;
+        right: 8px;
         min-width: 0;
     }
 
-    .spacer {
+    .align-right .menu-items,
+    .language-menu .menu-items {
+        left: auto;
+        right: 8px;
+        min-width: 13rem;
+    }
+
+    .group-label {
         display: none;
     }
 
-    .link {
-        flex: 1;
+    .tool-group {
+        flex: 1 0 auto;
+        max-width: 100%;
+        padding: 0 2px;
+    }
+
+    /* Long words push a button to the next line instead of into its neighbour. */
+    .tool-row {
+        flex-wrap: wrap;
+    }
+
+    .tool-row .tool {
+        flex: 1 0 auto;
+    }
+
+    .tool,
+    .simple .tool {
+        min-width: 3.2rem;
+        padding: 4px 3px;
+    }
+
+    .tool .caption {
+        font-size: 0.72em;
+    }
+
+    .statusbar .stage {
+        order: 3;
+        width: 100%;
+    }
+}
+
+@media (max-width: 399px) {
+    .badge {
+        display: none;
     }
 }
 
@@ -342,19 +588,30 @@ header {
     flex-direction: column;
     min-height: 0;
     min-width: 0;
-    background: var(--surface-panel);
+    background: var(--surface-sunken);
     border: 1px solid var(--line-divider);
     border-radius: var(--radius-surface);
     overflow: hidden;
 }
 
+/* A tab strip, as in Thonny, with an accent line over the title. */
 .panel-header {
+    display: flex;
     margin: 0;
-    padding: 5px 10px;
-    font-size: 0.8em;
+    font-size: 0.86em;
     font-weight: 600;
-    color: var(--text-muted);
+    background: var(--surface-panel);
     border-bottom: 1px solid var(--line-divider);
+}
+
+.panel-tab {
+    padding: 5px 14px 6px;
+    background: var(--surface-sunken);
+    border-right: 1px solid var(--line-divider);
+    box-shadow: inset 0 2px 0 var(--accent-strong);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .panel-editor {
@@ -389,15 +646,25 @@ header {
 
 .segments {
     display: flex;
-    gap: 4px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--line-divider);
 }
 
 .segments button {
-    flex: 1;
+    flex: 1 0 auto;
+    padding: 0 6px;
+    font-size: 0.92em;
+    background: transparent;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    border-radius: 0;
+    color: var(--text-muted);
+    white-space: nowrap;
 }
 
 .segments button[aria-selected="true"] {
-    background: var(--state-selected);
+    color: var(--text-normal);
+    border-bottom-color: var(--accent-strong);
     font-weight: 600;
 }
 
@@ -409,9 +676,9 @@ header {
 }
 
 .empty {
-    margin: 8px 10px;
+    margin: 8px 12px;
     color: var(--text-faint);
-    font-size: 0.85em;
+    font-size: 0.9em;
 }
 
 /* ---- editor ---- */
@@ -422,12 +689,14 @@ header {
     display: flex;
     background: var(--surface-sunken);
     font-family: var(--font-code);
+    font-size: var(--code-size);
     line-height: var(--line-height);
 }
 
 .gutter {
     overflow: hidden;
     padding-top: var(--editor-pad);
+    background: var(--surface-panel);
     border-right: 1px solid var(--line-divider);
     user-select: none;
 }
@@ -437,7 +706,7 @@ header {
     width: 3.2em;
     height: var(--line-height);
     min-height: 0;
-    padding: 0 6px 0 0;
+    padding: 0 8px 0 0;
     border: 0;
     border-radius: 0;
     background: transparent;
@@ -447,10 +716,11 @@ header {
     text-align: right;
 }
 
-.line-number.breakpoint {
+.line-number.breakpoint,
+.line-number.breakpoint:hover {
     background: var(--status-bad-bg);
     color: var(--status-bad-fg);
-    box-shadow: inset 4px 0 0 var(--status-bad-fg);
+    box-shadow: inset 4px 0 0 var(--status-bad);
 }
 
 .code-area {
@@ -467,6 +737,8 @@ header {
     pointer-events: none;
 }
 
+/* The coloured text and the text area on top of it must match to the pixel: same font, padding
+   and wrapping, and no bold or italics in the colours. */
 .highlight,
 .editor textarea {
     margin: 0;
@@ -480,11 +752,39 @@ header {
 }
 
 .highlight {
-    color: transparent;
+    color: var(--text-normal);
+}
+
+.tok-keyword {
+    color: var(--code-keyword);
+}
+
+.tok-builtin {
+    color: var(--code-builtin);
+}
+
+.tok-definition {
+    color: var(--code-definition);
+}
+
+.tok-number {
+    color: var(--code-number);
+}
+
+.tok-text {
+    color: var(--code-text);
+}
+
+.tok-comment {
+    color: var(--code-comment);
+}
+
+.tok-decorator {
+    color: var(--code-decorator);
 }
 
 .highlight mark {
-    color: transparent;
+    color: inherit;
     background: var(--status-info-bg);
     box-shadow: 0 0 0 1px var(--status-info-border);
     border-radius: 2px;
@@ -500,6 +800,7 @@ header {
     box-shadow: 0 0 0 1px var(--status-bad-border);
 }
 
+/* Its own letters are invisible; the caret and the selection are not. */
 .editor textarea {
     position: relative;
     display: block;
@@ -510,7 +811,20 @@ header {
     border: 0;
     border-radius: 0;
     background: transparent;
-    color: var(--text-normal);
+    color: transparent;
+    caret-color: var(--text-normal);
+}
+
+/* High contrast modes repaint text: show the text area's own and keep only the marks below. */
+@media (forced-colors: active) {
+    .editor textarea {
+        color: CanvasText;
+    }
+
+    .highlight,
+    .highlight span {
+        color: transparent;
+    }
 }
 
 /* Same font and size as the code, so "ch" and line heights match. */
@@ -545,6 +859,7 @@ header {
     flex-direction: column;
     background: var(--surface-sunken);
     font-family: var(--font-code);
+    font-size: var(--code-size);
 }
 
 .shell-output {
@@ -589,7 +904,8 @@ header {
 }
 
 .prompt {
-    color: var(--text-faint);
+    color: var(--accent-text);
+    font-weight: 600;
 }
 
 /* ---- side panels ---- */
@@ -598,12 +914,12 @@ header {
     width: 100%;
     border-collapse: collapse;
     font-family: var(--font-code);
-    font-size: 0.85em;
+    font-size: calc(var(--code-size) - 2px);
 }
 
 .variables th,
 .variables td {
-    padding: 3px 10px;
+    padding: 4px 12px;
     text-align: left;
     vertical-align: top;
     border-bottom: 1px solid var(--line-divider);
@@ -612,14 +928,19 @@ header {
 
 .variables thead th {
     font-family: var(--font-ui);
+    font-size: 0.9em;
     color: var(--text-faint);
-    font-weight: 500;
+    font-weight: 600;
 }
 
 /* Names stay whole; long values wrap. */
 .variables tbody th {
     font-weight: 600;
     white-space: nowrap;
+}
+
+.variables tbody tr:hover {
+    background: var(--state-hover);
 }
 
 .call {
@@ -632,16 +953,18 @@ header {
 .call h3 {
     margin: 0;
     padding: 4px 10px;
-    font-size: 0.85em;
-    background: var(--surface-raised);
+    font-size: 0.9em;
+    background: var(--surface-panel);
+    border-bottom: 1px solid var(--line-divider);
 }
 
 .error-report {
-    padding: 0 10px;
+    padding: 0 12px;
 }
 
 .error-report h3 {
     margin: 8px 0 4px;
+    font-size: 1em;
     color: var(--status-bad-fg);
 }
 
@@ -651,15 +974,24 @@ header {
     display: none;
     gap: 4px;
     overflow-x: auto;
-    padding: 4px var(--gap);
+    scrollbar-width: thin;
+    padding: 5px 6px;
     background: var(--surface-chrome);
     border-top: 1px solid var(--line-divider);
     font-family: var(--font-code);
+    font-size: 1.05rem;
 }
 
 .symbolbar button {
     flex: 1 0 44px;
     min-height: 44px;
+    box-shadow: 0 1px 0 var(--line-control-edge);
+}
+
+.symbol-done {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 }
 
 /* Touch screens and narrow windows. */
@@ -672,11 +1004,47 @@ header {
 .statusbar {
     display: flex;
     flex-wrap: wrap;
-    justify-content: space-between;
+    align-items: center;
     gap: 0 16px;
-    padding: 2px 10px;
-    font-size: 0.75em;
+    padding: 3px 10px;
+    font-size: 0.8em;
     color: var(--text-muted);
     background: var(--surface-chrome);
     border-top: 1px solid var(--line-divider);
+}
+
+.statusbar .state {
+    flex: 1;
+}
+
+.statusbar .state,
+.statusbar .saved {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.stage {
+    color: var(--text-faint);
+}
+
+/* The words beside each dot say the same, so colour is never the only signal. */
+.dot {
+    width: 8px;
+    height: 8px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--text-disabled);
+}
+
+.good .dot {
+    background: var(--status-good);
+}
+
+.bad .dot {
+    background: var(--status-bad);
+}
+
+.busy .dot {
+    background: var(--accent-strong);
 }
