@@ -1,9 +1,64 @@
+use std::collections::BTreeSet;
+
 use leptos::ev;
 use leptos::prelude::*;
+use thonny_app::shell_log::{Piece, pieces};
 use thonny_app::{RuntimeStatus, ShellStream, editing};
 use thonny_debugger::position::byte_offset_of_utf16;
 
+use super::panels::is_open;
 use crate::ide::{Focus, Ide};
+
+/// How much of a folded line is shown.
+const FOLDED_PREVIEW: usize = 60;
+
+/// A part of the output. `unfolded` holds the long lines the user has opened.
+fn piece(ide: Ide, unfolded: RwSignal<BTreeSet<(u64, usize)>>, at: (u64, usize), piece: Piece) -> AnyView {
+    match piece {
+        Piece::Text(text) => text.into_any(),
+        Piece::Place { text, file, line } if is_open(ide, &file) => view! {
+            <button
+                type="button"
+                class="link"
+                on:click=move |event| {
+                    // Not the shell's own click, which would take the keyboard back.
+                    event.stop_propagation();
+                    ide.go_to(&file, line);
+                }
+            >
+                {text}
+            </button>
+        }
+        .into_any(),
+        Piece::Place { text, .. } => text.into_any(),
+        Piece::Long { text, characters } => {
+            let open = move || unfolded.with(|open| open.contains(&at));
+            let preview: String = text.chars().take(FOLDED_PREVIEW).collect();
+            let size = move || ide.text("{} characters").replace("{}", &characters.to_string());
+            view! {
+                <button
+                    type="button"
+                    class="folded"
+                    aria-expanded=move || open().to_string()
+                    on:click=move |event| {
+                        event.stop_propagation();
+                        unfolded.update(|open| {
+                            if !open.remove(&at) {
+                                open.insert(at);
+                            }
+                        });
+                    }
+                >
+                    {move || {
+                        if open() { format!("▾ {}", size()) } else { format!("▸ {preview}… ({})", size()) }
+                    }}
+                </button>
+                {move || open().then(|| view! { <div>{text.clone()}</div> })}
+            }
+            .into_any()
+        }
+    }
+}
 
 #[component]
 pub fn Shell(ide: Ide) -> impl IntoView {
@@ -11,6 +66,7 @@ pub fn Shell(ide: Ide) -> impl IntoView {
     let history = StoredValue::new(Vec::<String>::new());
     let position = StoredValue::new(0usize);
     let output = NodeRef::<leptos::html::Div>::new();
+    let unfolded = RwSignal::new(BTreeSet::new());
 
     // Follow the output.
     Effect::new(move |_| {
@@ -105,14 +161,19 @@ pub fn Shell(ide: Ide) -> impl IntoView {
                 <For
                     each=move || ide.shell.with(|log| log.chunks().cloned().collect::<Vec<_>>())
                     key=|chunk| (chunk.id, chunk.text.len())
-                    children=|chunk| {
+                    children=move |chunk| {
                         let class = match chunk.stream {
                             ShellStream::Out => "out",
                             ShellStream::Err => "err",
                             ShellStream::Echo => "echo",
                             ShellStream::System => "system",
                         };
-                        view! { <span class=class>{chunk.text}</span> }
+                        let shown = pieces(chunk.stream, &chunk.text)
+                            .into_iter()
+                            .enumerate()
+                            .map(|(index, part)| piece(ide, unfolded, (chunk.id, index), part))
+                            .collect_view();
+                        view! { <span class=class>{shown}</span> }
                     }
                 />
             </div>

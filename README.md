@@ -46,7 +46,8 @@ Python, and the main paths by [browser tests](e2e/README.md) in Chromium, Firefo
 - Programs import your other files, and read and write text files. Binary files and folders that a
   program makes last until Python restarts; they are not saved.
 - Find and replace, go to line, outline of classes and functions.
-- Hints for common errors.
+- Hints for common errors. The places a traceback names lead to their line; very long output lines
+  are folded; panel sizes can be changed in wide windows.
 - `turtle` graphics in a panel (drawing only: no keyboard or mouse events).
 - Indent, dedent, comment on and off, automatic indentation after `:`.
 - Simple and regular mode, light and dark theme, code font size.

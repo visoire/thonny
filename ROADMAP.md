@@ -17,7 +17,7 @@ Windows. Nothing here has been tried on a real iPad, Safari or Firefox.
 | Thonny feature | State | What is missing |
 | --- | --- | --- |
 | Run, Stop/Restart, Interrupt, EOF | done | Interrupt during debugging |
-| Shell with `input()`, several lines, history | done | squeezing long output, links in tracebacks |
+| Shell with `input()`, several lines, history | done | object links, plotter |
 | Debugger by expression, step back, run to cursor | done | comparison with Thonny's own steps |
 | Breakpoints | done | an easier target than a line number for fingers (the Run menu has "Toggle breakpoint" for the caret's line) |
 | "Faster" debugger | missing | |
@@ -90,7 +90,7 @@ Priority: **A** = needed for a lesson, **B** = useful, **C** = rare or niche.
 
 - **B** Debug "faster" (listed in the menu as planned and disabled).
 - **B** Interrupt while debugging.
-- **B** Output limit and "squeeze" like Thonny, adjustable.
+- **C** Make the length from which lines are folded (1000) and the output kept adjustable.
 - **C** Stop in a plain run that is computing still loads a new Python; it could try an interrupt
   first.
 - **B** `turtle`: events (keys, clicks, timer), `undo`, saving the picture. Step back should rewind
@@ -118,7 +118,7 @@ Priority: **A** = needed for a lesson, **B** = useful, **C** = rare or niche.
 - **B** Find, go to line and outline in simple mode without a keyboard (today it has no menu).
 - **B** Translate the remaining English messages that come from Python and the runtime.
 - **B** Choose the language from the browser's setting on the first visit (today: German).
-- **B** Adjustable panel sizes.
+- **C** Adjustable sizes between the side panels, and in narrow windows.
 - **B** High contrast theme.
 - **C** Compare our translations with Thonny's (their licence has to be checked first).
 

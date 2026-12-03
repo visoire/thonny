@@ -27,6 +27,71 @@ pub struct ShellChunk {
     pub text: String,
 }
 
+/// Longer lines of a program's output are folded away, as in Thonny.
+pub const FOLD_OVER: usize = 1_000;
+
+/// A part of a chunk, as the shell shows it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Piece {
+    Text(String),
+    /// A place a traceback names: `File "main.py", line 2`.
+    Place {
+        text: String,
+        file: String,
+        line: u32,
+    },
+    /// One very long line.
+    Long {
+        text: String,
+        characters: usize,
+    },
+}
+
+/// Where `line` of a traceback names a place: the byte range, the file and the line number.
+fn place(line: &str) -> Option<(usize, usize, &str, u32)> {
+    let start = line.find("File \"")?;
+    let name = start + "File \"".len();
+    let name_end = name + line.get(name..)?.find("\", line ")?;
+    let number = name_end + "\", line ".len();
+    let rest = line.get(number..)?;
+    let digits = rest.find(|c: char| !c.is_ascii_digit()).unwrap_or(rest.len());
+    let found = rest.get(..digits)?.parse().ok()?;
+    Some((start, number + digits, line.get(name..name_end)?, found))
+}
+
+/// Splits a chunk into what is shown as it is, what can be clicked and what is folded.
+pub fn pieces(stream: ShellStream, text: &str) -> Vec<Piece> {
+    let mut found = Vec::new();
+    let mut plain = String::new();
+    let mut add = |plain: &mut String, piece| {
+        if !plain.is_empty() {
+            found.push(Piece::Text(std::mem::take(plain)));
+        }
+        found.push(piece);
+    };
+    for whole in text.split_inclusive('\n') {
+        let line = whole.strip_suffix('\n').unwrap_or(whole);
+        let program = matches!(stream, ShellStream::Out | ShellStream::Err);
+        if program && line.len() > FOLD_OVER && line.chars().count() > FOLD_OVER {
+            add(&mut plain, Piece::Long { text: line.to_owned(), characters: line.chars().count() });
+        } else if stream == ShellStream::Err
+            && let Some((start, end, file, number)) = place(line)
+        {
+            plain.push_str(&line[..start]);
+            let text = line[start..end].to_owned();
+            add(&mut plain, Piece::Place { text, file: file.to_owned(), line: number });
+            plain.push_str(&line[end..]);
+        } else {
+            plain.push_str(line);
+        }
+        plain.push_str(&whole[line.len()..]);
+    }
+    if !plain.is_empty() {
+        found.push(Piece::Text(plain));
+    }
+    found
+}
+
 #[derive(Clone, Debug, Default)]
 pub struct ShellLog {
     chunks: VecDeque<ShellChunk>,
@@ -125,6 +190,38 @@ mod tests {
         log.clear();
         log.push(ShellStream::Out, &"x\n".repeat(MAX_LINES * 3));
         assert!(line_breaks(&text(&log)) <= MAX_LINES);
+    }
+
+    #[test]
+    fn places_in_tracebacks_and_long_lines_are_found() {
+        let traceback =
+            "Traceback (most recent call last):\n  File \"main.py\", line 12, in <module>\nZeroDivisionError\n";
+        assert_eq!(
+            pieces(ShellStream::Err, traceback),
+            [
+                Piece::Text("Traceback (most recent call last):\n  ".into()),
+                Piece::Place { text: "File \"main.py\", line 12".into(), file: "main.py".into(), line: 12 },
+                Piece::Text(", in <module>\nZeroDivisionError\n".into()),
+            ]
+        );
+        // The same text printed by the program is only text.
+        assert_eq!(pieces(ShellStream::Out, traceback), [Piece::Text(traceback.into())]);
+        for odd in ["File \"", "File \"a\", line x", "no place"] {
+            assert_eq!(pieces(ShellStream::Err, odd), [Piece::Text(odd.into())]);
+        }
+        let long = "ü".repeat(FOLD_OVER + 1);
+        assert_eq!(
+            pieces(ShellStream::Out, &format!("a\n{long}\nb")),
+            [
+                Piece::Text("a\n".into()),
+                Piece::Long { text: long.clone(), characters: FOLD_OVER + 1 },
+                Piece::Text("\nb".into()),
+            ]
+        );
+        // Not folded: a line at the limit, and what the user typed.
+        let fits = "ü".repeat(FOLD_OVER);
+        assert_eq!(pieces(ShellStream::Out, &fits), [Piece::Text(fits.clone())]);
+        assert_eq!(pieces(ShellStream::Echo, &long), [Piece::Text(long.clone())]);
     }
 
     #[test]

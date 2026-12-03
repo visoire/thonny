@@ -8,6 +8,7 @@ mod icons;
 mod panels;
 mod question;
 mod shell;
+mod splitter;
 mod toolbar;
 mod turtle;
 
@@ -180,11 +181,25 @@ fn wide(ide: Ide, layout: Memo<Layout>) -> impl IntoView {
         })
     };
     view! {
-        <main class="workbench wide" class:no-right=move || !has_right()>
+        <main
+            class="workbench wide"
+            class:no-right=move || !has_right()
+            style=move || {
+                ide.settings.with(|settings| {
+                    let side = match settings.side_width {
+                        0 => String::new(),
+                        width => format!("--side-width: {width}px;"),
+                    };
+                    format!("--editor-share: {};{side}", settings.editor_share)
+                })
+            }
+        >
             <div class="column main-column">
                 {frame(ide, PanelId::Editor)}
+                <splitter::Splitter ide split=splitter::Split::Rows/>
                 {frame(ide, PanelId::Shell)}
             </div>
+            <splitter::Splitter ide split=splitter::Split::Side/>
             <div class="column right-column">
                 {region(Region::RightTop)}
                 {region(Region::RightBottom)}

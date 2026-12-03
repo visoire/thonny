@@ -593,7 +593,58 @@ button:disabled {
 }
 
 .right-column {
-    width: clamp(260px, 28vw, 380px);
+    width: var(--side-width, clamp(260px, 28vw, 380px));
+    max-width: 60vw;
+}
+
+/* The splitters take the place of the gaps. */
+.wide,
+.main-column {
+    gap: 0;
+}
+
+.main-column > .panel-editor {
+    flex: var(--editor-share, 60) 1 0;
+}
+
+.main-column > .panel-shell {
+    flex: calc(100 - var(--editor-share, 60)) 1 0;
+}
+
+.splitter {
+    flex: 0 0 var(--gap);
+    position: relative;
+    z-index: 2;
+    touch-action: none;
+    border-radius: 3px;
+}
+
+.splitter.rows {
+    cursor: row-resize;
+}
+
+.splitter.side {
+    cursor: col-resize;
+}
+
+/* A larger target than what is seen, for fingers. */
+.splitter::after {
+    content: "";
+    position: absolute;
+    inset: -4px 0;
+}
+
+.splitter.side::after {
+    inset: 0 -4px;
+}
+
+.splitter:hover,
+.splitter:focus-visible {
+    background: var(--accent);
+}
+
+.no-right .splitter.side {
+    display: none;
 }
 
 .no-right .right-column {
@@ -695,7 +746,7 @@ button:disabled {
 
 /* A drawing needs room: the right column widens while there is one. */
 .right-column:has(.panel-turtle) {
-    width: clamp(300px, 40vw, 640px);
+    width: max(var(--side-width, 0px), clamp(300px, 40vw, 640px));
 }
 
 .right-column .panel-turtle {
@@ -1211,6 +1262,25 @@ button.link {
 
 .shell-output .system {
     color: var(--text-faint);
+}
+
+.shell-output .link {
+    display: inline;
+    min-height: 0;
+    padding: 0;
+    font: inherit;
+    text-align: left;
+}
+
+.shell-output .folded {
+    max-width: 100%;
+    min-height: 0;
+    padding: 0 6px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font: inherit;
+    color: inherit;
 }
 
 .shell-line {

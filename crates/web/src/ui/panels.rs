@@ -142,7 +142,7 @@ fn hints(ide: Ide, error: &ExceptionInfo) -> AnyView {
 }
 
 /// Whether there is a file to go to: an error at the shell's prompt names none.
-fn is_open(ide: Ide, name: &str) -> bool {
+pub(super) fn is_open(ide: Ide, name: &str) -> bool {
     ide.workspace.with(|files| files.files().iter().any(|file| file.name == name))
 }
 

@@ -209,6 +209,62 @@ class Running(AppTest):
         expect(self.shell.get_by_text("Not kept")).to_have_count(1)
 
 
+class Shell(AppTest):
+    def test_a_place_in_a_traceback_leads_to_the_line(self):
+        self.program("a = 1\nprint(b)\nc = 3")
+        self.tool("run").click()
+        expect(self.status).to_have_text("Ready")
+        self.shell.get_by_role("button", name='File "main.py", line 2').click()
+        expect(self.editor).to_be_focused()
+        self.page.keyboard.insert_text("X")
+        self.assertEqual(self.lines(), ["a = 1", "Xprint(b)", "c = 3"])
+
+    def test_a_very_long_line_is_folded(self):
+        self.program("print('x' * 3000)\nprint('after')")
+        self.tool("run").click()
+        expect(self.shell).to_contain_text("after")
+        folded = self.shell.locator("button.folded")
+        expect(folded).to_contain_text("3000 characters")
+        expect(self.shell).not_to_contain_text("x" * 100)
+        folded.click()
+        expect(folded).to_have_attribute("aria-expanded", "true")
+        expect(self.shell).to_contain_text("x" * 3000)
+        folded.click()
+        expect(self.shell).not_to_contain_text("x" * 100)
+
+
+class Splitters(AppTest):
+    def box(self, selector):
+        return self.page.locator(selector).bounding_box()
+
+    def test_the_panels_can_be_resized_with_keys_and_mouse(self):
+        rows = self.page.get_by_role("separator", name="Height of editor and shell")
+        side = self.page.get_by_role("separator", name="Width of the side panels")
+        editor = self.box(".panel-editor")["height"]
+        column = self.box(".right-column")["width"]
+        rows.focus()
+        self.page.keyboard.press("ArrowDown")
+        self.assertGreater(self.box(".panel-editor")["height"], editor + 10)
+        side.focus()
+        self.page.keyboard.press("ArrowLeft")
+        self.assertGreater(self.box(".right-column")["width"], column + 10)
+        # The choice is kept.
+        self.page.reload()
+        self.ready()
+        self.assertGreater(self.box(".panel-editor")["height"], editor + 10)
+        self.assertGreater(self.box(".right-column")["width"], column + 10)
+        # Dragging upwards makes the editor smaller; a double click restores.
+        handle = rows.bounding_box()
+        x, y = handle["x"] + handle["width"] / 2, handle["y"] + handle["height"] / 2
+        self.page.mouse.move(x, y)
+        self.page.mouse.down()
+        self.page.mouse.move(x, y - 150, steps=5)
+        self.page.mouse.up()
+        self.assertLess(self.box(".panel-editor")["height"], editor - 80)
+        rows.dblclick()
+        self.assertAlmostEqual(self.box(".panel-editor")["height"], editor, delta=3)
+
+
 class Debugging(AppTest):
     def variable(self, name):
         return self.page.locator(".variables").get_by_role("rowheader", name=name, exact=True)

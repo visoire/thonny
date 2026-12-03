@@ -3,6 +3,11 @@ use serde::{Deserialize, Serialize};
 use crate::{CommandId, Language};
 
 pub const FONT_SIZE_RANGE: std::ops::RangeInclusive<u8> = 11..=28;
+/// The editor's share of the height it has together with the shell, in percent.
+pub const EDITOR_SHARE_RANGE: std::ops::RangeInclusive<u8> = 20..=80;
+pub const EDITOR_SHARE: u8 = 60;
+/// The width of the panels beside the editor, in pixels.
+pub const SIDE_WIDTH_RANGE: std::ops::RangeInclusive<u16> = 200..=800;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -33,6 +38,9 @@ pub struct Settings {
     pub show_stack: bool,
     pub show_assistant: bool,
     pub show_outline: bool,
+    pub editor_share: u8,
+    /// 0 leaves the width to the layout.
+    pub side_width: u16,
 }
 
 impl Default for Settings {
@@ -47,6 +55,8 @@ impl Default for Settings {
             show_assistant: true,
             // As in Thonny, the outline is opened when wanted.
             show_outline: false,
+            editor_share: EDITOR_SHARE,
+            side_width: 0,
         }
     }
 }
@@ -56,7 +66,21 @@ impl Settings {
     pub fn from_json(text: &str) -> Self {
         let mut settings: Self = serde_json::from_str(text).unwrap_or_default();
         settings.font_size = settings.font_size.clamp(*FONT_SIZE_RANGE.start(), *FONT_SIZE_RANGE.end());
+        settings.set_editor_share(settings.editor_share.into());
+        if settings.side_width != 0 {
+            settings.set_side_width(settings.side_width.into());
+        }
         settings
+    }
+
+    pub fn set_editor_share(&mut self, share: i32) {
+        let (low, high) = (*EDITOR_SHARE_RANGE.start(), *EDITOR_SHARE_RANGE.end());
+        self.editor_share = u8::try_from(share.clamp(low.into(), high.into())).unwrap_or(EDITOR_SHARE);
+    }
+
+    pub fn set_side_width(&mut self, width: i32) {
+        let (low, high) = (*SIDE_WIDTH_RANGE.start(), *SIDE_WIDTH_RANGE.end());
+        self.side_width = u16::try_from(width.clamp(low.into(), high.into())).unwrap_or(0);
     }
 
     pub fn to_json(&self) -> String {
@@ -112,5 +136,18 @@ mod tests {
         assert_eq!(Settings::from_json(&settings.to_json()), settings);
         assert_eq!(Settings::from_json("{not json"), Settings::default());
         assert!(FONT_SIZE_RANGE.contains(&Settings::from_json(r#"{"font_size":200}"#).font_size));
+    }
+
+    #[test]
+    fn panel_sizes_stay_usable() {
+        let stored = Settings::from_json(r#"{"editor_share":99,"side_width":7}"#);
+        assert_eq!((stored.editor_share, stored.side_width), (80, 200));
+        let mut settings = Settings::default();
+        // Not set, the width stays the layout's.
+        assert_eq!((settings.editor_share, settings.side_width), (EDITOR_SHARE, 0));
+        settings.set_editor_share(-5);
+        settings.set_side_width(100_000);
+        assert_eq!((settings.editor_share, settings.side_width), (20, 800));
+        assert_eq!(Settings::from_json(&settings.to_json()), settings);
     }
 }
