@@ -5013,6 +5013,7 @@ version = "0.1.0-alpha.4"
 dependencies = [
  "serde",
  "serde_json",
+ "thonny-debugger",
  "thonny-protocol",
 ]
 

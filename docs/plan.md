@@ -37,12 +37,14 @@
 **Seit `0.1.0-alpha.4`, noch nicht veröffentlicht:**
 - Editor ist CodeMirror 6 (Brücke `web/editor-bridge.js`, ohne Node und ohne Bundler; `tools/fetch_codemirror.py` holt gepinnte Pakete mit Hash-Prüfung). Klammerpaare, Rückgängig je Datei, Farben bis ca. 200 000 Bytes, Befehl „Haltepunkt umschalten“.
 - Gliederung bremst lange Programme nicht mehr (zählte die Zeilen für jede Definition neu).
+- Beim Debuggen hat jeder Funktionsaufruf eine eigene Ansicht (Quelltext der Funktion, Ausdrucks-Box, lokale Variablen) und eine Leiste der Aufrufe; eine Ansicht zur Zeit, keine beweglichen Fenster.
+- Eigene Dialoge statt `prompt`/`confirm`, Speichern erst kurz nach dem Tippen, mehr Zeichen in der Symbolleiste, Home-Bildschirm-Hinweis auf iPad/iPhone; Binärdateien und Ordner bleiben bis zum Neustart von Python.
 - In Chromium unter Windows ausprobiert (Maus und Tastatur, Release-Build auch ohne Server); **nicht** mit dem Finger auf einem echten Gerät.
 - Browser-Tests (`e2e/`, Playwright für Python) in Chromium, Firefox und WebKit, auch in der CI vor der Veröffentlichung (CI-Lauf selbst noch nicht erprobt). Geräte-Checkliste: [`spikes/S1-S4-geraete.md`](spikes/S1-S4-geraete.md).
 
 **Wichtigste Lücken gegenüber Thonny:**
 - Vervollständigung, Aufruf-Hinweise (Call tips).
-- Debug „faster“, ein Fenster pro Funktionsaufruf.
+- Debug „faster“.
 - Heap-Modus, Object inspector, Plotter, Program tree, Files-Ansicht, Notes/TODO.
 - `turtle`-Ereignisse (Tasten, Maus, Timer), `undo`, Bilder, eigene Formen.
 - Pakete (`micropip`), `matplotlib`, MicroPython-Geräte.
@@ -517,6 +519,6 @@ Barrierefreiheits-Audit (BITV/EN 301 549-Prüfschritte), High Contrast; ≥ 95 %
 
 1. Echtes iPad und einen älteren Schul-PC testen (Spikes S1 und S4), Ergebnisse in `docs/spikes/`.
 2. Offline-Betrieb vollständig machen und im Flugmodus prüfen.
-3. Ein Fenster (oder eine fokussierte Ansicht) je Funktionsaufruf beim Debuggen, wichtig für Rekursion.
+3. Anklickbare Fehlerzeilen in der Shell, lange Ausgaben zusammenfalten, ziehbare Teiler zwischen den Bereichen.
 
 Vollständige Liste mit Prioritäten: [`ROADMAP.md`](../ROADMAP.md).

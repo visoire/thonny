@@ -2,6 +2,7 @@
 //! the right. Narrow screens get one column with a segment switcher below the editor.
 
 mod about;
+mod call_view;
 mod editor;
 mod icons;
 mod panels;
@@ -225,11 +226,20 @@ fn narrow(ide: Ide, layout: Memo<Layout>) -> impl IntoView {
 fn frame(ide: Ide, panel: PanelId) -> impl IntoView {
     let body = match panel {
         // A new component per file; the editor keeps one undo history for each.
-        PanelId::Editor => (move || {
-            ide.active_file.track();
-            view! { <editor::Editor ide/> }
-        })
-        .into_any(),
+        PanelId::Editor => {
+            let editor = move || {
+                ide.active_file.track();
+                view! { <editor::Editor ide/> }
+            };
+            view! {
+                <call_view::CallBar ide/>
+                <div class="code-area">
+                    {editor}
+                    <call_view::CallView ide/>
+                </div>
+            }
+            .into_any()
+        }
         PanelId::Shell => view! { <shell::Shell ide/> }.into_any(),
         PanelId::Turtle => view! { <turtle::Turtle ide/> }.into_any(),
         PanelId::Variables => view! { <panels::Variables ide/> }.into_any(),

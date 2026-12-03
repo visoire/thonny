@@ -3,6 +3,7 @@
 //! editing rules. The web and desktop shells render this and nothing else decides it.
 
 pub mod assist;
+pub mod call_view;
 pub mod command;
 pub mod drawing;
 pub mod editing;

@@ -39,7 +39,8 @@ Python, and the main paths by [browser tests](e2e/README.md) in Chromium, Firefo
   Python knows.
 - `input()`, end of input (`Ctrl+D`), the `>>>` prompt (also several lines), variables.
 - Debugging by expression: over, into, out, resume, run to cursor, step back, breakpoints, call
-  stack, also inside your own modules.
+  stack, also inside your own modules. Each function call has its own view with its local
+  variables, so a recursion can be followed call by call.
 - Several files in tabs, kept in the browser between visits; new, open, save, rename, close,
   download all as a ZIP. Two tabs of the app do not silently overwrite each other.
 - Programs import your other files, and read and write text files. Binary files and folders that a
@@ -57,7 +58,7 @@ Python, and the main paths by [browser tests](e2e/README.md) in Chromium, Firefo
 
 ### Not there yet
 
-Completion, "faster" debugging, a window per function call, heap view, object inspector, plotter,
+Completion, "faster" debugging, heap view, object inspector, plotter,
 packages, MicroPython devices, folders and files that are not text, a usable desktop app. Offline
 use is not promised yet. **Nothing has been tried on a real iPad, on Safari or on Firefox**, so
 neither has selecting and typing in the editor with a finger.

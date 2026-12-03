@@ -8,7 +8,7 @@ use thonny_protocol::{ExceptionInfo, Variable};
 
 use crate::ide::Ide;
 
-fn table(ide: Ide, variables: Vec<Variable>) -> impl IntoView {
+pub(super) fn table(ide: Ide, variables: Vec<Variable>) -> impl IntoView {
     view! {
         <table class="variables">
             <thead>
@@ -66,7 +66,11 @@ pub fn Stack(ide: Ide) -> impl IntoView {
                         .rev()
                         .map(|frame| view! {
                             <div class="call">
-                                <h3>{frame.code_name} " · " {frame.filename} ":" {frame.focus.line}</h3>
+                                <h3>
+                                    <button on:click=move |_| ide.view_call(frame.id)>
+                                        {frame.code_name} " · " {frame.filename} ":" {frame.focus.line}
+                                    </button>
+                                </h3>
                                 {frame.locals.map(|locals| table(ide, locals))}
                             </div>
                         })

@@ -253,6 +253,51 @@ class Debugging(AppTest):
         expect(self.status).to_have_text("Ready")
         expect(self.shell).not_to_contain_text("Python was restarted.")
 
+    def step_into_until(self, done):
+        for _ in range(80):
+            if done():
+                return
+            expect(self.tool("step_into")).to_be_enabled()
+            self.tool("step_into").click()
+        self.fail("the debugger did not get there")
+
+    def test_each_call_of_a_recursion_has_its_own_view(self):
+        self.program(
+            "def factorial(n):\n    if n <= 1:\n        return 1\n"
+            "    return n * factorial(n - 1)\n\nprint(factorial(3))"
+        )
+        bar = self.page.locator(".call-bar")
+        view = self.page.locator(".call-view")
+        calls = bar.get_by_role("button", name="factorial")
+        value = view.locator(".call-locals td")
+        self.tool("debug_nicer").click()
+        expect(self.status).to_contain_text("Debugging")
+        expect(view).to_have_count(0)
+        self.step_into_until(lambda: calls.count() == 3)
+        expect(view.locator(".call-source")).to_contain_text("return n * factorial(n - 1)")
+        expect(view.locator(".call-source")).not_to_contain_text("print")
+        expect(value).to_have_text("1")
+        # The editor under the view cannot be reached.
+        expect(self.editor).to_be_hidden()
+        if SHOTS:
+            self.page.screenshot(path=Path(SHOTS) / f"{BROWSER}-recursion.png")
+        # An outer call keeps its own n, and marks where it waits.
+        calls.first.click()
+        expect(calls.first).to_have_attribute("aria-current", "true")
+        expect(value).to_have_text("3")
+        expect(view.locator("mark, .expression-box").first).to_be_visible()
+        # The module level is the editor.
+        bar.get_by_role("button", name="main.py").click()
+        expect(view).to_have_count(0)
+        expect(self.editor).to_be_visible()
+        # The next step goes back to the running call.
+        self.tool("step_into").click()
+        expect(view).to_have_count(1)
+        self.tool("resume").click()
+        expect(self.shell).to_contain_text("6")
+        expect(bar).to_have_count(0)
+        expect(view).to_have_count(0)
+
     def test_stop_ends_an_endless_loop(self):
         self.program("while True:\n    pass")
         # The editor indents after the colon; what matters is that it is one loop.

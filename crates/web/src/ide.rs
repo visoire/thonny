@@ -7,6 +7,7 @@ use std::time::Duration;
 use leptos::ev;
 use leptos::html;
 use leptos::prelude::*;
+use thonny_app::call_view::Viewed;
 use thonny_app::drawing::Drawing;
 use thonny_app::editing::{self, Edit};
 use thonny_app::search;
@@ -102,6 +103,9 @@ pub struct Ide {
     pub status: RwSignal<RuntimeStatus>,
     pub waiting_input: RwSignal<bool>,
     pub debug: RwSignal<DebugView>,
+    /// While debugging: the running call, another one, or the editor. Every step goes back to the
+    /// running call.
+    pub viewed: RwSignal<Viewed>,
     pub globals: RwSignal<Vec<Variable>>,
     pub exception: RwSignal<Option<ExceptionInfo>>,
     /// Turtle graphics, and whether there is anything of it to show.
@@ -163,6 +167,7 @@ impl Ide {
             status: RwSignal::new(RuntimeStatus::Loading),
             waiting_input: RwSignal::new(false),
             debug: RwSignal::new(DebugView::default()),
+            viewed: RwSignal::new(Viewed::Active),
             globals: RwSignal::new(Vec::new()),
             exception: RwSignal::new(None),
             drawing: RwSignal::new(Drawing::default()),
@@ -587,6 +592,8 @@ impl Ide {
 
     /// Selects a byte range of the file in the editor and brings it into view.
     fn select_range(self, start: usize, end: usize) {
+        // The place is in the editor, which a call's view would cover.
+        self.viewed.set(Viewed::Program);
         let Some((editor, code, ..)) = self.on_screen() else { return };
         editor.select(utf16_offset(&code, start) as u32, utf16_offset(&code, end) as u32);
     }
@@ -620,6 +627,23 @@ impl Ide {
 
     pub fn set_code(self, text: String) {
         self.workspace.update(|files| files.set_text(text));
+    }
+
+    /// Shows one of the active calls: a function in its own view, module level code in the editor.
+    pub fn view_call(self, id: u64) {
+        let found = self.debug.with_untracked(|debug| {
+            let frame = debug.state.as_ref()?.stack.iter().find(|frame| frame.id == id)?;
+            Some((frame.locals.is_none(), frame.filename.clone()))
+        });
+        let Some((module, filename)) = found else { return };
+        if !module {
+            self.viewed.set(Viewed::Call(id));
+            return;
+        }
+        if let Some(file) = self.file_named(&filename) {
+            self.select_file(file);
+        }
+        self.viewed.set(Viewed::Program);
     }
 
     pub fn select_file(self, id: u64) {
@@ -837,6 +861,7 @@ impl Ide {
             // While a command runs, leave the last state on screen rather than flickering.
             if effect == DebugEffect::Show {
                 running = debugger.current().and_then(DebugState::top).map(|frame| frame.filename.clone());
+                self.viewed.set(Viewed::Active);
                 self.debug.update(|view| {
                     view.state = debugger.current().cloned();
                     view.in_past = debugger.is_in_past();

@@ -22,7 +22,7 @@ Windows. Nothing here has been tried on a real iPad, Safari or Firefox.
 | Breakpoints | done | an easier target than a line number for fingers (the Run menu has "Toggle breakpoint" for the caret's line) |
 | "Faster" debugger | missing | |
 | Stepping into your own modules | done | |
-| A window per function call | missing | shown as cards in the Stack panel |
+| A window per function call | done | one view at a time over the editor, chosen in a bar of calls; not movable windows |
 | Variables, call stack | done | |
 | Editor | partly | completion, call tips, folding, error line while typing |
 | Several files, own modules, data files | partly | folders, binary files, opening a ZIP |
@@ -100,7 +100,6 @@ Priority: **A** = needed for a lesson, **B** = useful, **C** = rare or niche.
 
 ## 4. Understanding programs
 
-- **A** One window per function call, as Thonny does (today: cards in the Stack panel).
 - **A** Have the Assistant's hints read by a teacher.
 - **B** Heap view and object inspector.
 - **B** Warnings about the program before it runs.

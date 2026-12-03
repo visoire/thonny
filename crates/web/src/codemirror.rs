@@ -95,6 +95,10 @@ pub fn colour_of(kind: TokenKind) -> u32 {
     }
 }
 
+pub fn class_of(kind: TokenKind) -> &'static str {
+    CLASSES.get(colour_of(kind) as usize).copied().unwrap_or_default()
+}
+
 /// A function for JavaScript. It lives as long as the page, as the editor does.
 fn function<T: ?Sized + wasm_bindgen::closure::WasmClosure>(closure: Closure<T>) -> js_sys::Function {
     closure.into_js_value().unchecked_into()

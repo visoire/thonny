@@ -15,7 +15,7 @@ ausgefüllt sind, verspricht das Projekt weder iPad noch Safari noch Offline-Bet
 
 Darin: Run, `input()`, Debuggen mit Schritt zurück und Haltepunkt, Stopp, mehrere Dateien,
 Neuladen, Start ohne Server, die Größen 1366×768, 1366×657, 820×1180, 1180×820 und 375×667,
-die eigenen Dialoge, der Home-Bildschirm-Hinweis sowie die Symbolleiste mit simulierter Berührung.
+die Ansicht je Funktionsaufruf, die eigenen Dialoge, der Home-Bildschirm-Hinweis sowie die Symbolleiste mit simulierter Berührung.
 
 Nicht prüfbar auf diesem Weg: Bildschirmtastatur, Textauswahl mit dem Finger, Diktat,
 Magic Keyboard, Home-Bildschirm-App, Flugmodus, VoiceOver, Speicher und Tempo alter Geräte,
@@ -47,6 +47,7 @@ Gerät: ______ iPadOS: ______ Datum: ______
 | 12 | Nach 8 Tagen ohne Besuch erneut öffnen (Safari, nicht Home-Bildschirm) | Dateien noch da? | |
 | 13 | Erster Besuch in Safari: Hinweis zum Home-Bildschirm, „OK“, neu laden | Hinweis erscheint einmal, nicht in der Home-Bildschirm-App | |
 | 14 | Datei umbenennen und eine ungespeicherte Datei schließen | Tastatur erscheint beim Namen, Dialog bleibt sichtbar | |
+| 15 | Rekursive Funktion debuggen, in der Leiste der Aufrufe einen früheren antippen | dessen Quelltext und Werte erscheinen, die Marke ist sichtbar | |
 
 ### Schul-PC (1366×768) und Firefox
 

@@ -3,6 +3,7 @@
 
 use leptos::ev;
 use leptos::prelude::*;
+use thonny_app::call_view::{Viewed, editor_frame};
 use thonny_app::highlight::{tokens, utf16_spans};
 use thonny_app::search::matches;
 use thonny_app::{CommandId, RuntimeStatus, editing};
@@ -16,12 +17,10 @@ use crate::ide::Ide;
 /// Longer programs stay uncoloured, so that typing in them stays quick.
 const COLOUR_UP_TO_BYTES: usize = 200_000;
 
-/// The active frame, when it runs the program in the editor.
+/// The frame whose place is marked in the editor, when one runs the file on screen.
 fn active_frame(ide: Ide) -> Option<Frame> {
     let filename = ide.filename.get();
-    ide.debug.with(|debug| {
-        debug.state.as_ref().and_then(|state| state.top()).filter(|frame| frame.filename == filename).cloned()
-    })
+    ide.debug.with(|debug| editor_frame(&debug.state.as_ref()?.stack, &filename).cloned())
 }
 
 /// One tab per open file.
@@ -46,7 +45,10 @@ pub fn FileTabs(ide: Ide) -> impl IntoView {
                             <button
                                 class="file-name"
                                 aria-current=move || chosen().to_string()
-                                on:click=move |_| ide.select_file(id)
+                                on:click=move |_| {
+                                    ide.select_file(id);
+                                    ide.viewed.set(Viewed::Program);
+                                }
                             >
                                 {name}
                             </button>

@@ -15,6 +15,10 @@ Not tried on a real iPad, Safari or Firefox.
 - Browser tests of the built app (`e2e/`) in Chromium, Firefox and WebKit. CI runs them, and the
   public site is published only when they pass.
 - A checklist for the tests that need real devices (`docs/spikes/S1-S4-geraete.md`).
+- While debugging, each function call has a view of its own, as Thonny's windows: the function with
+  its marked place and expression box, and its local variables. A bar above it shows the chain of
+  calls; any of them can be looked at, and the module level code stays in the editor. The cards of
+  the Stack panel lead there too.
 - Matching brackets are marked, and an opening bracket or quote brings its partner.
 - "Toggle breakpoint" in the Run menu, for the line with the caret.
 - The symbol bar for touch screens also has `"`, `'`, `#`, `+`, `-`, `*`, `/`, `<` and `>`, with
