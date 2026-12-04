@@ -41,6 +41,12 @@ pub struct Settings {
     /// Heap mode: the variables show ids and the heap view the values behind them.
     pub show_heap: bool,
     pub show_inspector: bool,
+    /// The numbers the program prints, drawn beside the shell.
+    pub show_plotter: bool,
+    /// Marks all places of the name at the caret.
+    pub highlight_names: bool,
+    /// Marks the variables that are local to a function.
+    pub highlight_locals: bool,
     pub editor_share: u8,
     /// 0 leaves the width to the layout.
     pub side_width: u16,
@@ -60,6 +66,10 @@ impl Default for Settings {
             show_outline: false,
             show_heap: false,
             show_inspector: false,
+            show_plotter: false,
+            // Thonny's defaults for its two highlights.
+            highlight_names: true,
+            highlight_locals: false,
             editor_share: EDITOR_SHARE,
             side_width: 0,
         }
@@ -102,6 +112,9 @@ impl Settings {
             C::ToggleOutline => Some(self.show_outline),
             C::ToggleHeap => Some(self.show_heap),
             C::ToggleInspector => Some(self.show_inspector),
+            C::TogglePlotter => Some(self.show_plotter),
+            C::ToggleNameHighlight => Some(self.highlight_names),
+            C::ToggleLocalHighlight => Some(self.highlight_locals),
             _ => None,
         }
     }
@@ -118,6 +131,9 @@ impl Settings {
             C::ToggleOutline => self.show_outline = !self.show_outline,
             C::ToggleHeap => self.show_heap = !self.show_heap,
             C::ToggleInspector => self.show_inspector = !self.show_inspector,
+            C::TogglePlotter => self.show_plotter = !self.show_plotter,
+            C::ToggleNameHighlight => self.highlight_names = !self.highlight_names,
+            C::ToggleLocalHighlight => self.highlight_locals = !self.highlight_locals,
             C::CycleTheme => {
                 self.theme = match self.theme {
                     Theme::System => Theme::Light,

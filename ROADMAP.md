@@ -17,7 +17,7 @@ Windows. Nothing here has been tried on a real iPad, Safari or Firefox.
 | Thonny feature | State | What is missing |
 | --- | --- | --- |
 | Run, Stop/Restart, Interrupt, EOF | done | Interrupt during debugging |
-| Shell with `input()`, several lines, history | done | object links, plotter |
+| Shell with `input()`, several lines, history | done | object links |
 | Debugger by expression, step back, run to cursor | done | steps compared with Thonny only for the ten sample programs, step into and step over |
 | Breakpoints | done | an easier target than a line number for fingers (the Run menu has "Toggle breakpoint" for the caret's line) |
 | "Faster" debugger, `breakpoint()` | done | no step back, as in Thonny |
@@ -30,7 +30,8 @@ Windows. Nothing here has been tried on a real iPad, Safari or Firefox.
 | Outline | done | folding, sorting |
 | Assistant | partly | warnings about the program before it runs, more kinds of errors |
 | `turtle` | partly | keyboard, mouse and timer events, `undo`, pictures, own shapes |
-| Plotter | missing | |
+| Plotter | done | scrolling back through older values |
+| Highlighting of matching names and local variables | partly | attributes; warnings for unclosed strings and brackets |
 | Heap view, object inspector | done | links to objects from shell results; pictures of image objects |
 | Program tree | missing | |
 | Packages, `matplotlib` output | missing | |
@@ -48,7 +49,7 @@ Priority: **A** = needed for a lesson, **B** = useful, **C** = rare or niche.
 | --- | --- | --- |
 | 0.1.0-alpha.x | Dependable basics | the known gaps below that are marked A in section 1 are closed |
 | 0.1.0 | First lesson-ready web version | a 45 minute lesson works on a real iPad and a school PC, offline after the first visit |
-| 0.3.0 | Depth and desktop | native app with CPython; plotter |
+| 0.3.0 | Depth and desktop | native app with CPython |
 | 0.5.0 | Everyday school use | MicroPython devices, packages, completion, sharing, teacher guide |
 | 1.0.0 | Stable and accessible | accessibility audit, at least 95 % identical debugger steps to Thonny |
 
@@ -95,7 +96,7 @@ Priority: **A** = needed for a lesson, **B** = useful, **C** = rare or niche.
   first.
 - **B** `turtle`: events (keys, clicks, timer), `undo`, saving the picture. Step back should rewind
   the drawing too.
-- **B** Plotter.
+- **C** Plotter: show the values of older output when it is scrolled into view.
 - **B** Packages (`micropip`), `matplotlib` output in a panel.
 
 ## 4. Understanding programs

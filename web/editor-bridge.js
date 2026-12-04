@@ -22,9 +22,10 @@ import {
 /**
  * One editor for the whole app. `classes` are the CSS classes of the colour kinds. The callbacks:
  * `changed(text)` after the user changed the text, `pressed(key)` for every key, `typed(name)` for
- * Enter, Tab and Shift-Tab (true when handled), `gutter(line)` and `focused()`.
+ * Enter, Tab and Shift-Tab (true when handled), `gutter(line)`, `focused()` and `moved(pos)` when
+ * the caret or the text changed.
  */
-export function createEditor(classes, changed, pressed, typed, gutter, focused) {
+export function createEditor(classes, changed, pressed, typed, gutter, focused, moved) {
     // The states of the files not on screen, so that each keeps its own undo history.
     const kept = new Map();
     let view = null;
@@ -71,6 +72,9 @@ export function createEditor(classes, changed, pressed, typed, gutter, focused) 
     };
     const marked = layer();
     const coloured = layer();
+    const named = layer();
+    // In the order the app numbers them: a name like the one at the caret, a local variable.
+    const nameMarks = ["cm-name-match", "cm-name-local"].map((name) => Decoration.mark({ class: name }));
     const colour = classes.map((name) => (name ? Decoration.mark({ class: name }) : null));
 
     // The expression box lies over its line, starting where the expression does.
@@ -118,6 +122,7 @@ export function createEditor(classes, changed, pressed, typed, gutter, focused) 
         breakpoints,
         // The later one wraps the earlier: the marked place goes around the colours, in one piece.
         coloured.field,
+        named.field,
         marked.field,
         box,
         history(),
@@ -136,6 +141,7 @@ export function createEditor(classes, changed, pressed, typed, gutter, focused) 
             if (update.docChanged && !update.transactions.some((transaction) => transaction.annotation(fromApp))) {
                 changed(update.state.doc.toString());
             }
+            if (update.docChanged || update.selectionSet) moved(update.state.selection.main.head);
         }),
     ];
 
@@ -218,6 +224,14 @@ export function createEditor(classes, changed, pressed, typed, gutter, focused) 
                 ranges.push(colour[spans[at + 2]].range(spans[at], spans[at + 1]));
             }
             send({ effects: coloured.replace.of(Decoration.set(ranges)) });
+        },
+        // As `colours`, with the kind of each mark.
+        names(spans) {
+            const ranges = [];
+            for (let at = 0; at < spans.length; at += 3) {
+                ranges.push(nameMarks[spans[at + 2]].range(spans[at], spans[at + 1]));
+            }
+            send({ effects: named.replace.of(Decoration.set(ranges, true)) });
         },
         mark(from, to, name) {
             const set =

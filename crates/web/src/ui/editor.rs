@@ -5,9 +5,10 @@ use leptos::ev;
 use leptos::prelude::*;
 use thonny_app::call_view::{Viewed, editor_frame};
 use thonny_app::highlight::{tokens, utf16_spans};
+use thonny_app::names;
 use thonny_app::search::matches;
 use thonny_app::{CommandId, RuntimeStatus, editing};
-use thonny_debugger::position::{byte_offset, utf16_offset};
+use thonny_debugger::position::{byte_offset, byte_offset_of_utf16, utf16_offset};
 use thonny_debugger::{SegmentKind, expression_box};
 use thonny_protocol::Frame;
 
@@ -231,6 +232,19 @@ fn expression(ide: Ide) -> Option<(u32, web_sys::Element)> {
     Some((units(&source, start), content))
 }
 
+/// Adds `places`, which must be in order, as the editor counts them, each with `kind`.
+fn name_spans(code: &str, places: &[std::ops::Range<usize>], kind: u32, spans: &mut Vec<u32>) {
+    let (mut byte, mut units) = (0, 0);
+    let mut up_to = |at: usize| {
+        units += code.get(byte..at).map_or(0, |part| part.encode_utf16().count());
+        byte = at;
+        u32::try_from(units).unwrap_or(u32::MAX)
+    };
+    for place in places {
+        spans.extend([up_to(place.start), up_to(place.end), kind]);
+    }
+}
+
 #[component]
 pub fn Editor(ide: Ide) -> impl IntoView {
     // A new component per file; the editor keeps the state of the files not on screen.
@@ -256,6 +270,8 @@ pub fn Editor(ide: Ide) -> impl IntoView {
             &untrack(|| ide.text("Program code")),
             read_only.get_untracked(),
         );
+        let caret = ide.code_editor().selection().get(0).as_f64().unwrap_or_default();
+        ide.caret.set(caret as u32);
         mounted.set(true);
     });
     on_cleanup(move || {
@@ -300,6 +316,31 @@ pub fn Editor(ide: Ide) -> impl IntoView {
         if reveal {
             editor.reveal(units(&code, start));
         }
+    });
+
+    // The names like the one at the caret, and the local variables.
+    Effect::new(move |_| {
+        if !current() {
+            return;
+        }
+        ide.code.track();
+        let caret = ide.caret.get();
+        let (matching, local) = ide.settings.with(|settings| (settings.highlight_names, settings.highlight_locals));
+        // As in Thonny, the name at the caret is not looked for while a program runs.
+        let busy = matches!(ide.status.get(), RuntimeStatus::Running | RuntimeStatus::Debugging);
+        let python = is_python(&ide.filename.get());
+        let editor = ide.code_editor();
+        // The text as the editor holds it, so that no mark can lie past its end.
+        let Some(code) = editor.text() else { return };
+        let mut spans = Vec::new();
+        if python && local {
+            name_spans(&code, &names::locals(&code), 1, &mut spans);
+        }
+        if python && matching && !busy {
+            let at = byte_offset_of_utf16(&code, caret as usize);
+            name_spans(&code, &names::references(&code, at), 0, &mut spans);
+        }
+        editor.names(&spans);
     });
 
     Effect::new(move |_| {

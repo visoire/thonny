@@ -565,6 +565,44 @@ class Inspecting(AppTest):
         expect(self.inspector).to_contain_text("Items: 3")
 
 
+class Plotting(AppTest):
+    def test_numbers_printed_to_the_shell_are_drawn(self):
+        self.menu("View", "Plotter")
+        plotter = self.page.locator(".plotter")
+        expect(plotter.locator(".plot-info")).to_contain_text("series of numbers")
+        self.program("for i in range(5):\n    print('t=', i, 'h=', 2 * i)")
+        self.tool("run").click()
+        expect(plotter.locator("polyline")).to_have_count(2)
+        expect(plotter.locator(".plot-ticks span")).to_have_text(["0", "5", "10"])
+        expect(plotter.locator(".plot-legend")).to_contain_text("h=")
+        expect(plotter.locator(".plot-info")).to_have_count(0)
+        # A click fits the range anew; the lines stay.
+        plotter.locator(".plot-area").click()
+        expect(plotter.locator("polyline")).to_have_count(2)
+        plotter.get_by_role("button", name="Close: Plotter").click()
+        expect(plotter).to_have_count(0)
+
+
+class Names(AppTest):
+    def test_the_places_of_the_name_at_the_caret_are_marked(self):
+        marks = self.page.locator(".editor .cm-name-match")
+        self.program("total = 0\nfor n in range(3):\n    total += n\nprint(total)")
+        expect(marks).to_have_count(0)
+        self.page.keyboard.press("ArrowLeft")
+        expect(marks).to_have_text(["total", "total", "total"])
+        self.page.keyboard.press("ArrowRight")
+        expect(marks).to_have_count(0)
+
+    def test_local_variables_are_marked_when_asked_for(self):
+        marks = self.page.locator(".editor .cm-name-local")
+        self.program("def f(a):\n    b = a\n    return b\nc = f(1)")
+        expect(marks).to_have_count(0)
+        self.menu("View", "Highlight local variables")
+        expect(marks).to_have_text(["a", "b", "a", "b"])
+        self.menu("View", "Highlight local variables")
+        expect(marks).to_have_count(0)
+
+
 class Offline(AppTest):
     def test_the_app_starts_and_runs_without_its_server(self):
         # Kept for later once Python has loaded.

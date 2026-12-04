@@ -128,7 +128,7 @@ pub fn tokens(source: &str) -> Vec<Token> {
 
 /// The length of a string literal starting here, with its prefix. An unfinished one runs to the
 /// end of its line, or of the file when triple quoted.
-fn string_length(rest: &str) -> Option<usize> {
+pub(crate) fn string_length(rest: &str) -> Option<usize> {
     let prefix = rest.bytes().take(3).position(|b| b == b'"' || b == b'\'')?;
     if !rest[..prefix].bytes().all(|b| matches!(b.to_ascii_lowercase(), b'r' | b'b' | b'f' | b'u')) {
         return None;

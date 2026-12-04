@@ -15,6 +15,8 @@ Portions are ported from Thonny:
   tests/golden/                     recorded output of Thonny's NiceTracer
   python/thonny_rt/inspector.py     what the heap view and object inspector show
   crates/app/src/inspector.rs       the inspector's back and forward
+  crates/app/src/plot.rs            which numbers the plotter joins and how its range moves
+  web/styles/app.css                the plotter's series colours, some darkened
 
 The MIT License (MIT)
 

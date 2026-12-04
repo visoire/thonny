@@ -22,6 +22,11 @@ Not tried on a real iPad, Safari or Firefox.
   a number in other bases) and its attributes, with back and forward. Also while debugging.
 - View → Heap: the variables show ids, and the heap view the value behind each id, so that two names
   for one object can be seen.
+- View → Plotter: the numbers a program prints, drawn as lines beside the shell (the newest 30
+  lines of output), with a value axis and a legend; a click fits the range anew.
+- All places of the name at the caret are marked, following Python's scopes (View → Highlight
+  matching names, on by default). View → Highlight local variables sets local names apart in italics.
+  Attributes (the name after a dot) are not marked.
 - The steps of the "nicer" debugger are compared with what Thonny 5.0.1 shows for the ten sample
   programs (`tests/golden/`, recorded with `tools/golden_thonny.py`).
 - The places a traceback names in the shell can be clicked and lead to the line.

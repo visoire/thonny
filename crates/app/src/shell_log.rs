@@ -156,6 +156,38 @@ impl ShellLog {
         self.chunks.iter()
     }
 
+    /// The newest `count` lines, oldest first, the last being the one still open. `None` stands
+    /// for a line that is not output of the program.
+    pub fn program_lines(&self, count: usize) -> Vec<Option<String>> {
+        // Newest first while collecting; each line is put together back to front.
+        let mut lines = Vec::new();
+        let (mut open, mut stream) = (Vec::new(), None);
+        let close = |open: &mut Vec<&str>, stream: Option<ShellStream>| {
+            let text = open.drain(..).rev().collect::<String>();
+            (stream.unwrap_or(ShellStream::Out) == ShellStream::Out).then_some(text)
+        };
+        'chunks: for chunk in self.chunks.iter().rev() {
+            for (index, part) in chunk.text.rsplit('\n').enumerate() {
+                if index > 0 {
+                    lines.push(close(&mut open, stream.take()));
+                    if lines.len() == count {
+                        break 'chunks;
+                    }
+                }
+                // A line belongs to the stream it starts in.
+                if !part.is_empty() {
+                    open.push(part);
+                    stream = Some(chunk.stream);
+                }
+            }
+        }
+        if lines.len() < count && !self.chunks.is_empty() {
+            lines.push(close(&mut open, stream));
+        }
+        lines.reverse();
+        lines
+    }
+
     /// Whether older output has been dropped, which the shell has to say.
     pub fn is_trimmed(&self) -> bool {
         self.trimmed
@@ -222,6 +254,20 @@ mod tests {
         let fits = "ü".repeat(FOLD_OVER);
         assert_eq!(pieces(ShellStream::Out, &fits), [Piece::Text(fits.clone())]);
         assert_eq!(pieces(ShellStream::Echo, &long), [Piece::Text(long.clone())]);
+    }
+
+    #[test]
+    fn the_newest_lines_say_which_are_output_of_the_program() {
+        let mut log = ShellLog::default();
+        assert!(log.program_lines(3).is_empty());
+        log.push(ShellStream::Out, "0\n1\n");
+        log.push(ShellStream::Echo, ">>> f()\n");
+        log.push(ShellStream::Out, "2 ");
+        log.push(ShellStream::Err, "!\n");
+        log.push(ShellStream::Out, "3\n");
+        let line = |text: &str| Some(text.to_owned());
+        assert_eq!(log.program_lines(10), [line("0"), line("1"), None, line("2 !"), line("3"), line("")]);
+        assert_eq!(log.program_lines(3), [line("2 !"), line("3"), line("")]);
     }
 
     #[test]

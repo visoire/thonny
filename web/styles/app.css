@@ -1021,6 +1021,17 @@ button.link {
     color: var(--code-decorator);
 }
 
+/* The names like the one at the caret, and local variables: a frame and a slant, not only colour. */
+.editor .cm-name-match {
+    background: var(--status-info-bg);
+    outline: 1px solid var(--status-info-border);
+    border-radius: 2px;
+}
+
+.editor .cm-name-local {
+    font-style: italic;
+}
+
 .editor mark {
     color: inherit;
     background: var(--status-info-bg);
@@ -1036,6 +1047,143 @@ button.link {
 .editor mark.error {
     background: var(--status-bad-bg);
     box-shadow: 0 0 0 1px var(--status-bad-border);
+}
+
+/* ---- plotter ---- */
+
+.plotter {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    border-left: 1px solid var(--line-divider);
+    background: var(--surface-sunken);
+    font-size: 12px;
+}
+
+/* The whole drawing is a button: a click fits the value range anew. */
+.plotter .plot-area {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    padding: 12px 0;
+    overflow: hidden;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    color: inherit;
+    font: inherit;
+}
+
+.plot-frame {
+    flex: 1;
+    position: relative;
+}
+
+.plot-frame svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.plot-area.empty .plot-frame {
+    visibility: hidden;
+}
+
+.plot-ticks span {
+    position: absolute;
+    left: 4px;
+    transform: translateY(-50%);
+    padding: 0 3px;
+    background: var(--surface-sunken);
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.plot-guide {
+    stroke: var(--line-divider);
+    stroke-dasharray: 3 3;
+    vector-effect: non-scaling-stroke;
+}
+
+.plot-series {
+    fill: none;
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+}
+
+/* Thonny's series colours, the light ones darkened to stand out on a light ground. */
+.series-0 { stroke: #1f77b4; }
+.series-1 { stroke: #d96800; }
+.series-2 { stroke: #2ca02c; }
+.series-3 { stroke: #d62728; }
+.series-4 { stroke: #9467bd; }
+.series-5 { stroke: #a0634f; }
+.series-6 { stroke: #c95aa8; }
+.series-7 { stroke: #7f7f7f; }
+.series-8 { stroke: #8f9017; }
+.series-9 { stroke: #118e9b; }
+
+.dash-1 { stroke-dasharray: 7 3; }
+.dash-2 { stroke-dasharray: 2 2; }
+.dash-3 { stroke-dasharray: 9 3 2 3; }
+
+.plotter .plot-close {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    min-width: var(--control-height);
+    background: var(--surface-sunken);
+    border-color: transparent;
+}
+
+.plot-info {
+    position: absolute;
+    inset: 0 16px;
+    align-self: center;
+    height: fit-content;
+    margin: auto 0;
+    text-align: center;
+    color: var(--text-muted);
+    pointer-events: none;
+}
+
+.plot-legend {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 3px;
+    min-height: 20px;
+    padding: 0 8px 2px;
+    overflow: hidden;
+    white-space: pre;
+    font-family: var(--font-code);
+}
+
+.plot-mark {
+    flex: none;
+    width: 20px;
+    height: 6px;
+}
+
+.plot-mark line {
+    stroke-width: 3;
+}
+
+/* Too narrow for two columns: the plot goes above the shell. */
+@media (max-width: 600px) {
+    .shell-area {
+        flex-direction: column-reverse;
+    }
+
+    .plotter {
+        border-left: 0;
+        border-bottom: 1px solid var(--line-divider);
+    }
 }
 
 /* ---- calls while debugging ---- */
@@ -1233,6 +1381,16 @@ button.link {
 }
 
 /* ---- shell ---- */
+
+.shell-area {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+}
+
+.shell-area > .shell {
+    min-width: 0;
+}
 
 .shell {
     flex: 1;

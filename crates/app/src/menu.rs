@@ -44,8 +44,8 @@ macro_rules! menu {
 pub const MENUS: &[Menu] = &[
     menu!("File": NewFile, OpenFile, CloseFile, -, SaveFile, SaveAs, DownloadAll, RenameFile),
     menu!("Edit": Undo, Redo, -, SelectAll, Indent, Dedent, ToggleComment, -, Find, GoToLine),
-    menu!("View": ToggleVariables, ToggleOutline, ToggleStack, ToggleAssistant, ToggleHeap, ToggleInspector, -,
-        IncreaseFont, DecreaseFont, -, [themes], -, SimpleMode),
+    menu!("View": ToggleVariables, ToggleOutline, ToggleStack, ToggleAssistant, ToggleHeap, ToggleInspector,
+        TogglePlotter, -, ToggleNameHighlight, ToggleLocalHighlight, -, IncreaseFont, DecreaseFont, -, [themes], -, SimpleMode),
     menu!("Run": Run, DebugNicer, DebugFaster, -, StepOver, StepInto, StepOut, Resume, RunToCursor, StepBack,
         ToggleBreakpoint, -, StopRestart, Interrupt, SendEof, ClearShell),
     menu!("Help": About),

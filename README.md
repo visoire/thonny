@@ -47,6 +47,10 @@ Python, and the main paths by [browser tests](e2e/README.md) in Chromium, Firefo
 - Heap view and object inspector (View menu): ids and the values behind them, the contents and
   attributes of an object. Unlike Thonny, an object no variable leads to any more is not listed
   unless the inspector has opened it.
+- Plotter (View menu): lines through the numbers a program prints. Unlike Thonny it always shows the
+  newest output, also while older lines are scrolled into view.
+- The name at the caret is marked wherever it means the same variable; local variables can be set
+  apart in italics. Attributes are not marked.
 - Several files in tabs, kept in the browser between visits; new, open, save, rename, close,
   download all as a ZIP. Two tabs of the app do not silently overwrite each other.
 - Programs import your other files, and read and write text files. Binary files and folders that a
@@ -65,7 +69,7 @@ Python, and the main paths by [browser tests](e2e/README.md) in Chromium, Firefo
 
 ### Not there yet
 
-Completion, plotter,
+Completion,
 packages, MicroPython devices, folders and files that are not text, a usable desktop app. Offline
 use is not promised yet. **Nothing has been tried on a real iPad, on Safari or on Firefox**, so
 neither has selecting and typing in the editor with a finger.

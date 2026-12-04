@@ -95,6 +95,8 @@ pub struct Ide {
     pub filename: Memo<String>,
     pub breakpoints: Memo<BTreeSet<u32>>,
     pub shell: RwSignal<ShellLog>,
+    /// Where the caret of the editor is, in UTF-16 units.
+    pub caret: RwSignal<u32>,
     /// The browser refused to keep the program.
     pub not_stored: RwSignal<bool>,
     /// Another tab of the app stored different files. This one stops storing until the user chooses.
@@ -168,6 +170,7 @@ impl Ide {
             filename: Memo::new(move |_| workspace.with(|files| files.active().name.clone())),
             breakpoints: Memo::new(move |_| workspace.with(|files| files.active().breakpoints.clone())),
             shell: RwSignal::new(ShellLog::default()),
+            caret: RwSignal::new(0),
             not_stored: RwSignal::new(false),
             changed_elsewhere: RwSignal::new(false),
             giving_up: StoredValue::new(false),
@@ -401,6 +404,9 @@ impl Ide {
             | C::ToggleAssistant
             | C::ToggleHeap
             | C::ToggleInspector
+            | C::TogglePlotter
+            | C::ToggleNameHighlight
+            | C::ToggleLocalHighlight
             | C::SimpleMode
             | C::RegularMode
             | C::CycleTheme

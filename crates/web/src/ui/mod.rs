@@ -7,6 +7,7 @@ mod editor;
 mod icons;
 mod inspect;
 mod panels;
+mod plot;
 mod question;
 mod shell;
 mod splitter;
@@ -256,7 +257,17 @@ fn frame(ide: Ide, panel: PanelId) -> impl IntoView {
             }
             .into_any()
         }
-        PanelId::Shell => view! { <shell::Shell ide/> }.into_any(),
+        PanelId::Shell => {
+            // A memo, so that another setting does not make the plot anew.
+            let plotting = Memo::new(move |_| ide.settings.with(|settings| settings.show_plotter));
+            view! {
+                <div class="shell-area">
+                    <shell::Shell ide/>
+                    {move || plotting.get().then(|| view! { <plot::Plotter ide/> })}
+                </div>
+            }
+            .into_any()
+        }
         PanelId::Turtle => view! { <turtle::Turtle ide/> }.into_any(),
         PanelId::Variables => view! { <panels::Variables ide/> }.into_any(),
         PanelId::Outline => view! { <panels::Outline ide/> }.into_any(),

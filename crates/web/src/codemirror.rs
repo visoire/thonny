@@ -24,6 +24,7 @@ extern "C" {
         typed: &js_sys::Function,
         gutter: &js_sys::Function,
         focused: &js_sys::Function,
+        moved: &js_sys::Function,
     ) -> CodeEditor;
 
     #[wasm_bindgen(method)]
@@ -73,6 +74,8 @@ extern "C" {
     pub fn colours(this: &CodeEditor, spans: &[u32]);
     #[wasm_bindgen(method)]
     pub fn mark(this: &CodeEditor, from: u32, to: u32, class: &str);
+    #[wasm_bindgen(method)]
+    pub fn names(this: &CodeEditor, spans: &[u32]);
     #[wasm_bindgen(method, js_name = "box")]
     pub fn show_box(this: &CodeEditor, pos: u32, content: Option<web_sys::Element>);
 }
@@ -140,6 +143,7 @@ pub fn create(ide: Ide) -> CodeEditor {
     });
     let gutter = Closure::<dyn Fn(u32)>::new(move |line| ide.toggle_breakpoint(line));
     let focused = Closure::<dyn Fn()>::new(move || ide.focus.set(Focus::Editor));
+    let moved = Closure::<dyn Fn(u32)>::new(move |caret| ide.caret.set(caret));
     create_editor(
         &classes,
         &function(changed),
@@ -147,5 +151,6 @@ pub fn create(ide: Ide) -> CodeEditor {
         &function(typed),
         &function(gutter),
         &function(focused),
+        &function(moved),
     )
 }

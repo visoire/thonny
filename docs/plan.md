@@ -520,7 +520,8 @@ Barrierefreiheits-Audit (BITV/EN 301 549-Prüfschritte), High Contrast; ≥ 95 %
 
 1. Echtes iPad und einen älteren Schul-PC testen (Spikes S1 und S4), Ergebnisse in `docs/spikes/`.
 2. Offline-Betrieb vollständig machen und im Flugmodus prüfen.
-3. Plotter und Hervorhebung von Namen. (Debug „faster“, `breakpoint()`, der Vergleich der
-   Debug-Schritte mit Thonny 5.0.1, Heap-Ansicht und Object inspector sind gebaut.)
+3. COI-Fallback für eingebettete Seiten, Link-Sharing und Schulserver-ZIP. (Debug „faster“,
+   `breakpoint()`, der Vergleich der Debug-Schritte mit Thonny 5.0.1, Heap-Ansicht, Object
+   inspector, Plotter und Hervorhebung von Namen sind gebaut.)
 
 Vollständige Liste mit Prioritäten: [`ROADMAP.md`](../ROADMAP.md).
