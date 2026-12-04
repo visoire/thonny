@@ -1,18 +1,18 @@
-//! The native shell. Phase 0 is a skeleton: it takes the standard layout, menus and commands from
-//! `thonny-app`, and says plainly what is missing.
+//! The native shell. With the feature "gui" it opens the window; without, it says how to build it.
 
-#[cfg(feature = "gui")]
-mod window;
+// No console window beside the app in a release build on Windows.
+#![cfg_attr(all(feature = "gui", not(debug_assertions)), windows_subsystem = "windows")]
 
+/// The first argument, if any, is a file to open.
 #[cfg(feature = "gui")]
 fn main() -> std::process::ExitCode {
-    window::run()
+    thonny_desktop::window::run(std::env::args_os().nth(1).map(std::path::PathBuf::from))
 }
 
-/// Without a window: lists what the shell will offer, and fails, because nothing was started.
+/// Without a window: lists what the app offers, and fails, because nothing was started.
 #[cfg(not(feature = "gui"))]
 fn main() -> std::process::ExitCode {
-    println!("Thonny desktop is not built yet. Build with `--features gui` for the window skeleton.\n");
+    println!("This build has no window. Build with `--features gui` for the desktop app.\n");
     println!("{}", command_overview());
     std::process::ExitCode::FAILURE
 }

@@ -5029,9 +5029,12 @@ name = "thonny-desktop"
 version = "0.1.0-alpha.4"
 dependencies = [
  "craft-behavior",
+ "craft-theme",
  "craft-ui",
  "egui",
  "thonny-app",
+ "thonny-debugger",
+ "thonny-protocol",
 ]
 
 [[package]]

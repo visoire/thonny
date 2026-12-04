@@ -57,7 +57,7 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - run: python -B -m unittest discover -s python/tests -v
 
-  desktop-skeleton:
+  desktop:
     runs-on: windows-latest
     steps:
       # actions/checkout cannot fetch this repository: it uses SHA-256 object names.
@@ -69,7 +69,14 @@ jobs:
           git fetch --quiet --depth=1 origin "$GITHUB_REF"
           git checkout --quiet --detach FETCH_HEAD
       - run: rustup toolchain install
-      - run: cargo check -p thonny-desktop --features gui --locked
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: cargo clippy -p thonny-desktop --features gui --all-targets --locked -- -D warnings
+      # The window is drawn without a screen, with a real Python behind it.
+      - run: cargo test -p thonny-desktop --features gui --locked
+        env:
+          THONNY_REQUIRE_PYTHON: "1"
 
   # The release build, once, for the browser tests and for the public site.
   build:
@@ -131,7 +138,7 @@ jobs:
   # The public site, https://visoire.github.io/thonny/: main, once every check has passed.
   site:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: [rust, python, desktop-skeleton, browsers]
+    needs: [rust, python, desktop, browsers]
     runs-on: ubuntu-latest
     permissions:
       contents: read

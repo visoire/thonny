@@ -41,15 +41,15 @@
 - Fehlerstellen in der Shell anklickbar, sehr lange Ausgabezeilen gefaltet, Teiler zwischen Editor, Shell und Seitenbereichen (nur breite Fenster).
 - Eigene Dialoge statt `prompt`/`confirm`, Speichern erst kurz nach dem Tippen, mehr Zeichen in der Symbolleiste, Home-Bildschirm-Hinweis auf iPad/iPhone; Binärdateien und Ordner bleiben bis zum Neustart von Python.
 - In Chromium unter Windows ausprobiert (Maus und Tastatur, Release-Build auch ohne Server); **nicht** mit dem Finger auf einem echten Gerät.
+- Erste native Desktop-App (`crates/desktop`, Feature `gui`): Fenster auf craft-ui/egui, CPython des Rechners als Unterprozess (`thonny_rt` über stdin/stdout). Nur unter Windows im Fenster geprüft; ohne Installer, Heap, Object inspector, Plotter, Ansicht je Aufruf und Umbenennen.
 - Browser-Tests (`e2e/`, Playwright für Python) in Chromium, Firefox und WebKit, auch in der CI vor der Veröffentlichung (CI-Lauf selbst noch nicht erprobt). Geräte-Checkliste: [`spikes/S1-S4-geraete.md`](spikes/S1-S4-geraete.md).
 
 **Wichtigste Lücken gegenüber Thonny:**
 - Vervollständigung, Aufruf-Hinweise (Call tips).
-- Debug „faster“.
-- Heap-Modus, Object inspector, Plotter, Program tree, Files-Ansicht, Notes/TODO.
+- Program tree, Files-Ansicht, Notes/TODO.
 - `turtle`-Ereignisse (Tasten, Maus, Timer), `undo`, Bilder, eigene Formen.
 - Pakete (`micropip`), `matplotlib`, MicroPython-Geräte.
-- Ordner und Binärdateien, ZIP-Import, Einstellungsdialog, native Desktop-App.
+- Ordner und Binärdateien, ZIP-Import, Einstellungsdialog.
 
 Vollständige Gegenüberstellung: Tabelle „Compared with Thonny 5.0.1“ in [`ROADMAP.md`](../ROADMAP.md).
 
@@ -521,8 +521,9 @@ Barrierefreiheits-Audit (BITV/EN 301 549-Prüfschritte), High Contrast; ≥ 95 %
 1. Echtes iPad und einen älteren Schul-PC testen (Spikes S1 und S4), Ergebnisse in `docs/spikes/`.
 2. Offline-Betrieb vollständig machen und im Flugmodus prüfen.
 3. Schulserver-ZIP auf echtem Apache/XAMPP und die Einbettung in einer echten Lernplattform
-   prüfen; danach die native Desktop-App. (Debug „faster“, `breakpoint()`, der Vergleich der
-   Debug-Schritte mit Thonny 5.0.1, Heap-Ansicht, Object inspector, Plotter, Hervorhebung von
-   Namen, COI-Fallback, Link-Sharing und die Schulserver-ZIP sind gebaut.)
+   prüfen; die Desktop-App unter macOS und Linux und mit Screenreader ausprobieren. (Debug
+   „faster“, `breakpoint()`, der Vergleich der Debug-Schritte mit Thonny 5.0.1, Heap-Ansicht,
+   Object inspector, Plotter, Hervorhebung von Namen, COI-Fallback, Link-Sharing, die
+   Schulserver-ZIP und eine erste Desktop-App sind gebaut.)
 
 Vollständige Liste mit Prioritäten: [`ROADMAP.md`](../ROADMAP.md).

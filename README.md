@@ -1,7 +1,7 @@
 # thonny (web) — pre-alpha
 
 A re-implementation of the ideas of [Thonny](https://thonny.org), the Python IDE for beginners,
-as a web app that also runs on tablets, with a native shell planned.
+as a web app that also runs on tablets, with a first native desktop app beside it.
 
 *Deutsch: Eine Neuimplementierung der Ideen von Thonny als Web-App, die auch auf Tablets läuft.
 Stand: **teilweise produktiv / pre-alpha**. Ein frühes Fundament, **keine 1:1-Kopie** von Thonny
@@ -73,11 +73,29 @@ Python, and the main paths by [browser tests](e2e/README.md) in Chromium, Firefo
 - Narrow windows (phone and tablet sizes) and touch screens with a bar of symbols above the keyboard.
 - The optimised build, including a start without the server once Python has loaded (Chromium).
 
+### Desktop app (early)
+
+A native window on [craft-ui](https://github.com/storytold/craft-libs), run by the CPython installed
+on the computer (3.10 or newer; `THONNY_PYTHON` chooses one). It has the editor (tabs, highlighting,
+breakpoints, find and replace, undo), the shell with `input()` and history, both debuggers with step
+back and the expression box, variables, outline, stack, assistant, simple and regular mode, themes,
+the same shortcuts and the thirteen languages. Chinese characters come from the computer's installed
+fonts.
+
+Still missing there: renaming files, heap view, object inspector, plotter, a view of its own for each
+function call, remembered panel sizes, an installer. `turtle` draws in Python's own window. Tried on
+Windows only, not on macOS or Linux, and not with a screen reader. There is no download yet: build it
+yourself.
+
+```sh
+cargo run -p thonny-desktop --features gui -- program.py
+```
+
 ### Not there yet
 
 Completion,
-packages, MicroPython devices, folders and files that are not text, a usable desktop app. Offline
-use is not promised yet. **Nothing has been tried on a real iPad, on Safari or on Firefox**, so
+packages, MicroPython devices, folders and files that are not text. Offline use is not promised
+yet. **Nothing has been tried on a real iPad, on Safari or on Firefox**, so
 neither has selecting and typing in the editor with a finger.
 The full list is in [ROADMAP.md](ROADMAP.md).
 
@@ -98,7 +116,7 @@ crates/protocol   messages between UI and Python (serde)
 crates/debugger   stepping, history, step back, expression box
 crates/app        commands, menus, shortcuts, settings, panel layout, texts, shell log
 crates/web        browser shell (Leptos, WebAssembly)
-crates/desktop    native shell (craft-ui), feature "gui"
+crates/desktop    desktop app (craft-ui), the window behind feature "gui"
 python/thonny_rt  the code that runs inside Python (CPython and Pyodide)
 web/              page, service worker, Pyodide worker, editor bridge, styles
 packaging/        what the ZIP for school servers adds: .htaccess, HOSTING.md
@@ -117,7 +135,7 @@ Python 3.10 or newer, and [Trunk](https://trunkrs.dev) for the web app.
 cargo test --workspace
 python -B -m unittest discover -s python/tests
 cargo check -p thonny-web --target wasm32-unknown-unknown
-cargo check -p thonny-desktop --features gui
+cargo test -p thonny-desktop --features gui
 ```
 
 The browser tests need a release build and Playwright: see [e2e/README.md](e2e/README.md).

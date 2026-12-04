@@ -29,6 +29,7 @@ console_error_panic_hook = "0.1"
 # Native shell. Every craft-libs crate stays at one rev that is on craft-libs `main`;
 # moving it is its own change, together with the egui fork rev in [patch.crates-io].
 craft-behavior = { git = "https://github.com/storytold/craft-libs", rev = "1d663485dd1666fb1c2679d279fac9d3a4268a47" }
+craft-theme = { git = "https://github.com/storytold/craft-libs", rev = "1d663485dd1666fb1c2679d279fac9d3a4268a47" }
 craft-ui = { git = "https://github.com/storytold/craft-libs", rev = "1d663485dd1666fb1c2679d279fac9d3a4268a47" }
 egui = { version = "0.37", default-features = false }
 

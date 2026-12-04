@@ -53,4 +53,5 @@ Not done; each needs a written result in `docs/spikes/`.
 - S3 craft-ui on iPad Safari, to confirm or revise E1.
 - S4 Leptos with CodeMirror 6, symbol bar and on-screen keyboard on iPad, German hardware
   keyboard, dictation, VoiceOver.
-- S5 craft-ui desktop: docking with the standard layout, theme, keymap (the skeleton compiles).
+- S5 craft-ui desktop: docking with the standard layout, theme, keymap. The app draws egui panels
+  with craft's theme, keymap and fonts; docking is not used.

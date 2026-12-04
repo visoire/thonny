@@ -9,9 +9,16 @@ not of Thonny Desktop. The reference for behaviour is Thonny 5.0.1.
 
 ## [Unreleased]
 
-Not tried on a real iPad, Safari or Firefox.
+Not tried on a real iPad, Safari or Firefox. The desktop app was run on Windows only.
 
 ### Added
+- A first desktop app (`cargo run -p thonny-desktop --features gui`), run by the computer's own
+  Python 3.10 or newer: editor with tabs, highlighting, breakpoints, find and replace; shell with
+  `input()` and history; both debuggers with step back; variables, outline, stack and assistant;
+  menus, shortcuts and the thirteen languages. Characters such as Chinese ones are drawn with the
+  computer's installed fonts. Pre-alpha: no installer, not yet built by anyone as a download, no
+  rename, heap, object inspector, plotter or separate view per function call; `turtle` opens
+  Python's own window.
 - Browser tests of the built app (`e2e/`) in Chromium, Firefox and WebKit. CI runs them, and the
   public site is published only when they pass.
 - A checklist for the tests that need real devices (`docs/spikes/S1-S4-geraete.md`).

@@ -40,11 +40,14 @@ class Session:
     ``workdir`` is a folder in which the session keeps the IDE's files; see ``files.py``.
     With ``graphics``, programs that import ``turtle`` draw in the IDE; see ``turtle_graphics.py``.
     Without it the Python in use keeps its own module, which opens a window where there is one.
+    ``folder`` is where the program lies when the IDE does not hand over files: the debuggers step
+    into the modules there, and error reports name them.
     """
 
-    def __init__(self, channel, workdir=None, graphics=False):
+    def __init__(self, channel, workdir=None, graphics=False, folder=None):
         self._channel = channel
         self._workdir = Workdir(workdir) if workdir else None
+        self._folder = self._workdir.path if self._workdir else folder
         self._graphics = graphics
         if graphics:
             turtle_graphics.connect(lambda ops: self.send("draw", ops=ops))
@@ -140,12 +143,11 @@ class Session:
         self.namespace = self._fresh_namespace(filename)
         self._inspector.forget()
         _remember_source(filename, source)
-        folder = self._workdir.path if self._workdir else None
         if mode == "nicer":
-            tracer = NiceTracer(self._channel, self.send, self._flush, filename, folder, inspect=self._inspect)
+            tracer = NiceTracer(self._channel, self.send, self._flush, filename, self._folder, inspect=self._inspect)
         else:
             tracer = FastTracer(
-                self._channel, self.send, self._flush, filename, folder, breakpoints, inspect=self._inspect
+                self._channel, self.send, self._flush, filename, self._folder, breakpoints, inspect=self._inspect
             )
         self._execute(lambda: tracer.run(source, self.namespace), filename)
 
@@ -167,7 +169,9 @@ class Session:
     def _fresh_namespace(self, filename):
         namespace = {"__name__": "__main__", "__builtins__": builtins, "__doc__": None}
         if filename != "<shell>":
-            namespace["__file__"] = filename
+            # A real file has its full path, as under ``python program.py``.
+            on_disk = self._workdir is None and self._folder
+            namespace["__file__"] = os.path.join(self._folder, filename) if on_disk else filename
         return namespace
 
     def _execute(self, action, filename="<shell>"):
@@ -189,7 +193,7 @@ class Session:
             self.stderr.write("KeyboardInterrupt\n")
         except BaseException as error:  # the user's program may raise anything
             status = "error"
-            exception = describe_exception(error, filename, self._workdir and self._workdir.path)
+            exception = describe_exception(error, filename, self._folder)
             self.stderr.write(exception["traceback"])
         finally:
             # An interrupt that arrives now is too late and must not break the report.

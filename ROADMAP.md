@@ -39,7 +39,7 @@ Windows. Nothing here has been tried on a real iPad, Safari or Firefox.
 | Files view, notes, TODO | missing | |
 | Settings dialog, choice of interpreter | missing | |
 | Simple and regular mode, themes, languages | done | translations not checked by people |
-| Native desktop app | missing | the window opens with empty panels |
+| Native desktop app | partly | installer and downloads; rename, heap, object inspector, plotter, a view per function call, remembered panel sizes; tried on Windows only |
 
 ## Milestones
 
@@ -128,7 +128,10 @@ Priority: **A** = needed for a lesson, **B** = useful, **C** = rare or niche.
 
 ## 6. Desktop, devices, distribution
 
-- **B** Native app (craft-ui) with real CPython. Today it opens empty panels.
+- **B** Desktop app (craft-ui, real CPython): add what it lacks (rename, heap, object inspector,
+  plotter, a view per function call, remembered panel sizes) and try it on macOS, Linux and with a
+  screen reader.
+- **B** Desktop app: an installer, or one that brings its own Python.
 - **B** Try the school ZIP (`tools/package_school.py`) on a real Apache or XAMPP server and inside
   a real learning platform; so far only test servers and test browsers. Attach it to releases.
 - **B** MicroPython boards (Pico, ESP32, micro:bit): native and Chromium browsers. Not possible in
