@@ -43,6 +43,13 @@ Not tried on a real iPad, Safari or Firefox.
   `Tab` first.
 - In a browser tab on an iPad or iPhone, a note says once that Safari may delete the stored files,
   and that the app on the Home Screen starts without them. Not seen on a real device.
+- File → Share as link: the program travels in the part of the address after `#`, which browsers do
+  not send to a server. Opening such a link never runs it. Programs up to 20 000 bytes.
+- `input()` and both debuggers also work where the page cannot be cross-origin isolated, such as
+  embedded in a learning platform: the answers go through the service worker. There Interrupt cannot
+  stop a program that is busy computing; Stop can. Tried in the test browsers only.
+- `tools/package_school.py` packs a ZIP for a school server, with an `.htaccess` for Apache, a
+  hosting guide (`HOSTING.md`) and the licences. Not yet tried on a real Apache server.
 
 ### Changed
 - The licence texts of Pyodide and CPython lie in `licenses/`; publishing no longer downloads them.
@@ -55,10 +62,14 @@ Not tried on a real iPad, Safari or Firefox.
 - Syntax colours for programs up to about 200 000 bytes (before: 40 000).
 - The first visit loads the editor's modules, about 300 KB compressed. Building needs
   `python tools/fetch_codemirror.py`.
+- On a page loaded over plain `http://` from another machine, the app says that `input()` and
+  debugging need HTTPS or `localhost`, instead of advising a reload that cannot help.
 - README and NOTICE say that the name "Thonny" is used with the permission of Thonny's maintainer,
   Aivar Annamaa. The project remains unaffiliated.
 
 ### Fixed
+- Embedded in another page, Python did not load in the WebKit test browser once the server had
+  answered "not changed". 0.1.0-alpha.4 has this too. Not checked in real Safari.
 - Found by the comparison with Thonny: a docstring is now a step of its own, slices such as
   `a[1:3]` show their value, a generator that goes on no longer shows the expression it stopped at,
   and stepping over a decorated function starts at its first decorator.

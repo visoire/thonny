@@ -18,6 +18,7 @@ pub mod outline;
 pub mod plot;
 pub mod search;
 pub mod settings;
+pub mod share;
 pub mod shell_log;
 pub mod workspace;
 pub mod zip;

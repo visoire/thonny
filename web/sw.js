@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-// One service worker for two jobs, because two cannot share a scope:
+// One service worker for three jobs, because two cannot share a scope:
 //   1. offline use: once Python has loaded, the page asks for every file of the app to be kept;
 //   2. cross-origin isolation (needed for SharedArrayBuffer, so input() and debugging can wait)
-//      on hosts that cannot send headers, such as GitHub Pages.
+//      on hosts that cannot send headers, such as GitHub Pages;
+//   3. where a page cannot be isolated (embedded in another site), carrying the answers to a
+//      program that waits (see worker-bootstrap.js). Nothing of it leaves the browser.
 // The header technique is the one popularised by coi-serviceworker (Guido Zuidhof, MIT); this is
 // an independent implementation.
 
@@ -43,15 +45,59 @@ self.addEventListener("activate", (event) => {
     );
 });
 
+// How long a request for an answer is held before the worker is told to ask again.
+const HOLD_MS = 5000;
+const waiting = new Map(); // channel -> hands an answer to the held request
+const answered = new Map(); // channel -> an answer nobody has asked for yet
+
+function reply(json) {
+    return new Response(json, {
+        status: json === null ? 204 : 200,
+        headers: {
+            "Cache-Control": "no-store",
+            "Content-Type": "application/json",
+            "Cross-Origin-Resource-Policy": "same-origin",
+            "X-Thonny-Relay": "1",
+        },
+    });
+}
+
+function relayed(url) {
+    const channel = url.pathname.split("/").pop();
+    if (url.search === "?probe") return reply(null);
+    const json = answered.get(channel);
+    if (json !== undefined) {
+        answered.delete(channel);
+        return reply(json);
+    }
+    return new Promise((resolve) => {
+        const done = (value) => {
+            clearTimeout(timer);
+            waiting.delete(channel);
+            resolve(reply(value));
+        };
+        const timer = setTimeout(() => done(null), HOLD_MS);
+        waiting.set(channel, done);
+    });
+}
+
 self.addEventListener("message", (event) => {
+    if (event.data?.kind === "answer") {
+        const take = waiting.get(event.data.channel);
+        if (take) take(event.data.json);
+        else answered.set(event.data.channel, event.data.json);
+        return;
+    }
     // A failure, for example no connection, leaves what is already kept.
     if (event.data === "keep") event.waitUntil(keepAll().catch(() => {}));
 });
 
 self.addEventListener("fetch", (event) => {
     const request = event.request;
-    if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
-    event.respondWith(respond(request));
+    const url = new URL(request.url);
+    if (request.method !== "GET" || url.origin !== self.location.origin) return;
+    const answers = url.href.startsWith(new URL("thonny-answer/", self.registration.scope).href);
+    event.respondWith(answers ? relayed(url) : respond(request));
 });
 
 // A name with a hash, or part of the pinned Pyodide: what is stored under it never changes.
@@ -94,7 +140,10 @@ async function respond(request) {
     }
     try {
         // "no-cache": ask the server, even while the browser's own copy counts as fresh.
-        const response = await fetch(request, fixed ? undefined : { cache: "no-cache" });
+        let response = await fetch(request, fixed ? undefined : { cache: "no-cache" });
+        // WebKit passes on the browser's own "has it changed?", and a "no" has no body to hand
+        // out with other headers: ask for the whole file instead.
+        if (response.status === 304) response = await fetch(request.url, { cache: "reload" });
         if (response.status === 200) await cache.put(request, response.clone());
         return isolate(response);
     } catch (error) {

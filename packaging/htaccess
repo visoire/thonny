@@ -1,0 +1,17 @@
+# For Apache (XAMPP). See HOSTING.md. Needs "AllowOverride FileInfo" or "All" for this folder.
+
+AddType application/wasm .wasm
+AddType text/javascript .js .mjs
+AddType application/manifest+json .webmanifest
+
+# The .py files are read by the browser; the server must not run them.
+RemoveHandler .py
+AddType text/plain .py
+
+# Lets input() and the debugger wait (cross-origin isolation). Where mod_headers is off, the app's
+# own service worker adds the same headers after one reload.
+<IfModule mod_headers.c>
+    Header set Cross-Origin-Opener-Policy "same-origin"
+    Header set Cross-Origin-Embedder-Policy "require-corp"
+    Header set Cross-Origin-Resource-Policy "same-origin"
+</IfModule>

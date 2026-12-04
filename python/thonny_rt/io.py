@@ -76,7 +76,7 @@ class ChannelInput(io.TextIOBase):
         self._flush()
         # A web page without cross-origin isolation cannot answer while Python is running.
         if not getattr(self._channel, "blocking", True):
-            raise RuntimeError("input() needs cross-origin isolation. Reload the page once.")
+            raise RuntimeError("input() needs cross-origin isolation, which this page does not have.")
         self._send("input_request")
         while True:
             message = self._channel.receive()

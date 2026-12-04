@@ -56,6 +56,18 @@ class Quiet(SimpleHTTPRequestHandler):
         self.send_header("Cache-Control", "no-cache")
         super().end_headers()
 
+    def do_GET(self):
+        # Another site's page with the app in a frame, as a learning platform shows it.
+        if self.path != "/embed.html":
+            return super().do_GET()
+        app = f"http://localhost:{self.server.server_address[1]}/"
+        page = f'<!doctype html><iframe src="{app}" style="width:1300px;height:720px"></iframe>'
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html")
+        self.send_header("Content-Length", str(len(page)))
+        self.end_headers()
+        self.wfile.write(page.encode())
+
 
 class Hosting(ThreadingHTTPServer):
     daemon_threads = True
@@ -601,6 +613,109 @@ class Names(AppTest):
         expect(marks).to_have_text(["a", "b", "a", "b"])
         self.menu("View", "Highlight local variables")
         expect(marks).to_have_count(0)
+
+
+class Inside:
+    """What the tests use of a page, looking into its frame."""
+
+    def __init__(self, page):
+        frame = page.frame_locator("iframe")
+        self.keyboard = page.keyboard
+        self.locator = frame.locator
+        self.get_by_role = frame.get_by_role
+
+
+class Embedded(AppTest):
+    """In a frame of a page that is not cross-origin isolated: no shared memory."""
+
+    host = "localhost"
+
+    def setUp(self):
+        self.server = Server()
+        self.addCleanup(self.server.stop)
+        self.context = browser.new_context(viewport=self.viewport)
+        self.addCleanup(self.context.close)
+        self.context.add_init_script(
+            "if (!localStorage.getItem('thonny.settings'))"
+            f" localStorage.setItem('thonny.settings', {json.dumps(json.dumps(SETTINGS))});"
+        )
+        outer = self.context.new_page()
+        self.errors = []
+        outer.on("pageerror", lambda error: self.errors.append(str(error)))
+        outer.on("console", self.heard)
+        outer.goto(self.server.url.replace("localhost", self.host) + "embed.html")
+        frame = outer.wait_for_selector("iframe").content_frame()
+        # The frame reloads once, to come under the service worker.
+        frame.wait_for_function(
+            "() => sessionStorage.getItem('thonny.isolation-reload') && navigator.serviceWorker.controller"
+            " && document.querySelector('.statusbar [role=status]')?.textContent === 'Ready'",
+            timeout=LOAD_MS,
+        )
+        self.assertFalse(frame.evaluate("crossOriginIsolated"))
+        self.page = Inside(outer)
+
+    def test_input_and_the_debugger_work_without_shared_memory(self):
+        expect(self.page.locator(".notice")).to_have_count(0)
+        self.program("name = input('Name? ')\nprint('Hello', name)")
+        self.tool("run").click()
+        field = self.page.locator(".shell-line.waiting textarea")
+        field.fill("Ada")
+        field.press("Enter")
+        expect(self.shell).to_contain_text("Hello Ada")
+        expect(self.status).to_have_text("Ready")
+        self.program("total = 1\ntotal = total + 41\nprint('sum', total)")
+        self.tool("debug_nicer").click()
+        # Each step waits for the page to answer.
+        for _ in range(2):
+            self.tool("step_over").click()
+            expect(self.tool("step_over")).to_be_enabled()
+        expect(self.page.locator(".panel-variables")).to_contain_text("total")
+        self.tool("resume").click()
+        expect(self.shell).to_contain_text("sum 42")
+        expect(self.status).to_have_text("Ready")
+
+    def test_a_computing_program_is_ended_by_stop(self):
+        self.program("while True:\n    pass")
+        self.tool("run").click()
+        self.menu("Run", "Interrupt execution")
+        expect(self.shell).to_contain_text("cannot be interrupted")
+        self.tool("stop_restart").click()
+        expect(self.shell).to_contain_text("Python was restarted")
+        expect(self.status).to_have_text("Ready", timeout=LOAD_MS)
+
+
+class EmbeddedByAnotherOrigin(Embedded):
+    host = "127.0.0.1"
+
+
+class Sharing(AppTest):
+    def test_a_program_travels_in_a_link_and_is_not_run(self):
+        self.program("print('ge' + 'teilt')")
+        self.menu("File", "Share as link")
+        field = self.page.locator("dialog.ask input")
+        expect(field).to_be_visible()
+        link = field.input_value()
+        self.assertIn("/#share=", link)
+        self.page.keyboard.press("Escape")
+        # In another browser the link opens the program, and takes itself out of the address.
+        context = browser.new_context(viewport=self.viewport)
+        self.addCleanup(context.close)
+        context.add_init_script(f"localStorage.setItem('thonny.settings', {json.dumps(json.dumps(SETTINGS))});")
+        other = context.new_page()
+        other.on("console", self.heard)
+        other.goto(link)
+        expect(other.locator(".editor .cm-content")).to_have_text("print('ge' + 'teilt')")
+        expect(other.locator(".shell-output")).to_contain_text("main.py: This program came with a link")
+        expect(other.locator(".statusbar [role=status]")).to_have_text("Ready", timeout=LOAD_MS)
+        other.wait_for_function("() => location.hash === ''")
+        expect(other.locator(".shell-output")).not_to_contain_text("geteilt")
+        # Pasted over a changed program, it gets a tab of its own.
+        self.program("mine = 1")
+        self.page.goto(link)
+        expect(self.page.locator(".file-name")).to_have_text(["main.py", "main-2.py"])
+        expect(self.editor).to_have_text("print('ge' + 'teilt')")
+        self.page.locator(".file-name", has_text="main.py").first.click()
+        expect(self.editor).to_have_text("mine = 1")
 
 
 class Offline(AppTest):

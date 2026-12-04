@@ -78,7 +78,7 @@ Vollständige Gegenüberstellung: Tabelle „Compared with Thonny 5.0.1“ in [`
 | E6 | AST-Debugger | **Port von Thonnys `NiceTracer` (MIT) als Python-Laufzeitmodul `thonny_rt`**, das in CPython und Pyodide identisch läuft. Der Rust-Kern hält Zustände, Verlauf, Step-back und das Modell der Ausdrucks-Box. | Bewährte Semantik, Original-Zeilennummern bleiben erhalten (AST wird mit Originalpositionen kompiliert), schnellster Weg zu echter Parität. |
 | E7 | RustPython | **Nicht** als Engine. Höchstens Parser-Bausteine aus dem Ruff-Ökosystem (`ruff_python_parser`, MIT) für Outline/Analyse in Rust. | Unvollständige Stdlib, abweichende Fehlermeldungen, keine Pakete; widerspricht Ziel 1 (Vertrautheit). |
 | E8 | MicroPython | Geräte (Pico/ESP32/micro:bit) per **Raw-Paste-REPL**: nativ über serielle Schnittstelle, im Web über WebSerial/WebUSB (nur Chromium). Optionale **MicroPython-WASM-„Lite“-Engine** erst ab v1.0. | Safari/iPadOS hat weder WebSerial noch WebUSB noch WebBluetooth **(verifizieren, Stand iPadOS 26)**; das muss offen kommuniziert werden. |
-| E9 | `input()`/Stepping blockierend | `SharedArrayBuffer` + `Atomics.wait` im Worker; COI ohne Server-Header über den eigenen Service Worker (Technik von `coi-serviceworker`, MIT). Fallback ohne COI (synchrones XHR, `sync-message`-Muster): **noch nicht gebaut**, die App sagt dann, dass `input()` und Debuggen nicht gehen. | Beides in WebTigerPython produktiv erprobt (`src/pyodide/pyodideStore.ts`, `src/file_system/fileWorkerSyncMessageProxy.ts`). |
+| E9 | `input()`/Stepping blockierend | `SharedArrayBuffer` + `Atomics.wait` im Worker; COI ohne Server-Header über den eigenen Service Worker (Technik von `coi-serviceworker`, MIT). Fallback ohne COI (synchrones XHR, `sync-message`-Muster): eigene Umsetzung in `web/sw.js`; Interrupt geht dort nicht, nur Stop. Ohne HTTPS/`localhost` gehen `input()` und Debuggen nicht, die App sagt das. | Beides in WebTigerPython produktiv erprobt (`src/pyodide/pyodideStore.ts`, `src/file_system/fileWorkerSyncMessageProxy.ts`). |
 | E10 | Lizenz | **MIT OR Apache-2.0** (wie craft-libs); aus Thonny portierte Dateien tragen zusätzlich Thonnys MIT-Hinweis. Kein Code aus pyide (AGPL-3.0), WebTigerPython (MPL-2.0) oder Structorizer (GPL-3.0) kopieren. | Kompatibel mit Thonny (MIT) und craft-libs (MIT/Apache-2.0); Copyleft-Referenzen nur als Ideenquelle. |
 | E11 | Name | **„Thonny“** für die Web-Version, mit Erlaubnis von Aivar Annamaa (D1 geklärt, festgehalten am 2026-12-03). | Vertraut für die Nutzer; der Hinweis „nicht verbunden mit dem Thonny-Projekt“ bleibt. |
 
@@ -520,8 +520,9 @@ Barrierefreiheits-Audit (BITV/EN 301 549-Prüfschritte), High Contrast; ≥ 95 %
 
 1. Echtes iPad und einen älteren Schul-PC testen (Spikes S1 und S4), Ergebnisse in `docs/spikes/`.
 2. Offline-Betrieb vollständig machen und im Flugmodus prüfen.
-3. COI-Fallback für eingebettete Seiten, Link-Sharing und Schulserver-ZIP. (Debug „faster“,
-   `breakpoint()`, der Vergleich der Debug-Schritte mit Thonny 5.0.1, Heap-Ansicht, Object
-   inspector, Plotter und Hervorhebung von Namen sind gebaut.)
+3. Schulserver-ZIP auf echtem Apache/XAMPP und die Einbettung in einer echten Lernplattform
+   prüfen; danach die native Desktop-App. (Debug „faster“, `breakpoint()`, der Vergleich der
+   Debug-Schritte mit Thonny 5.0.1, Heap-Ansicht, Object inspector, Plotter, Hervorhebung von
+   Namen, COI-Fallback, Link-Sharing und die Schulserver-ZIP sind gebaut.)
 
 Vollständige Liste mit Prioritäten: [`ROADMAP.md`](../ROADMAP.md).

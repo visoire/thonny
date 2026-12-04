@@ -46,6 +46,37 @@ pub fn is_cross_origin_isolated() -> bool {
         .is_ok_and(|value| value.is_truthy())
 }
 
+/// The address of the app, without anything after `?` or `#`.
+pub fn page_address() -> String {
+    let location = window().location();
+    format!("{}{}", location.origin().unwrap_or_default(), location.pathname().unwrap_or_default())
+}
+
+/// Takes the part after `#` out of the address bar, without a new entry in the history.
+pub fn drop_fragment() {
+    if let Ok(history) = window().history() {
+        let _ = history.replace_state_with_url(&JsValue::NULL, "", Some(&page_address()));
+    }
+}
+
+/// Starts writing `text` to the clipboard. `None` where a page may not.
+pub fn copy(text: &str) -> Option<js_sys::Promise> {
+    let navigator = window().navigator();
+    // Absent on insecure origins.
+    let present = js_sys::Reflect::get(&navigator, &JsValue::from_str("clipboard")).ok()?.is_truthy();
+    present.then(|| navigator.clipboard().write_text(text))
+}
+
+/// The service worker that sees this page's requests, if there is one.
+pub fn service_worker_in_charge() -> Option<web_sys::ServiceWorker> {
+    let navigator = window().navigator();
+    // Absent on insecure origins.
+    if !js_sys::Reflect::has(&navigator, &JsValue::from_str("serviceWorker")).unwrap_or(false) {
+        return None;
+    }
+    navigator.service_worker().controller()
+}
+
 /// Offers `text` as a file download.
 pub fn download(filename: &str, text: &str) -> Result<(), JsValue> {
     let parts = js_sys::Array::of1(&JsValue::from_str(text));
@@ -72,6 +103,16 @@ fn offer(filename: &str, blob: &web_sys::Blob) -> Result<(), JsValue> {
         Duration::from_secs(60),
     );
     Ok(())
+}
+
+/// Why a program cannot wait for the page here, and what helps. Pages from plain `http://` on
+/// another machine get neither shared memory nor a service worker, so reloading would not help.
+pub fn cannot_wait_message() -> &'static str {
+    if window().is_secure_context() {
+        "input() and debugging need cross-origin isolation. Reload the page once."
+    } else {
+        "input() and debugging need HTTPS or localhost. This page was loaded without it."
+    }
 }
 
 /// Installs `sw.js`. It provides offline use and, on hosts that cannot send headers, the

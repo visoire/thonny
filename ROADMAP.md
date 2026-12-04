@@ -50,7 +50,7 @@ Priority: **A** = needed for a lesson, **B** = useful, **C** = rare or niche.
 | 0.1.0-alpha.x | Dependable basics | the known gaps below that are marked A in section 1 are closed |
 | 0.1.0 | First lesson-ready web version | a 45 minute lesson works on a real iPad and a school PC, offline after the first visit |
 | 0.3.0 | Depth and desktop | native app with CPython |
-| 0.5.0 | Everyday school use | MicroPython devices, packages, completion, sharing, teacher guide |
+| 0.5.0 | Everyday school use | MicroPython devices, packages, completion, teacher guide |
 | 1.0.0 | Stable and accessible | accessibility audit, at least 95 % identical debugger steps to Thonny |
 
 ## 1. Next: reliability and proof (before more features)
@@ -86,11 +86,13 @@ Priority: **A** = needed for a lesson, **B** = useful, **C** = rare or niche.
 - **C** Undo history of a file is lost when it is closed or the page is reloaded.
 - **B** Completion (`Ctrl+Space`) and call tips.
 - **C** Cut, copy and paste in the Edit menu.
-- **C** Sharing a program as a link (the code stays in the part of the address that is not sent).
+- **C** Share as link holds one program: not several files, and no QR code.
 
 ## 3. Running and shell
 
 - **B** Interrupt while debugging.
+- **B** Embedded pages (no shared memory): Interrupt cannot stop a computing program; only Stop,
+  which loads Python again.
 - **C** Make the length from which lines are folded (1000) and the output kept adjustable.
 - **C** Stop in a plain run that is computing still loads a new Python; it could try an interrupt
   first.
@@ -127,7 +129,8 @@ Priority: **A** = needed for a lesson, **B** = useful, **C** = rare or niche.
 ## 6. Desktop, devices, distribution
 
 - **B** Native app (craft-ui) with real CPython. Today it opens empty panels.
-- **B** Release ZIP of the web app and a hosting guide for school servers and XAMPP.
+- **B** Try the school ZIP (`tools/package_school.py`) on a real Apache or XAMPP server and inside
+  a real learning platform; so far only test servers and test browsers. Attach it to releases.
 - **B** MicroPython boards (Pico, ESP32, micro:bit): native and Chromium browsers. Not possible in
   Safari on iPad, which offers no access to serial ports or USB.
 - **C** Signed desktop releases.

@@ -62,6 +62,7 @@ commands! {
     SaveFile => ("save", "Save", "Save", true),
     SaveAs => ("save_as", "Save as…", "Save as", true),
     DownloadAll => ("download_all", "Download all files (ZIP)", "ZIP", true),
+    ShareLink => ("share_link", "Share as link…", "Share", true),
     RenameFile => ("rename", "Rename…", "Rename", true),
     CloseFile => ("close", "Close", "Close", true),
     Undo => ("undo", "Undo", "Undo", true),

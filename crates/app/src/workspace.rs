@@ -237,6 +237,36 @@ impl Workspace {
         Ok(())
     }
 
+    /// Shows a program that came with a link, without replacing anything: one that is already
+    /// open is selected, a taken name gets a number. Returns the name used.
+    pub fn open_shared(&mut self, name: &str, text: String) -> Result<String, FileError> {
+        if !is_file_name(name) {
+            return Err(FileError::BadName);
+        }
+        if let Some(at) = self.files.iter().position(|file| file.name == name && file.text == text) {
+            self.active = at;
+            return Ok(name.to_owned());
+        }
+        let blank = self.files.len() == 1 && self.files[0].name == FIRST_NAME && self.files[0].text.is_empty();
+        let (stem, ending) = name.rfind('.').map_or((name, ""), |dot| name.split_at(dot));
+        let used = std::iter::once(name.to_owned())
+            .chain((2..=MAX_FILES + 1).map(|number| format!("{stem}-{number}{ending}")))
+            .find(|name| blank || self.position(name).is_none())
+            .filter(|name| is_file_name(name))
+            .ok_or(FileError::NameTaken)?;
+        // Not kept: the user has it nowhere but in the link, so closing it asks.
+        let mut file = OpenFile { name: used.clone(), text, ..OpenFile::default() };
+        if blank {
+            file.id = self.files[0].id;
+            self.files[0] = file;
+            self.active = 0;
+        } else {
+            self.push(file)?;
+            self.active = self.files.len() - 1;
+        }
+        Ok(used)
+    }
+
     /// Whether opening `text` as `name` would lose something, so the user must be asked.
     pub fn open_would_lose_work(&self, name: &str, text: &str) -> bool {
         self.position(name).is_some_and(|at| self.files[at].has_unsaved_work() && self.files[at].text != text)

@@ -64,6 +64,12 @@ Python, and the main paths by [browser tests](e2e/README.md) in Chromium, Firefo
 - Thirteen interface languages: English, German, French, Dutch, Luxembourgish, Spanish, Portuguese
   (Brazil), Italian, Chinese (simplified and traditional), Czech, Russian, Polish. Made with AI help
   and not yet checked by native speakers; Python's own messages stay in English.
+- File → Share as link: a link that holds the program itself, up to 20 000 bytes. Nothing is
+  uploaded, and opening a link does not run it.
+- Embedded in another page (an `<iframe>`, as in a learning platform): `input()` and debugging work
+  through the service worker; Interrupt cannot stop a computing program there. Test browsers only.
+- A ZIP for school servers with a [hosting guide](packaging/HOSTING.md). Not yet tried on a real
+  Apache server or learning platform.
 - Narrow windows (phone and tablet sizes) and touch screens with a bar of symbols above the keyboard.
 - The optimised build, including a start without the server once Python has loaded (Chromium).
 
@@ -95,10 +101,11 @@ crates/web        browser shell (Leptos, WebAssembly)
 crates/desktop    native shell (craft-ui), feature "gui"
 python/thonny_rt  the code that runs inside Python (CPython and Pyodide)
 web/              page, service worker, Pyodide worker, editor bridge, styles
+packaging/        what the ZIP for school servers adds: .htaccess, HOSTING.md
 tests/corpus      sample programs used by the tests
 tests/golden      the debugger's steps for them, recorded from Thonny 5.0.1
 e2e/              browser tests of the built app
-tools/            fetch Pyodide and CodeMirror, write third-party notices, record Thonny's steps
+tools/            fetch Pyodide and CodeMirror, pack the school ZIP, third-party notices, Thonny's steps
 ```
 
 ## Build and test
@@ -132,10 +139,14 @@ each in `web/vendor/codemirror/`. The modules are served as published, not minif
 300 KB compressed.
 
 `trunk build --release` writes the static site to `web/dist`. It can be served from any folder
-over HTTPS or from `localhost`. `input()` and debugging need cross-origin isolation: send
+over HTTPS or from `localhost`. `input()` and debugging use cross-origin isolation: send
 `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`, or let
-the included service worker add them (it takes effect after one reload). Opening `index.html`
-from disk does not work.
+the included service worker add them (it takes effect after one reload). Where a page cannot be
+isolated, the service worker carries the answers instead. Opening `index.html` from disk does not
+work.
+
+For a school server, `python tools/package_school.py` then packs `target/thonny-web-…-school.zip`;
+see [packaging/HOSTING.md](packaging/HOSTING.md).
 
 The public site is published by the `site` job in `.github/workflows/ci.yml` on every push to
 `main`, after the checks and the browser tests.

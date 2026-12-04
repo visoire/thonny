@@ -11,6 +11,7 @@ use thonny_app::call_view::Viewed;
 use thonny_app::drawing::Drawing;
 use thonny_app::editing::{self, Edit};
 use thonny_app::search;
+use thonny_app::share;
 use thonny_app::zip;
 use thonny_app::{
     CommandId, LayoutClass, PanelId, Platform, RuntimeStatus, Settings, ShellLog, ShellStream, Status, Workspace, tr,
@@ -19,7 +20,7 @@ use thonny_debugger::position::{byte_offset_of_utf16, utf16_offset};
 use thonny_debugger::{Breakpoints, Debugger, Effect as DebugEffect, StepCommand};
 use thonny_protocol::{Command, DebugMode, DebugState, Draw, Event, ExceptionInfo, SourceFile, ValueInfo, Variable};
 use wasm_bindgen::JsCast;
-use wasm_bindgen_futures::spawn_local;
+use wasm_bindgen_futures::{JsFuture, spawn_local};
 
 use crate::browser;
 use crate::codemirror::{self, CodeEditor};
@@ -259,7 +260,62 @@ impl Ide {
         if unreadable {
             ide.report("The stored files could not be read. A copy was set aside.");
         }
+        // A link with a program in it, opened or pasted into this tab.
+        let pasted = window_event_listener(ev::hashchange, move |_| ide.take_shared_program());
+        on_cleanup(move || pasted.remove());
+        ide.take_shared_program();
         ide
+    }
+
+    /// Opens the program that came with the page's address, if there is one. It is only shown,
+    /// never run.
+    fn take_shared_program(self) {
+        let Some(fragment) = shared_fragment() else { return };
+        // Until Python is ready the page may still reload itself once (see
+        // `browser::register_service_worker`), and has to find the link again then. Opening the
+        // same program twice only selects it.
+        if self.status.get_untracked() != RuntimeStatus::Loading {
+            browser::drop_fragment();
+        }
+        let Some((name, text)) = share::read(&fragment) else {
+            self.report("This link does not hold a program. It may have been cut off.");
+            return;
+        };
+        let mut opened = Ok(String::new());
+        self.workspace.update(|files| opened = files.open_shared(&name, text));
+        match opened {
+            Ok(name) => {
+                // At once: the page may be about to reload.
+                self.store_pending.set_value(true);
+                self.store_now();
+                self.report_file(&name, "This program came with a link. Read it before you run it.");
+            }
+            Err(error) => self.report(error.message()),
+        }
+    }
+
+    /// A link that holds the program in the editor.
+    fn share_link(self) {
+        let name = self.filename.get_untracked();
+        let Some(fragment) = self.code.with_untracked(|code| share::fragment(&name, code)) else {
+            self.report("The program is too long for a link.");
+            return;
+        };
+        let link = format!("{}#{fragment}", browser::page_address());
+        // Now, while the browser still counts this as the user's own click.
+        let copying = browser::copy(&link);
+        spawn_local(async move {
+            let copied = match copying {
+                Some(promise) => JsFuture::from(promise).await.is_ok(),
+                None => false,
+            };
+            let text = if copied {
+                "The link is copied. It holds the program itself; nothing is uploaded."
+            } else {
+                "Copy this link. It holds the program itself; nothing is uploaded."
+            };
+            let _ = self.question.line(untrack(|| self.text(text)), &link).await;
+        });
     }
 
     fn store_soon(self) {
@@ -340,6 +396,7 @@ impl Ide {
             C::SaveFile => self.save_file(),
             C::SaveAs => self.save_as(),
             C::DownloadAll => self.download_all(),
+            C::ShareLink => self.share_link(),
             C::RenameFile => {
                 let renamed = self.rename_file();
                 spawn_local(async move {
@@ -437,9 +494,14 @@ impl Ide {
             self.waiting_input.set(false);
             return;
         }
+        let can = self.runtime.with_value(|runtime| runtime.as_ref().is_some_and(Runtime::can_interrupt));
+        if !can {
+            self.report("A computing program cannot be interrupted on this page. Stop restarts Python.");
+            return;
+        }
         let sent = self.runtime.with_value(|runtime| runtime.as_ref().map(Runtime::interrupt));
         if let Some(Err(_)) = sent {
-            self.notice.set(Some("input() and debugging need cross-origin isolation. Reload the page once."));
+            self.notice.set(Some(browser::cannot_wait_message()));
         }
     }
 
@@ -831,7 +893,7 @@ impl Ide {
     fn start_program(self, debug: Option<DebugMode>) {
         let can_block = self.runtime.with_value(|runtime| runtime.as_ref().is_some_and(Runtime::can_block));
         if debug.is_some() && !can_block {
-            self.notice.set(Some("input() and debugging need cross-origin isolation. Reload the page once."));
+            self.notice.set(Some(browser::cannot_wait_message()));
             return;
         }
         let source = self.code.get_untracked();
@@ -1088,8 +1150,11 @@ impl Ide {
                 self.status.set(RuntimeStatus::Idle);
                 self.append(ShellStream::System, &format!("Python {python_version} (Pyodide)\n"));
                 browser::keep_for_offline();
+                if shared_fragment().is_some() {
+                    browser::drop_fragment();
+                }
                 if !self.runtime.with_value(|runtime| runtime.as_ref().is_some_and(Runtime::can_block)) {
-                    self.notice.set(Some("input() and debugging need cross-origin isolation. Reload the page once."));
+                    self.notice.set(Some(browser::cannot_wait_message()));
                 }
                 self.refresh_inspection();
             }
@@ -1168,6 +1233,11 @@ impl Ide {
             );
         }
     }
+}
+
+/// The part of the address that holds a shared program, if there is one.
+fn shared_fragment() -> Option<String> {
+    window().location().hash().ok().filter(|hash| share::is_shared(hash))
 }
 
 /// The stored files, and whether there were some that could not be read.

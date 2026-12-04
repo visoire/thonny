@@ -4,6 +4,13 @@
 //! to a running program (input, the next debug step) go into a `SharedArrayBuffer` it waits on:
 //! two `i32` words (state, length), then the UTF-8 JSON. A second buffer of one word is Pyodide's
 //! interrupt buffer: writing 2 (SIGINT) into it raises `KeyboardInterrupt` in the running program.
+//!
+//! A page that is not cross-origin isolated, such as one embedded in a learning platform, has no
+//! shared memory. There the waiting worker sends a synchronous request that `web/sw.js` holds
+//! until the page has given the service worker the answer. Interrupting is not possible then.
+
+use std::cell::Cell;
+use std::rc::Rc;
 
 use thonny_protocol::{Command, Event, decode, encode};
 use wasm_bindgen::closure::Closure;
@@ -24,9 +31,19 @@ pub enum Message {
     Broken(String),
 }
 
-struct Answers {
-    header: js_sys::Int32Array,
-    body: js_sys::Uint8Array,
+/// How answers reach a program that waits.
+enum Answers {
+    Shared {
+        header: js_sys::Int32Array,
+        body: js_sys::Uint8Array,
+    },
+    /// Through the service worker, under a name only this worker asks for. `works` turns false
+    /// when the worker finds that its requests do not reach the service worker.
+    Relayed {
+        service: web_sys::ServiceWorker,
+        channel: String,
+        works: Rc<Cell<bool>>,
+    },
 }
 
 pub struct Runtime {
@@ -44,8 +61,14 @@ impl Runtime {
         let worker = web_sys::Worker::new_with_options("worker-bootstrap.js", &options)?;
 
         let on_event = report.clone();
+        let relay_works = Rc::new(Cell::new(true));
+        let relay = relay_works.clone();
         let on_message = Closure::<dyn Fn(web_sys::MessageEvent)>::new(move |event: web_sys::MessageEvent| {
-            if let Some(message) = parse(&event.data()) {
+            let data = event.data();
+            // Said before Python is ready, so that the page knows when it asks.
+            if field(&data, "kind").as_deref() == Some("no-relay") {
+                relay.set(false);
+            } else if let Some(message) = parse(&data) {
                 on_event(message);
             }
         });
@@ -61,14 +84,18 @@ impl Runtime {
         let answers = if browser::is_cross_origin_isolated() {
             let buffer = js_sys::SharedArrayBuffer::new(HEADER_BYTES + ANSWER_BYTES);
             set(&init, "buffer", &buffer)?;
-            Some(Answers {
+            Some(Answers::Shared {
                 header: js_sys::Int32Array::new_with_byte_offset_and_length(&buffer, 0, 2),
                 body: js_sys::Uint8Array::new_with_byte_offset(&buffer, HEADER_BYTES),
             })
+        } else if let Some(service) = browser::service_worker_in_charge() {
+            let channel = format!("{:x}", (js_sys::Math::random() * 1e15) as u64);
+            set(&init, "channel", &JsValue::from_str(&channel))?;
+            Some(Answers::Relayed { service, channel, works: relay_works })
         } else {
             None
         };
-        let interrupt = if answers.is_some() {
+        let interrupt = if matches!(answers, Some(Answers::Shared { .. })) {
             let buffer = js_sys::SharedArrayBuffer::new(4);
             set(&init, "interrupt", &buffer)?;
             Some(js_sys::Int32Array::new(&buffer))
@@ -82,7 +109,16 @@ impl Runtime {
 
     /// Whether a running program can wait for the page.
     pub fn can_block(&self) -> bool {
-        self.answers.is_some()
+        match &self.answers {
+            Some(Answers::Shared { .. }) => true,
+            Some(Answers::Relayed { works, .. }) => works.get(),
+            None => false,
+        }
+    }
+
+    /// Whether a computing program can be interrupted. Without shared memory only a restart helps.
+    pub fn can_interrupt(&self) -> bool {
+        self.interrupt.is_some()
     }
 
     /// Gives a command to the idle worker.
@@ -113,17 +149,27 @@ impl Runtime {
             return Err(JsValue::from_str("the page is not cross-origin isolated"));
         };
         let json = encode(command).map_err(|error| JsValue::from_str(&error.to_string()))?;
+        let (header, body) = match answers {
+            Answers::Shared { header, body } => (header, body),
+            Answers::Relayed { service, channel, .. } => {
+                let message = js_sys::Object::new();
+                set(&message, "kind", &JsValue::from_str("answer"))?;
+                set(&message, "channel", &JsValue::from_str(channel))?;
+                set(&message, "json", &JsValue::from_str(&json))?;
+                return service.post_message(&message);
+            }
+        };
         let length = u32::try_from(json.len()).ok().filter(|length| *length <= ANSWER_BYTES);
         let Some(length) = length else {
             return Err(JsValue::from_str("the input is too long"));
         };
-        if js_sys::Atomics::load(&answers.header, 0)? != 0 {
+        if js_sys::Atomics::load(header, 0)? != 0 {
             return Err(JsValue::from_str("the program has not read the previous answer"));
         }
-        answers.body.subarray(0, length).copy_from(json.as_bytes());
-        js_sys::Atomics::store(&answers.header, 1, length as i32)?;
-        js_sys::Atomics::store(&answers.header, 0, 1)?;
-        js_sys::Atomics::notify(&answers.header, 0)?;
+        body.subarray(0, length).copy_from(json.as_bytes());
+        js_sys::Atomics::store(header, 1, length as i32)?;
+        js_sys::Atomics::store(header, 0, 1)?;
+        js_sys::Atomics::notify(header, 0)?;
         Ok(())
     }
 }
@@ -141,15 +187,18 @@ fn set(object: &js_sys::Object, key: &str, value: &JsValue) -> Result<(), JsValu
     js_sys::Reflect::set(object, &JsValue::from_str(key), value).map(|_| ())
 }
 
+fn field(data: &JsValue, name: &str) -> Option<String> {
+    js_sys::Reflect::get(data, &JsValue::from_str(name)).ok()?.as_string()
+}
+
 fn parse(data: &JsValue) -> Option<Message> {
-    let field = |name: &str| js_sys::Reflect::get(data, &JsValue::from_str(name)).ok()?.as_string();
-    match field("kind")?.as_str() {
-        "event" => Some(match decode::<Event>(&field("json")?) {
+    match field(data, "kind")?.as_str() {
+        "event" => Some(match decode::<Event>(&field(data, "json")?) {
             Ok(event) => Message::Event(event),
             Err(error) => Message::Broken(error.to_string()),
         }),
-        "unavailable" => Some(Message::Unavailable(field("reason").unwrap_or_default())),
-        "broken" => Some(Message::Broken(field("reason").unwrap_or_default())),
+        "unavailable" => Some(Message::Unavailable(field(data, "reason").unwrap_or_default())),
+        "broken" => Some(Message::Broken(field(data, "reason").unwrap_or_default())),
         _ => None,
     }
 }

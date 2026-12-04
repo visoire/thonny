@@ -42,7 +42,7 @@ macro_rules! menu {
 
 /// The menu bar of regular mode, in Thonny's order. Simple mode has none.
 pub const MENUS: &[Menu] = &[
-    menu!("File": NewFile, OpenFile, CloseFile, -, SaveFile, SaveAs, DownloadAll, RenameFile),
+    menu!("File": NewFile, OpenFile, CloseFile, -, SaveFile, SaveAs, DownloadAll, RenameFile, -, ShareLink),
     menu!("Edit": Undo, Redo, -, SelectAll, Indent, Dedent, ToggleComment, -, Find, GoToLine),
     menu!("View": ToggleVariables, ToggleOutline, ToggleStack, ToggleAssistant, ToggleHeap, ToggleInspector,
         TogglePlotter, -, ToggleNameHighlight, ToggleLocalHighlight, -, IncreaseFont, DecreaseFont, -, [themes], -, SimpleMode),
