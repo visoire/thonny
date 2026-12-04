@@ -39,15 +39,20 @@ pub struct Interpreter {
 
 fn quiet(program: impl AsRef<std::ffi::OsStr>) -> Process {
     let mut process = Process::new(program);
-    #[cfg(windows)]
-    {
-        use std::os::windows::process::CommandExt;
-        // A windowed app must not open a console for Python.
-        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-        process.creation_flags(CREATE_NO_WINDOW);
-    }
+    hide_console(&mut process);
     process
 }
+
+/// A windowed app must not open a console for Python.
+#[cfg(windows)]
+fn hide_console(process: &mut Process) {
+    use std::os::windows::process::CommandExt;
+    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+    process.creation_flags(CREATE_NO_WINDOW);
+}
+
+#[cfg(not(windows))]
+fn hide_console(_process: &mut Process) {}
 
 /// Asks `program` whether it is a usable Python.
 fn probe(program: &str, arguments: &[&str]) -> Option<Interpreter> {

@@ -506,6 +506,15 @@ class Files(AppTest):
         field.fill("2")
         field.press("Enter")
         expect(self.editor).to_be_focused()
+        # The browser gives the editor the focus as the dialog closes, a moment before the app
+        # places the caret. A test types faster than that; a person does not.
+        self.page.wait_for_function(
+            """() => {
+                const at = getSelection().anchorNode;
+                const line = (at?.nodeType === 3 ? at.parentElement : at)?.closest(".cm-line");
+                return line?.textContent === "b = 2";
+            }"""
+        )
         self.page.keyboard.insert_text("X")
         self.assertEqual(self.lines(), ["a = 1", "Xb = 2", "c = 3"])
 
