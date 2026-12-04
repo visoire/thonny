@@ -44,6 +44,9 @@ Python, and the main paths by [browser tests](e2e/README.md) in Chromium, Firefo
   for the ten sample programs.
 - Debug "faster" (`Shift+F5`): line by line, up to breakpoints, for longer programs.
   `breakpoint()` stops both debuggers.
+- Heap view and object inspector (View menu): ids and the values behind them, the contents and
+  attributes of an object. Unlike Thonny, an object no variable leads to any more is not listed
+  unless the inspector has opened it.
 - Several files in tabs, kept in the browser between visits; new, open, save, rename, close,
   download all as a ZIP. Two tabs of the app do not silently overwrite each other.
 - Programs import your other files, and read and write text files. Binary files and folders that a
@@ -62,7 +65,7 @@ Python, and the main paths by [browser tests](e2e/README.md) in Chromium, Firefo
 
 ### Not there yet
 
-Completion, heap view, object inspector, plotter,
+Completion, plotter,
 packages, MicroPython devices, folders and files that are not text, a usable desktop app. Offline
 use is not promised yet. **Nothing has been tried on a real iPad, on Safari or on Firefox**, so
 neither has selecting and typing in the editor with a finger.

@@ -5,6 +5,7 @@ mod about;
 mod call_view;
 mod editor;
 mod icons;
+mod inspect;
 mod panels;
 mod question;
 mod shell;
@@ -261,6 +262,8 @@ fn frame(ide: Ide, panel: PanelId) -> impl IntoView {
         PanelId::Outline => view! { <panels::Outline ide/> }.into_any(),
         PanelId::Stack => view! { <panels::Stack ide/> }.into_any(),
         PanelId::Assistant => view! { <panels::Assistant ide/> }.into_any(),
+        PanelId::Heap => view! { <inspect::Heap ide/> }.into_any(),
+        PanelId::Inspector => view! { <inspect::Inspector ide/> }.into_any(),
     };
     // "Turtle graphics" becomes "panel-turtle".
     let name = panel.title().split(' ').next().unwrap_or_default().to_lowercase();

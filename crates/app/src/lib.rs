@@ -9,6 +9,7 @@ pub mod drawing;
 pub mod editing;
 pub mod highlight;
 pub mod i18n;
+pub mod inspector;
 pub mod keymap;
 pub mod layout;
 pub mod menu;

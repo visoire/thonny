@@ -15,11 +15,14 @@ use serde::{Deserialize, Serialize};
 
 pub use command::{Breakpoints, Command, DebugMode, FastStep, SourceFile};
 pub use draw::{Draw, TurtleLook};
-pub use event::{DebugState, Evaluation, Event, ExceptionInfo, Frame, RunStatus, StepEvent, ValueInfo, Variable};
+pub use event::{
+    DebugState, Evaluation, Event, ExceptionInfo, Frame, Inspection, ObjectInfo, RunStatus, StepEvent, ValueInfo,
+    Variable,
+};
 pub use range::TextRange;
 
 /// The version both sides send. Mirrored by `PROTOCOL_VERSION` in `python/thonny_rt/__init__.py`.
-pub const PROTOCOL_VERSION: u32 = 3;
+pub const PROTOCOL_VERSION: u32 = 4;
 
 #[derive(Serialize, Deserialize)]
 struct Envelope<T> {

@@ -82,4 +82,14 @@ pub enum Command {
     Interrupt,
     /// Forget the namespace.
     Reset,
+    /// What the object inspector and the heap view show, answered by [`crate::Event::Inspected`].
+    /// Taken while Python is idle and while it waits at a debug state.
+    Inspect {
+        /// The `id()` of the object to describe.
+        object: Option<u64>,
+        /// Also list the object's attributes, which runs its properties.
+        attributes: bool,
+        /// Also list the heap.
+        heap: bool,
+    },
 }

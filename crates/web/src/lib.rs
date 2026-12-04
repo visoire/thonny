@@ -4,6 +4,7 @@
 mod browser;
 mod codemirror;
 mod ide;
+mod inspect;
 mod runtime;
 mod ui;
 

@@ -21,12 +21,13 @@ from pathlib import Path
 
 from . import turtle_graphics
 from .files import Workdir
+from .inspector import Inspector
 from .io import ChannelOutput, ChannelInput
 from .tracer import FastTracer, NiceTracer, StopRequested
 from .values import export_variables
 
 __version__ = "0.1.0-alpha.4"
-PROTOCOL_VERSION = 3
+PROTOCOL_VERSION = 4
 
 _RUNTIME_DIR = str(Path(__file__).parent)
 
@@ -51,6 +52,7 @@ class Session:
         self.stdout = ChannelOutput(self.send, "stdout")
         self.stderr = ChannelOutput(self.send, "stderr")
         self.stdin = ChannelInput(channel, self.send, flush=self._flush)
+        self._inspector = Inspector()
         self.namespace = self._fresh_namespace("<shell>")
 
     def send(self, message_type, **fields):
@@ -90,7 +92,10 @@ class Session:
                 turtle_graphics.new_screen()
                 self._turtle = turtle_graphics.public_module()
             self.namespace = self._fresh_namespace("<shell>")
+            self._inspector.forget()
             self._finish("ok")
+        elif kind == "inspect":
+            self._inspect(message, [self.namespace])
         elif kind in ("debug_next", "debug_run", "debug_stop", "input", "eof", "interrupt"):
             # Answers to a program that has already ended.
             pass
@@ -122,6 +127,7 @@ class Session:
     def _run(self, source, filename):
         sys.argv = [filename]
         self.namespace = self._fresh_namespace(filename)
+        self._inspector.forget()
         _remember_source(filename, source)
         self._execute(lambda: exec(compile(source, filename, "exec"), self.namespace), filename)
 
@@ -132,13 +138,20 @@ class Session:
             return
         sys.argv = [filename]
         self.namespace = self._fresh_namespace(filename)
+        self._inspector.forget()
         _remember_source(filename, source)
         folder = self._workdir.path if self._workdir else None
         if mode == "nicer":
-            tracer = NiceTracer(self._channel, self.send, self._flush, filename, folder)
+            tracer = NiceTracer(self._channel, self.send, self._flush, filename, folder, inspect=self._inspect)
         else:
-            tracer = FastTracer(self._channel, self.send, self._flush, filename, folder, breakpoints)
+            tracer = FastTracer(
+                self._channel, self.send, self._flush, filename, folder, breakpoints, inspect=self._inspect
+            )
         self._execute(lambda: tracer.run(source, self.namespace), filename)
+
+    def _inspect(self, message, namespaces):
+        self.send("inspected", **self._inspector.answer(message, namespaces))
+        self._flush()  # a user's __repr__ may print
 
     def _shell(self, source):
         def evaluate():

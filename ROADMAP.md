@@ -31,7 +31,8 @@ Windows. Nothing here has been tried on a real iPad, Safari or Firefox.
 | Assistant | partly | warnings about the program before it runs, more kinds of errors |
 | `turtle` | partly | keyboard, mouse and timer events, `undo`, pictures, own shapes |
 | Plotter | missing | |
-| Heap view, object inspector, program tree | missing | |
+| Heap view, object inspector | done | links to objects from shell results; pictures of image objects |
+| Program tree | missing | |
 | Packages, `matplotlib` output | missing | |
 | MicroPython devices | missing | |
 | Files view, notes, TODO | missing | |
@@ -47,7 +48,7 @@ Priority: **A** = needed for a lesson, **B** = useful, **C** = rare or niche.
 | --- | --- | --- |
 | 0.1.0-alpha.x | Dependable basics | the known gaps below that are marked A in section 1 are closed |
 | 0.1.0 | First lesson-ready web version | a 45 minute lesson works on a real iPad and a school PC, offline after the first visit |
-| 0.3.0 | Depth and desktop | native app with CPython; heap view, object inspector, plotter |
+| 0.3.0 | Depth and desktop | native app with CPython; plotter |
 | 0.5.0 | Everyday school use | MicroPython devices, packages, completion, sharing, teacher guide |
 | 1.0.0 | Stable and accessible | accessibility audit, at least 95 % identical debugger steps to Thonny |
 
@@ -100,7 +101,7 @@ Priority: **A** = needed for a lesson, **B** = useful, **C** = rare or niche.
 ## 4. Understanding programs
 
 - **A** Have the Assistant's hints read by a teacher.
-- **B** Heap view and object inspector.
+- **C** Open a value from the shell's results in the object inspector.
 - **B** Warnings about the program before it runs.
 - **B** Compare debugger steps with Thonny 5.0.1 on more programs, also generators, decorators,
   `async` and your own modules (today: the ten programs in `tests/corpus`).

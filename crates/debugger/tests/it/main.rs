@@ -218,6 +218,32 @@ fn stepping_into_recursion_stacks_one_frame_per_call() {
     assert_eq!(session.finished.map(|finished| finished.0), Some(RunStatus::Ok));
 }
 
+/// What the object inspector is told is written by hand in Python too.
+#[test]
+fn the_runtime_describes_objects_as_the_rust_types_read_them() {
+    let Some(mut runtime) = Runtime::start() else { return };
+    let source = "zahlen = [1, 2.5]\nwoerter = {'a': zahlen}\ntext = 'hallo'\n\ndef f():\n    pass\n";
+    runtime.send(&Command::Run { source: source.into(), filename: "main.py".into(), files: Vec::new() });
+    let Event::Finished { globals, .. } = runtime.receive() else { panic!("the program prints nothing") };
+    assert_eq!(globals.len(), 4);
+
+    for variable in globals {
+        let id = variable.value.id;
+        runtime.send(&Command::Inspect { object: Some(id), attributes: true, heap: true });
+        let Event::Inspected(inspection) = runtime.receive() else { panic!("no answer for {}", variable.name) };
+        assert_eq!(inspection.object_id, Some(id));
+        assert!(inspection.heap.unwrap().iter().any(|value| value.id == id));
+        let object = inspection.object.unwrap();
+        assert!(object.attributes.is_some());
+        match variable.name.as_str() {
+            "zahlen" => assert_eq!(object.elements.unwrap().len(), 2),
+            "woerter" => assert_eq!(object.entries.unwrap().len(), 1),
+            "text" => assert_eq!(object.text.as_deref(), Some("hallo")),
+            _ => assert!(object.source.unwrap().starts_with("def f()")),
+        }
+    }
+}
+
 /// The drawing steps are written by hand in Python and read by the Rust types: every kind must fit.
 #[test]
 fn every_drawing_step_of_the_turtle_module_can_be_read() {

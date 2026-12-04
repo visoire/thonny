@@ -13,6 +13,8 @@ Portions are ported from Thonny:
   crates/debugger/src/stepper.rs    the step commands' stopping rules
   crates/protocol/src/range.rs      the notion of a text range
   tests/golden/                     recorded output of Thonny's NiceTracer
+  python/thonny_rt/inspector.py     what the heap view and object inspector show
+  crates/app/src/inspector.rs       the inspector's back and forward
 
 The MIT License (MIT)
 

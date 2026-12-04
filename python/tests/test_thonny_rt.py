@@ -293,6 +293,111 @@ class FasterTest(unittest.TestCase):
         self.assertEqual(channel.of_type("finished")[-1]["status"], "ok")
 
 
+class InspectorTest(unittest.TestCase):
+    """What the heap view and the object inspector are told."""
+
+    PROGRAM = (
+        "class Konto:\n"
+        "    def __init__(self):\n"
+        "        self.stand = 5\n"
+        "    @property\n"
+        "    def kaputt(self):\n"
+        "        raise ValueError\n"
+        "zahlen = [1000, 2.5]\n"
+        "dasselbe = zahlen\n"
+        "preise = {'Brot': zahlen}\n"
+        "konto = Konto()\n"
+        "def quadrat(x):\n"
+        "    return x * x\n"
+        "wort = 'ä\\n' * 3000\n"
+    )
+
+    def setUp(self):
+        self.channel = ScriptedChannel()
+        self.session = Session(self.channel)
+        self.session.handle({"v": PROTOCOL_VERSION, "type": "run", "source": self.PROGRAM, "filename": "main.py"})
+        self.globals = {v["name"]: v["value"] for v in self.channel.of_type("finished")[-1]["globals"]}
+
+    def ask(self, object_id=None, attributes=False, heap=False):
+        self.session.handle(
+            {"v": PROTOCOL_VERSION, "type": "inspect", "object": object_id, "attributes": attributes, "heap": heap}
+        )
+        reply = self.channel.of_type("inspected")[-1]
+        self.assertEqual(reply["object_id"], object_id)
+        return reply
+
+    def test_the_heap_has_each_object_once(self):
+        heap = self.ask(heap=True)["heap"]
+        ids = [value["id"] for value in heap]
+        self.assertEqual(ids, sorted(set(ids)))
+        self.assertEqual(self.globals["zahlen"]["id"], self.globals["dasselbe"]["id"])
+        self.assertEqual(ids.count(self.globals["zahlen"]["id"]), 1)
+        self.assertEqual(self.channel.of_type("error"), [])
+
+    def test_a_list_leads_to_its_items_and_a_dictionary_to_its_values(self):
+        listed = self.ask(self.globals["zahlen"]["id"])["object"]
+        self.assertEqual((listed["full_type_name"], listed["count"], listed["indexed"]), ("list", 2, True))
+        self.assertEqual([element["repr"] for element in listed["elements"]], ["1000", "2.5"])
+        half = self.ask(listed["elements"][1]["id"])["object"]
+        self.assertEqual(half["details"][0], ["ratio", "5 / 2"])
+        number = self.ask(listed["elements"][0]["id"])["object"]
+        self.assertEqual(number["details"][2], ["hex", "0x3e8"])
+        entries = self.ask(self.globals["preise"]["id"])["object"]["entries"]
+        self.assertEqual([(key["repr"], value["id"]) for key, value in entries],
+                         [("'Brot'", self.globals["zahlen"]["id"])])
+
+    def test_attributes_only_when_asked_and_a_failing_property_is_left_out(self):
+        wanted = self.globals["konto"]["id"]
+        self.assertIsNone(self.ask(wanted)["object"]["attributes"])
+        found = self.ask(wanted, attributes=True)["object"]
+        self.assertEqual(found["full_type_name"], "__main__.Konto")
+        self.assertEqual({v["name"]: v["value"]["repr"] for v in found["attributes"]}, {"stand": "5"})
+
+    def test_functions_show_their_source_and_long_texts_are_cut(self):
+        function = self.ask(self.globals["quadrat"]["id"])["object"]
+        self.assertEqual(function["source"], "def quadrat(x):\n    return x * x\n")
+        text = self.ask(self.globals["wort"]["id"])["object"]
+        self.assertEqual((text["count"], len(text["text"])), (6000, 5000))
+
+    def test_an_object_no_variable_leads_to_is_not_found_and_a_new_program_forgets(self):
+        self.assertIsNone(self.ask(12345)["object"])
+        listed = self.globals["zahlen"]["id"]
+        self.ask(listed)
+        self.session.handle({"v": PROTOCOL_VERSION, "type": "shell", "source": "del zahlen, dasselbe, preise"})
+        self.assertIsNotNone(self.ask(listed)["object"], "opened before, so it is still there")
+        self.session.handle({"v": PROTOCOL_VERSION, "type": "run", "source": "x = 1\n", "filename": "main.py"})
+        self.assertIsNone(self.ask(listed)["object"])
+
+    def test_it_answers_while_either_debugger_waits_and_sees_the_locals(self):
+        source = "def f():\n    werte = [41]\n    breakpoint()\n    return werte\nf()\n"
+        for mode in ("nicer", "faster"):
+            with self.subTest(mode):
+                replies = []
+
+                class Asking(ScriptedChannel):
+                    def receive(channel):
+                        last = channel.messages[-1]
+                        if last["type"] == "debug" and last.get("breakpoint"):
+                            local = next(v for v in last["stack"][-1]["locals"] if v["name"] == "werte")
+                            return {"v": PROTOCOL_VERSION, "type": "inspect", "object": local["value"]["id"],
+                                    "attributes": False, "heap": True}
+                        if last["type"] == "inspected":
+                            replies.append(last)
+                            channel.messages.append({"type": "asked"})
+                        if mode == "nicer":
+                            return {"type": "debug_next"}
+                        return {"type": "debug_run", "step": "resume", "breakpoints": {}}
+
+                channel = Asking()
+                Session(channel).handle(
+                    {"v": PROTOCOL_VERSION, "type": "debug", "mode": mode, "source": source, "filename": "main.py"}
+                )
+                self.assertEqual(channel.of_type("error"), [])
+                self.assertEqual(channel.of_type("finished")[-1]["status"], "ok")
+                self.assertEqual(replies[0]["object"]["elements"][0]["repr"], "41")
+                self.assertIn("[41]", [value["repr"] for value in replies[0]["heap"]])
+
+
 class FilesTest(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()

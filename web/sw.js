@@ -21,7 +21,7 @@ const FILES = [
         "autocomplete", "commands", "crelt", "find-cluster-break", "keyname", "lang-python", "language",
         "lezer-common", "lezer-highlight", "lezer-lr", "lezer-python", "state", "streamparser", "style-mod", "view",
     ].map((name) => `vendor/codemirror/${name}.js`),
-    ...["__init__", "files", "io", "tracer", "turtle_graphics", "values", "web"].map((name) => `thonny_rt/${name}.py`),
+    ...["__init__", "files", "inspector", "io", "tracer", "turtle_graphics", "values", "web"].map((name) => `thonny_rt/${name}.py`),
     ...["pyodide.mjs", "pyodide.asm.js", "pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json"].map(
         (name) => `vendor/pyodide/${name}`,
     ),

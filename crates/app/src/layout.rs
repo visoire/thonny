@@ -13,6 +13,8 @@ pub enum PanelId {
     Outline,
     Stack,
     Assistant,
+    Heap,
+    Inspector,
 }
 
 impl PanelId {
@@ -26,6 +28,8 @@ impl PanelId {
             Self::Stack => "Stack",
             Self::Assistant => "Assistant",
             Self::Outline => "Outline",
+            Self::Heap => "Heap",
+            Self::Inspector => "Object inspector",
         }
     }
 }
@@ -76,11 +80,17 @@ impl Layout {
         if settings.show_outline {
             panels.push((PanelId::Outline, Region::RightTop));
         }
+        if settings.show_heap {
+            panels.push((PanelId::Heap, Region::RightTop));
+        }
         if settings.show_stack && (!simple || debugging) {
             panels.push((PanelId::Stack, Region::RightBottom));
         }
         if settings.show_assistant && (!simple || has_error) {
             panels.push((PanelId::Assistant, Region::RightBottom));
+        }
+        if settings.show_inspector {
+            panels.push((PanelId::Inspector, Region::RightBottom));
         }
         Self { panels }
     }
@@ -112,6 +122,15 @@ mod tests {
         assert!(Layout::new(&settings, true, false, false).contains(PanelId::Stack));
         assert!(Layout::new(&settings, false, true, false).contains(PanelId::Assistant));
         assert!(Layout::new(&settings, false, false, true).contains(PanelId::Turtle));
+    }
+
+    #[test]
+    fn heap_and_inspector_are_there_only_when_asked_for() {
+        let plain = Layout::new(&Settings::default(), true, true, true);
+        assert!(!plain.contains(PanelId::Heap) && !plain.contains(PanelId::Inspector));
+        let asked = Settings { show_heap: true, show_inspector: true, ..Settings::default() };
+        let layout = Layout::new(&asked, false, false, false);
+        assert!(layout.contains(PanelId::Heap) && layout.contains(PanelId::Inspector));
     }
 
     #[test]

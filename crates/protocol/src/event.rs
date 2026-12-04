@@ -120,6 +120,41 @@ pub enum RunStatus {
     Stopped,
 }
 
+/// One object, as the object inspector shows it. Long contents are cut short by the runtime.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ObjectInfo {
+    pub value: ValueInfo,
+    pub full_type_name: String,
+    /// Items of a collection, or characters of a text, before any were cut off.
+    pub count: Option<u64>,
+    /// The items of a list, tuple or set.
+    pub elements: Option<Vec<ValueInfo>>,
+    /// Whether the items have positions, as in a list.
+    pub indexed: bool,
+    /// The keys and values of a dictionary.
+    pub entries: Option<Vec<(ValueInfo, ValueInfo)>>,
+    /// The text of a string, or the content of a file open for reading.
+    pub text: Option<String>,
+    /// For a file: how many characters of `text` the program has read.
+    pub read: Option<u64>,
+    /// The source code of a function.
+    pub source: Option<String>,
+    /// More ways to write a number: a label and the text.
+    pub details: Vec<(String, String)>,
+    /// Only when asked for.
+    pub attributes: Option<Vec<Variable>>,
+}
+
+/// The reply to [`crate::Command::Inspect`].
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Inspection {
+    /// The id that was asked for.
+    pub object_id: Option<u64>,
+    /// `None` when nothing was asked for, or no variable leads to that object any more.
+    pub object: Option<Box<ObjectInfo>>,
+    pub heap: Option<Vec<ValueInfo>>,
+}
+
 /// From the runtime to the IDE core.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
@@ -154,6 +189,7 @@ pub enum Event {
         exception: Option<ExceptionInfo>,
         globals: Vec<Variable>,
     },
+    Inspected(Inspection),
     /// The runtime could not do what was asked. Not an error in the user's program.
     Error {
         message: String,

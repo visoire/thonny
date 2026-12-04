@@ -38,6 +38,9 @@ pub struct Settings {
     pub show_stack: bool,
     pub show_assistant: bool,
     pub show_outline: bool,
+    /// Heap mode: the variables show ids and the heap view the values behind them.
+    pub show_heap: bool,
+    pub show_inspector: bool,
     pub editor_share: u8,
     /// 0 leaves the width to the layout.
     pub side_width: u16,
@@ -55,6 +58,8 @@ impl Default for Settings {
             show_assistant: true,
             // As in Thonny, the outline is opened when wanted.
             show_outline: false,
+            show_heap: false,
+            show_inspector: false,
             editor_share: EDITOR_SHARE,
             side_width: 0,
         }
@@ -95,6 +100,8 @@ impl Settings {
             C::ToggleStack => Some(self.show_stack),
             C::ToggleAssistant => Some(self.show_assistant),
             C::ToggleOutline => Some(self.show_outline),
+            C::ToggleHeap => Some(self.show_heap),
+            C::ToggleInspector => Some(self.show_inspector),
             _ => None,
         }
     }
@@ -109,6 +116,8 @@ impl Settings {
             C::ToggleStack => self.show_stack = !self.show_stack,
             C::ToggleAssistant => self.show_assistant = !self.show_assistant,
             C::ToggleOutline => self.show_outline = !self.show_outline,
+            C::ToggleHeap => self.show_heap = !self.show_heap,
+            C::ToggleInspector => self.show_inspector = !self.show_inspector,
             C::CycleTheme => {
                 self.theme = match self.theme {
                     Theme::System => Theme::Light,

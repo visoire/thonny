@@ -6,6 +6,7 @@ use thonny_app::assist::explain;
 use thonny_app::outline::outline;
 use thonny_protocol::{ExceptionInfo, Variable};
 
+use super::inspect;
 use crate::ide::Ide;
 
 pub(super) fn table(ide: Ide, variables: Vec<Variable>) -> impl IntoView {
@@ -14,17 +15,22 @@ pub(super) fn table(ide: Ide, variables: Vec<Variable>) -> impl IntoView {
             <thead>
                 <tr>
                     <th scope="col">{ide.text("Name")}</th>
-                    <th scope="col">{ide.text("Value")}</th>
+                    <th scope="col">
+                        {ide.text(if ide.settings.with(|settings| settings.show_heap) { "Value ID" } else { "Value" })}
+                    </th>
                 </tr>
             </thead>
             <tbody>
                 {variables
                     .into_iter()
-                    .map(|variable| view! {
-                        <tr title=format!("{}: {}", ide.text("Type"), variable.value.type_name)>
-                            <th scope="row">{variable.name}</th>
-                            <td>{variable.value.repr}</td>
-                        </tr>
+                    .map(|variable| {
+                        let title = format!("{}: {}", ide.text("Type"), variable.value.type_name);
+                        view! {
+                            <tr title=title>
+                                <th scope="row">{variable.name}</th>
+                                <td>{inspect::value(ide, variable.value)}</td>
+                            </tr>
+                        }
                     })
                     .collect_view()}
             </tbody>

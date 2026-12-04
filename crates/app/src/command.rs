@@ -90,6 +90,8 @@ commands! {
     ToggleStack => ("view_stack", "Stack", "Stack", true),
     ToggleOutline => ("view_outline", "Outline", "Outline", true),
     ToggleAssistant => ("view_assistant", "Assistant", "Assistant", true),
+    ToggleHeap => ("view_heap", "Heap", "Heap", true),
+    ToggleInspector => ("view_inspector", "Object inspector", "Inspector", true),
     SimpleMode => ("simple_mode", "Switch to simple mode", "Simple", true),
     RegularMode => ("regular_mode", "Switch to regular mode", "Regular", true),
     CycleTheme => ("cycle_theme", "Change theme", "Theme", true),

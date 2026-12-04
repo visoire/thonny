@@ -1351,6 +1351,96 @@ button.link {
     background: var(--state-hover);
 }
 
+/* A value that can be opened in the object inspector. */
+button.value-link {
+    display: block;
+    width: 100%;
+    min-height: 0;
+    padding: 0;
+    font: inherit;
+    text-align: left;
+    overflow-wrap: anywhere;
+    color: var(--accent-text);
+    background: transparent;
+    border: 0;
+    text-decoration: underline;
+}
+
+@media (pointer: coarse) {
+    button.value-link {
+        min-height: 32px;
+    }
+}
+
+/* Two more panels need room: the empty ones make way, and the column scrolls before any of them
+   becomes too small to read. */
+.right-column:has(.panel-heap, .panel-object) {
+    overflow-y: auto;
+}
+
+.right-column:has(.panel-heap, .panel-object) .panel {
+    min-height: 110px;
+}
+
+.right-column:has(.panel-heap, .panel-object) .panel:has(> .panel-body > .empty:only-child) {
+    flex: 0 0 auto;
+    min-height: auto;
+}
+
+.right-column:has(.panel-heap, .panel-object) .panel-object {
+    flex: 2;
+    min-height: 230px;
+}
+
+.inspector-bar {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 6px;
+}
+
+.inspector-bar button {
+    min-width: 32px;
+}
+
+.inspector-title {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-family: var(--font-code);
+    font-size: 0.86em;
+}
+
+.inspector-text {
+    margin: 0;
+    padding: 4px 12px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-family: var(--font-code);
+    font-size: calc(var(--code-size) - 2px);
+}
+
+.inspector-note {
+    margin: 0;
+    padding: 4px 12px;
+    color: var(--text-faint);
+    font-size: 0.86em;
+}
+
+.inspector-details {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 2px 12px;
+    margin: 0;
+    padding: 4px 12px;
+    font-family: var(--font-code);
+    font-size: calc(var(--code-size) - 2px);
+}
+
+.inspector-details dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
 .call {
     margin: 4px 6px;
     border: 1px solid var(--line-control-edge);

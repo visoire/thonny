@@ -17,12 +17,13 @@ use thonny_app::{
 };
 use thonny_debugger::position::{byte_offset_of_utf16, utf16_offset};
 use thonny_debugger::{Breakpoints, Debugger, Effect as DebugEffect, StepCommand};
-use thonny_protocol::{Command, DebugMode, DebugState, Draw, Event, ExceptionInfo, SourceFile, Variable};
+use thonny_protocol::{Command, DebugMode, DebugState, Draw, Event, ExceptionInfo, SourceFile, ValueInfo, Variable};
 use wasm_bindgen::JsCast;
 use wasm_bindgen_futures::spawn_local;
 
 use crate::browser;
 use crate::codemirror::{self, CodeEditor};
+use crate::inspect::{Asking, Inspected};
 use crate::runtime::{Message, Runtime};
 use crate::ui::Question;
 
@@ -107,6 +108,12 @@ pub struct Ide {
     /// running call.
     pub viewed: RwSignal<Viewed>,
     pub globals: RwSignal<Vec<Variable>>,
+    pub inspected: RwSignal<Inspected>,
+    /// `None` until Python has said what is there.
+    pub heap: RwSignal<Option<Vec<ValueInfo>>>,
+    pub asking: StoredValue<Asking>,
+    /// What to tell Python once it has answered a question of the inspector.
+    pub held: StoredValue<Option<Command>>,
     pub exception: RwSignal<Option<ExceptionInfo>>,
     /// Turtle graphics, and whether there is anything of it to show.
     pub drawing: RwSignal<Drawing>,
@@ -169,6 +176,10 @@ impl Ide {
             debug: RwSignal::new(DebugView::default()),
             viewed: RwSignal::new(Viewed::Active),
             globals: RwSignal::new(Vec::new()),
+            inspected: RwSignal::new(Inspected::default()),
+            heap: RwSignal::new(None),
+            asking: StoredValue::new(Asking::No),
+            held: StoredValue::new(None),
             exception: RwSignal::new(None),
             drawing: RwSignal::new(Drawing::default()),
             drawn: RwSignal::new(false),
@@ -311,6 +322,9 @@ impl Ide {
         let mut changed = false;
         self.settings.update(|settings| changed = settings.apply(command));
         if changed {
+            if matches!(command, C::ToggleHeap | C::ToggleInspector) {
+                self.refresh_inspection();
+            }
             return;
         }
         match command {
@@ -385,6 +399,8 @@ impl Ide {
             | C::ToggleVariables
             | C::ToggleStack
             | C::ToggleAssistant
+            | C::ToggleHeap
+            | C::ToggleInspector
             | C::SimpleMode
             | C::RegularMode
             | C::CycleTheme
@@ -821,6 +837,7 @@ impl Ide {
         }
         self.globals.set(Vec::new());
         self.close_drawing();
+        self.forget_inspection();
         let magic = match debug {
             None => "Run",
             Some(DebugMode::Nicer) => "Debug",
@@ -888,6 +905,20 @@ impl Ide {
         if let Some(id) = running.and_then(|name| self.file_named(&name)) {
             self.select_file(id);
         }
+        if effect == DebugEffect::Show && !self.debug.with_untracked(|view| view.in_past) {
+            self.refresh_inspection();
+        }
+    }
+
+    /// Whether Python sleeps at a debug state that is also the one on screen.
+    pub fn waits_at_a_state(self) -> bool {
+        self.stopping.get_value().is_none()
+            && !self.waiting_input.get_untracked()
+            && self.debugger.with_value(|debugger| {
+                debugger.as_ref().is_some_and(|debugger| {
+                    debugger.current().is_some() && !debugger.is_busy() && !debugger.is_in_past()
+                })
+            })
     }
 
     /// The identity of the open file of that name.
@@ -900,14 +931,19 @@ impl Ide {
         self.sent.with_value(|files| files.iter().find(|file| file.name == name).map(|file| file.text.clone()))
     }
 
-    fn send(self, command: &Command) {
+    pub fn send(self, command: &Command) {
         let sent = self.runtime.with_value(|runtime| runtime.as_ref().map(|runtime| runtime.send(command)));
         if !matches!(sent, Some(Ok(()))) {
             self.report("The command could not be sent to Python.");
         }
     }
 
-    fn answer(self, command: &Command) {
+    pub fn answer(self, command: &Command) {
+        // A debugged program that was asked something has not taken that message yet.
+        if self.asking.get_value() != Asking::No && self.status.get_untracked() == RuntimeStatus::Debugging {
+            self.held.set_value(Some(command.clone()));
+            return;
+        }
         let sent = self.runtime.with_value(|runtime| runtime.as_ref().map(|runtime| runtime.answer(command)));
         if let Some(Err(error)) = sent {
             let reason = error.as_string().unwrap_or_default();
@@ -978,6 +1014,7 @@ impl Ide {
                 self.stopping.set_value(None);
                 self.status.set(RuntimeStatus::Idle);
                 self.forget_results();
+                self.refresh_inspection();
                 let text = untrack(|| self.text("The program was stopped."));
                 self.append(ShellStream::System, &format!("\n{text}\n"));
             }
@@ -990,11 +1027,13 @@ impl Ide {
         self.exception.set(None);
         self.notice.set(None);
         self.close_drawing();
+        self.forget_inspection();
     }
 
     fn restart(self) {
         self.stopping.set_value(None);
         self.runtime.set_value(None);
+        self.drop_questions();
         self.end_debugging();
         self.waiting_input.set(false);
         // Nothing of the old Python is left, so neither are its variables or errors.
@@ -1023,6 +1062,7 @@ impl Ide {
                 self.waiting_input.set(false);
                 self.end_debugging();
                 self.stopping.set_value(None);
+                self.drop_questions();
             }
         }
     }
@@ -1045,6 +1085,7 @@ impl Ide {
                 if !self.runtime.with_value(|runtime| runtime.as_ref().is_some_and(Runtime::can_block)) {
                     self.notice.set(Some("input() and debugging need cross-origin isolation. Reload the page once."));
                 }
+                self.refresh_inspection();
             }
             Event::Stdout { text } => self.append(ShellStream::Out, &text),
             Event::Stderr { text } => self.append(ShellStream::Err, &text),
@@ -1074,7 +1115,9 @@ impl Ide {
                 self.end_debugging();
                 self.globals.set(globals);
                 self.exception.set(exception);
+                self.refresh_inspection();
             }
+            Event::Inspected(inspection) => self.take_inspection(inspection),
             Event::Error { message } => self.append(ShellStream::System, &format!("{message}\n")),
         }
     }

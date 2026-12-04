@@ -18,6 +18,10 @@ Not tried on a real iPad, Safari or Firefox.
 - Debug "faster" (`Shift+F5`): line by line, without the expression box and without step back, for
   longer programs. It stops at breakpoints and steps over, into and out of calls.
 - `breakpoint()` in a program stops both debuggers at that line.
+- View → Object inspector: what a value holds (items, keys and values, text, a function's source,
+  a number in other bases) and its attributes, with back and forward. Also while debugging.
+- View → Heap: the variables show ids, and the heap view the value behind each id, so that two names
+  for one object can be seen.
 - The steps of the "nicer" debugger are compared with what Thonny 5.0.1 shows for the ten sample
   programs (`tests/golden/`, recorded with `tools/golden_thonny.py`).
 - The places a traceback names in the shell can be clicked and lead to the line.

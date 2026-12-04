@@ -509,6 +509,62 @@ class Files(AppTest):
         self.assertEqual(self.lines(), ["def f(a):", "    pass"])
 
 
+class Inspecting(AppTest):
+    """The object inspector and the heap view."""
+
+    @property
+    def inspector(self):
+        return self.page.locator(".panel-object")
+
+    def value_of(self, name):
+        row = self.page.locator(".panel-variables tr").filter(
+            has=self.page.get_by_role("rowheader", name=name, exact=True)
+        )
+        return row.locator("td button")
+
+    def test_a_list_leads_to_its_items_and_back(self):
+        self.menu("View", "Object inspector")
+        self.program("zahlen = [10, 2.5]\nandere = zahlen")
+        self.tool("run").click()
+        self.value_of("zahlen").click()
+        expect(self.inspector.locator(".inspector-title")).to_contain_text("list @ 0x")
+        expect(self.inspector).to_contain_text("Items: 2")
+        self.inspector.get_by_role("button", name="2.5", exact=True).click()
+        expect(self.inspector.locator(".inspector-title")).to_contain_text("float @ 0x")
+        expect(self.inspector).to_contain_text("5 / 2")
+        self.inspector.get_by_role("button", name="Previous object").click()
+        expect(self.inspector.locator(".inspector-title")).to_contain_text("list @ 0x")
+        self.inspector.get_by_role("tab", name="Attributes").click()
+        expect(self.inspector.get_by_role("rowheader", name="append", exact=True)).to_be_visible()
+
+    def test_heap_mode_shows_that_two_names_are_one_object(self):
+        self.menu("View", "Heap")
+        self.program("zahlen = [10]\nandere = zahlen")
+        self.tool("run").click()
+        first = self.value_of("zahlen")
+        expect(first).to_contain_text("0x")
+        address = first.text_content()
+        expect(self.value_of("andere")).to_have_text(address)
+        heap = self.page.locator(".panel-heap tr").filter(has_text=address)
+        expect(heap).to_have_count(1)
+        expect(heap.locator("td")).to_have_text("[10]")
+
+    def test_stepping_goes_on_after_looking_at_an_object(self):
+        self.menu("View", "Object inspector")
+        self.program("zahlen = [1]\nzahlen.append(2)\nzahlen.append(3)\nprint(zahlen)")
+        self.tool("debug_nicer").click()
+        self.tool("step_over").click()
+        self.value_of("zahlen").click()
+        expect(self.inspector).to_contain_text("Items: 1")
+        self.tool("step_over").click()
+        expect(self.inspector).to_contain_text("Items: 2")
+        self.tool("step_over").click()
+        self.tool("resume").click()
+        expect(self.shell).to_contain_text("[1, 2, 3]")
+        expect(self.status).to_have_text("Ready")
+        expect(self.inspector).to_contain_text("Items: 3")
+
+
 class Offline(AppTest):
     def test_the_app_starts_and_runs_without_its_server(self):
         # Kept for later once Python has loaded.

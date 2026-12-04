@@ -119,7 +119,8 @@ class _SteppingLoader(SourceFileLoader):
 
 
 class NiceTracer:
-    def __init__(self, channel, send, flush, filename, folder=None):
+    def __init__(self, channel, send, flush, filename, folder=None, inspect=None):
+        self._inspect = inspect
         self._channel = channel
         self._send = send
         self._flush = flush
@@ -350,11 +351,14 @@ class NiceTracer:
 
     def _wait(self):
         while True:
-            kind = self._channel.receive().get("type")
+            message = self._channel.receive()
+            kind = message.get("type")
             if kind == "debug_next":
                 return
             if kind == "debug_stop":
                 raise StopRequested()
+            if kind == "inspect" and self._inspect:
+                self._inspect(message, _namespaces(item.system_frame for item in self._stack))
 
     def _export_frame(self, item):
         code = item.system_frame.f_code
@@ -503,7 +507,8 @@ class NiceTracer:
 class FastTracer:
     """Line stepping: no instrumentation, and the IDE hears only where a step ended."""
 
-    def __init__(self, channel, send, flush, filename, folder=None, breakpoints=None):
+    def __init__(self, channel, send, flush, filename, folder=None, breakpoints=None, inspect=None):
+        self._inspect = inspect
         self._channel = channel
         self._send = send
         self._flush = flush
@@ -674,6 +679,14 @@ class FastTracer:
                 raise StopRequested()
             if kind == "debug_run":
                 break
+            if kind == "inspect" and self._inspect:
+                frames = []
+                current = frame
+                while current is not None:
+                    if self._is_interesting(current):
+                        frames.append(current)
+                    current = current.f_back
+                self._inspect(message, _namespaces(reversed(frames)))
         self._command = message.get("step", "resume")
         self._breakpoints = _breakpoint_sets(message.get("breakpoints"))
         self._command_frame = frame
@@ -712,6 +725,17 @@ def _export_exception(exception, names):
         "filename": filename,
         "traceback": f"{kind.__name__}: {message}\n",
     }
+
+
+def _namespaces(frames):
+    """The globals and the locals of the calls, for the heap view and the object inspector."""
+    found = {}
+    for frame in frames:
+        found[id(frame.f_globals)] = frame.f_globals
+        local_variables = frame.f_locals
+        if local_variables is not frame.f_globals:
+            found[id(frame)] = dict(local_variables)
+    return list(found.values())
 
 
 def _export_scope(frame):
