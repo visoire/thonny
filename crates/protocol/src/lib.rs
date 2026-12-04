@@ -13,13 +13,13 @@ mod range;
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 
-pub use command::{Command, DebugMode, SourceFile};
+pub use command::{Breakpoints, Command, DebugMode, FastStep, SourceFile};
 pub use draw::{Draw, TurtleLook};
 pub use event::{DebugState, Evaluation, Event, ExceptionInfo, Frame, RunStatus, StepEvent, ValueInfo, Variable};
 pub use range::TextRange;
 
 /// The version both sides send. Mirrored by `PROTOCOL_VERSION` in `python/thonny_rt/__init__.py`.
-pub const PROTOCOL_VERSION: u32 = 2;
+pub const PROTOCOL_VERSION: u32 = 3;
 
 #[derive(Serialize, Deserialize)]
 struct Envelope<T> {
@@ -80,6 +80,7 @@ mod tests {
             filename: "main.py".into(),
             mode: DebugMode::Nicer,
             files: vec![SourceFile { name: "daten.txt".into(), text: "ä\n".into() }],
+            breakpoints: Breakpoints::from([("main.py".into(), [1].into())]),
         };
         assert_eq!(decode::<Command>(&encode(&command).unwrap()).unwrap(), command);
 
@@ -101,6 +102,7 @@ mod tests {
             }],
             visible: true,
             exception: None,
+            breakpoint: true,
         });
         assert_eq!(decode::<Event>(&encode(&event).unwrap()).unwrap(), event);
     }

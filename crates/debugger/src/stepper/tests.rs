@@ -1,5 +1,7 @@
+use std::collections::BTreeSet;
+
 use super::*;
-use thonny_protocol::Variable;
+use thonny_protocol::{Command, FastStep, Variable};
 
 const FILE: &str = "main.py";
 
@@ -24,7 +26,7 @@ fn frame(id: u64, event: StepEvent, focus: TextRange) -> Frame {
 }
 
 fn state(stack: Vec<Frame>) -> DebugState {
-    DebugState { stack, visible: true, exception: None }
+    DebugState { stack, visible: true, exception: None, breakpoint: false }
 }
 
 /// `f()` on line 1, whose body is line 5, followed by a statement on line 2.
@@ -162,4 +164,43 @@ fn history_is_bounded_and_stepping_back_still_works() {
     let before = shown(&debugger).0;
     debugger.issue(StepCommand::StepBack);
     assert!(shown(&debugger).0 < before);
+}
+
+#[test]
+fn the_faster_mode_shows_every_state_and_asks_for_the_step() {
+    let breakpoints = Breakpoints::from([(FILE.to_owned(), BTreeSet::from([2]))]);
+    let mut debugger = Debugger::faster(FILE, breakpoints.clone());
+    let at = |line| state(vec![frame(1, StepEvent::BeforeStatement, range(line, 0, 1))]);
+
+    assert_eq!(debugger.on_state(at(2)), Effect::Show);
+    assert!(!debugger.can_step_back());
+    assert_eq!(debugger.issue(StepCommand::StepBack), Effect::Ignore);
+
+    assert_eq!(debugger.issue(StepCommand::StepOver), Effect::RequestNext);
+    assert_eq!(debugger.request(), Command::DebugRun { step: FastStep::StepOver, breakpoints: breakpoints.clone() });
+    assert_eq!(debugger.issue(StepCommand::StepInto), Effect::Ignore, "one step at a time");
+    assert_eq!(debugger.on_state(at(3)), Effect::Show);
+    assert_eq!(shown(&debugger).0, 3);
+
+    // Running to the cursor adds a breakpoint for this one step.
+    assert_eq!(debugger.run_to_cursor(FILE, 7), Effect::RequestNext);
+    let with_cursor = Breakpoints::from([(FILE.to_owned(), BTreeSet::from([2, 7]))]);
+    assert_eq!(debugger.request(), Command::DebugRun { step: FastStep::Resume, breakpoints: with_cursor });
+    assert_eq!(debugger.on_state(at(7)), Effect::Show);
+    debugger.issue(StepCommand::Resume);
+    assert_eq!(debugger.request(), Command::DebugRun { step: FastStep::Resume, breakpoints });
+}
+
+#[test]
+fn breakpoint_in_the_program_ends_the_running_command() {
+    let mut debugger = Debugger::new(FILE, Breakpoints::new());
+    let first = state(vec![frame(1, StepEvent::BeforeStatement, range(1, 0, 1))]);
+    assert_eq!(debugger.on_state(first), Effect::Show);
+    assert_eq!(debugger.issue(StepCommand::Resume), Effect::RequestNext);
+    assert_eq!(debugger.request(), Command::DebugNext);
+    let call = state(vec![frame(1, StepEvent::BeforeExpression, range(2, 0, 12))]);
+    assert_eq!(debugger.on_state(call.clone()), Effect::RequestNext, "no breakpoint set there");
+    assert_eq!(debugger.on_state(DebugState { breakpoint: true, ..call }), Effect::Show);
+    assert_eq!(shown(&debugger).0, 2);
+    assert!(!debugger.is_busy() && debugger.can_step_back());
 }

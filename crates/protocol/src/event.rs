@@ -98,6 +98,9 @@ pub struct DebugState {
     /// `false` for states the stepping commands pass over (they still count for "step out").
     pub visible: bool,
     pub exception: Option<ExceptionInfo>,
+    /// The program called `breakpoint()` here: show this, whatever command is running.
+    #[serde(default)]
+    pub breakpoint: bool,
 }
 
 impl DebugState {

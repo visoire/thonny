@@ -1,16 +1,15 @@
 //! Step commands over a recorded history of debug states.
 //!
+//! In the faster mode the runtime decides where to stop, and every state it reports is shown.
+//!
 //! The completion rules of the step commands, and the way a command walks the history before it
 //! lets the program run on, are ported from `NiceTracer` in Thonny 5.0.1
 //! (`thonny/plugins/cpython_backend/cp_tracers.py`), MIT, Copyright (c) 2026 Aivar Annamaa.
 //! See `NOTICE`.
 
-use std::collections::{BTreeMap, BTreeSet, VecDeque};
+use std::collections::VecDeque;
 
-use thonny_protocol::{DebugState, Frame, StepEvent, TextRange};
-
-/// Breakpoint lines per file name.
-pub type Breakpoints = BTreeMap<String, BTreeSet<u32>>;
+use thonny_protocol::{Breakpoints, Command, DebugState, FastStep, Frame, StepEvent, TextRange};
 
 /// States kept for stepping back. Older ones are dropped so a long loop cannot exhaust memory.
 const DEFAULT_HISTORY_LIMIT: usize = 20_000;
@@ -33,7 +32,8 @@ pub enum StepCommand {
 pub enum Effect {
     /// The command completed: render [`Debugger::current`].
     Show,
-    /// History is used up: send `Command::DebugNext` and pass the answer to [`Debugger::on_state`].
+    /// The program has to run on: send [`Debugger::request`] and pass the answer to
+    /// [`Debugger::on_state`].
     RequestNext,
     /// Nothing changed.
     Ignore,
@@ -64,6 +64,10 @@ pub struct Debugger {
     cursor: usize,
     shown: Option<usize>,
     pending: Option<Issued>,
+    faster: bool,
+    /// What the faster mode is to run to, and its temporary breakpoint for "run to cursor".
+    step: FastStep,
+    to_cursor: Option<(String, u32)>,
 }
 
 impl Debugger {
@@ -83,7 +87,27 @@ impl Debugger {
             cursor: 0,
             shown: None,
             pending: Some(Issued { command, at: None }),
+            faster: false,
+            step: FastStep::StepInto,
+            to_cursor: None,
         }
+    }
+
+    /// A session of the faster mode, which steps by lines and cannot go back.
+    pub fn faster(main_file: impl Into<String>, breakpoints: Breakpoints) -> Self {
+        Self { faster: true, history_limit: 2, ..Self::new(main_file, breakpoints) }
+    }
+
+    /// What to send the runtime after [`Effect::RequestNext`].
+    pub fn request(&self) -> Command {
+        if !self.faster {
+            return Command::DebugNext;
+        }
+        let mut breakpoints = self.breakpoints.clone();
+        if let Some((file, line)) = &self.to_cursor {
+            breakpoints.entry(file.clone()).or_default().insert(*line);
+        }
+        Command::DebugRun { step: self.step, breakpoints }
     }
 
     pub fn with_history_limit(mut self, limit: usize) -> Self {
@@ -111,18 +135,41 @@ impl Debugger {
     }
 
     pub fn can_step_back(&self) -> bool {
-        !self.is_busy()
+        !self.faster
+            && !self.is_busy()
             && self.shown.is_some_and(|shown| self.history.iter().take(shown).any(|recorded| recorded.logged))
     }
 
     /// Records a state sent by the runtime.
     pub fn on_state(&mut self, state: DebugState) -> Effect {
+        // `breakpoint()` stops whatever command is running. In the nicer mode it repeats the state
+        // already recorded.
+        let stops = state.breakpoint || self.faster;
+        if state.breakpoint && !self.faster && !self.history.is_empty() {
+            return self.show(self.history.len() - 1);
+        }
         self.history.push_back(Recorded { state, logged: false });
         self.trim();
+        if stops {
+            // Every state of the faster mode is where a step ended.
+            self.shown = self.shown.map(|shown| shown.min(self.history.len() - 1));
+            return self.show(self.history.len() - 1);
+        }
         if self.pending.is_none() {
             return Effect::Ignore;
         }
         self.advance()
+    }
+
+    fn show(&mut self, at: usize) -> Effect {
+        if let Some(recorded) = self.history.get_mut(at) {
+            recorded.logged = true;
+        }
+        self.cursor = at;
+        self.shown = Some(at);
+        self.pending = None;
+        self.to_cursor = None;
+        Effect::Show
     }
 
     /// Gives a step command. Ignored while an earlier one is still running or before the first
@@ -135,6 +182,22 @@ impl Debugger {
             return Effect::Ignore;
         };
         let at = Some((frame.id, frame.focus, frame.event));
+
+        if self.faster {
+            self.step = match command {
+                StepCommand::StepInto => FastStep::StepInto,
+                StepCommand::StepOver => FastStep::StepOver,
+                StepCommand::StepOut => FastStep::StepOut,
+                StepCommand::Resume | StepCommand::RunToCursor { .. } => FastStep::Resume,
+                StepCommand::StepBack => return Effect::Ignore,
+            };
+            self.to_cursor = match command {
+                StepCommand::RunToCursor { line } => Some((self.target_file.clone(), line)),
+                _ => None,
+            };
+            self.pending = Some(Issued { command, at });
+            return Effect::RequestNext;
+        }
 
         if command == StepCommand::StepBack {
             if !self.can_step_back() {
@@ -275,12 +338,12 @@ impl Debugger {
     fn trim(&mut self) {
         while self.history.len() > self.history_limit {
             // Never drop the state on screen or the one being examined.
-            if self.shown == Some(0) || self.cursor == 0 {
+            if !self.faster && (self.shown == Some(0) || self.cursor == 0) {
                 break;
             }
             self.history.pop_front();
-            self.cursor -= 1;
-            self.shown = self.shown.map(|shown| shown - 1);
+            self.cursor = self.cursor.saturating_sub(1);
+            self.shown = self.shown.map(|shown| shown.saturating_sub(1));
         }
     }
 }

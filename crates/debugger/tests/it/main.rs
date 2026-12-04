@@ -6,6 +6,8 @@
 // Helpers here fail a test the way tests do; clippy.toml's test exemption does not reach them.
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic, reason = "test helpers fail by panicking")]
 
+mod golden;
+
 use std::io::{BufRead, BufReader, Write};
 use std::path::PathBuf;
 use std::process::{Child, ChildStdin, ChildStdout, Command as Process, Stdio};
@@ -95,6 +97,7 @@ impl Session {
             filename: "main.py".into(),
             mode: DebugMode::Nicer,
             files: Vec::new(),
+            breakpoints: Breakpoints::new(),
         });
         let debugger = Debugger::new("main.py", Breakpoints::new());
         let mut session = Self { runtime, debugger, output: String::new(), finished: None };

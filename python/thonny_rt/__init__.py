@@ -22,11 +22,11 @@ from pathlib import Path
 from . import turtle_graphics
 from .files import Workdir
 from .io import ChannelOutput, ChannelInput
-from .tracer import NiceTracer, StopRequested
+from .tracer import FastTracer, NiceTracer, StopRequested
 from .values import export_variables
 
 __version__ = "0.1.0-alpha.4"
-PROTOCOL_VERSION = 2
+PROTOCOL_VERSION = 3
 
 _RUNTIME_DIR = str(Path(__file__).parent)
 
@@ -76,7 +76,9 @@ class Session:
         if kind == "run":
             self._run(message["source"], message["filename"])
         elif kind == "debug":
-            self._debug(message["source"], message["filename"], message.get("mode", "nicer"))
+            self._debug(
+                message["source"], message["filename"], message.get("mode", "nicer"), message.get("breakpoints", {})
+            )
         elif kind == "shell":
             self._shell(message["source"])
         elif kind == "reset":
@@ -89,7 +91,7 @@ class Session:
                 self._turtle = turtle_graphics.public_module()
             self.namespace = self._fresh_namespace("<shell>")
             self._finish("ok")
-        elif kind in ("debug_next", "debug_stop", "input", "eof", "interrupt"):
+        elif kind in ("debug_next", "debug_run", "debug_stop", "input", "eof", "interrupt"):
             # Answers to a program that has already ended.
             pass
         else:
@@ -123,15 +125,19 @@ class Session:
         _remember_source(filename, source)
         self._execute(lambda: exec(compile(source, filename, "exec"), self.namespace), filename)
 
-    def _debug(self, source, filename, mode):
-        if mode != "nicer":
-            self.send("error", message=f"debug mode {mode!r} is not implemented yet")
+    def _debug(self, source, filename, mode, breakpoints):
+        if mode not in ("nicer", "faster"):
+            self.send("error", message=f"unknown debug mode {mode!r}")
+            self._finish("stopped")
             return
         sys.argv = [filename]
         self.namespace = self._fresh_namespace(filename)
         _remember_source(filename, source)
         folder = self._workdir.path if self._workdir else None
-        tracer = NiceTracer(self._channel, self.send, self._flush, filename, folder)
+        if mode == "nicer":
+            tracer = NiceTracer(self._channel, self.send, self._flush, filename, folder)
+        else:
+            tracer = FastTracer(self._channel, self.send, self._flush, filename, folder, breakpoints)
         self._execute(lambda: tracer.run(source, self.namespace), filename)
 
     def _shell(self, source):

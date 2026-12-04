@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "python"))
 
-from thonny_rt import Session, turtle_graphics  # noqa: E402
+from thonny_rt import PROTOCOL_VERSION, Session, turtle_graphics  # noqa: E402
 
 CORPUS = sorted((ROOT / "tests" / "corpus").glob("*.py"))
 
@@ -46,7 +46,7 @@ class ScriptedChannel:
 def execute(command, source, inputs=(), after_state=None):
     channel = ScriptedChannel(inputs)
     channel.after_state = after_state
-    Session(channel).handle({"v": 2, "type": command, "source": source, "filename": "main.py"})
+    Session(channel).handle({"v": PROTOCOL_VERSION, "type": command, "source": source, "filename": "main.py"})
     return channel
 
 
@@ -174,17 +174,17 @@ class SessionTest(unittest.TestCase):
     def test_the_shell_sees_the_programs_variables_and_prints_values(self):
         channel = ScriptedChannel()
         session = Session(channel)
-        session.handle({"v": 2, "type": "run", "source": "x = 6\n", "filename": "main.py"})
-        session.handle({"v": 2, "type": "shell", "source": "x * 7"})
+        session.handle({"v": PROTOCOL_VERSION, "type": "run", "source": "x = 6\n", "filename": "main.py"})
+        session.handle({"v": PROTOCOL_VERSION, "type": "shell", "source": "x * 7"})
         self.assertEqual(channel.text(), "42\n")
-        session.handle({"v": 2, "type": "reset"})
-        session.handle({"v": 2, "type": "shell", "source": "x"})
+        session.handle({"v": PROTOCOL_VERSION, "type": "reset"})
+        session.handle({"v": PROTOCOL_VERSION, "type": "shell", "source": "x"})
         self.assertEqual(channel.of_type("finished")[-1]["exception"]["type_name"], "NameError")
 
     def test_input_says_why_when_the_host_cannot_answer(self):
         channel = ScriptedChannel()
         channel.blocking = False
-        Session(channel).handle({"v": 2, "type": "run", "source": "input('x? ')", "filename": "main.py"})
+        Session(channel).handle({"v": PROTOCOL_VERSION, "type": "run", "source": "input('x? ')", "filename": "main.py"})
         self.assertEqual(channel.of_type("input_request"), [])
         exception = channel.of_type("finished")[-1]["exception"]
         self.assertIn("cross-origin isolation", exception["message"])
@@ -194,7 +194,7 @@ class SessionTest(unittest.TestCase):
         channel = ScriptedChannel()
         channel.receive = lambda: {"type": "interrupt"}
         session = Session(channel)
-        session.handle({"v": 2, "type": "run", "source": "x = 1\ninput()\nx = 2\n", "filename": "main.py"})
+        session.handle({"v": PROTOCOL_VERSION, "type": "run", "source": "x = 1\ninput()\nx = 2\n", "filename": "main.py"})
         finished = channel.of_type("finished")[-1]
         self.assertEqual(finished["status"], "stopped")
         self.assertEqual(channel.text("stderr"), "KeyboardInterrupt\n")
@@ -203,14 +203,94 @@ class SessionTest(unittest.TestCase):
     def test_the_shell_takes_blocks_and_several_lines(self):
         channel = ScriptedChannel()
         session = Session(channel)
-        session.handle({"v": 2, "type": "shell", "source": "for i in range(2):\n    i\n"})
-        session.handle({"v": 2, "type": "shell", "source": "a = 5\na\n"})
+        session.handle({"v": PROTOCOL_VERSION, "type": "shell", "source": "for i in range(2):\n    i\n"})
+        session.handle({"v": PROTOCOL_VERSION, "type": "shell", "source": "a = 5\na\n"})
         self.assertEqual(channel.text(), "0\n1\n5\n")
 
     def test_another_protocol_version_is_refused(self):
         channel = ScriptedChannel()
         Session(channel).handle({"v": 99, "type": "run", "source": "print(1)", "filename": "main.py"})
         self.assertEqual([message["type"] for message in channel.messages], ["error"])
+
+
+class FasterTest(unittest.TestCase):
+    """Line stepping: the runtime itself decides where a step ends."""
+
+    PROGRAM = (
+        "def double(x):\n"  # 1
+        "    y = x * 2\n"  # 2
+        "    return y\n"  # 3
+        "total = 0\n"  # 4
+        "for i in range(3):\n"  # 5
+        "    total += double(i)\n"  # 6
+        "print(total)\n"  # 7
+    )
+
+    def stops(self, steps, breakpoints=None, source=None):
+        """Where the program stopped when told to go on with ``steps``, then to resume."""
+        steps = list(steps)
+
+        class Scripted(ScriptedChannel):
+            def receive(channel):
+                step, lines = steps.pop(0) if steps else ("resume", breakpoints)
+                return {"type": "debug_run", "step": step, "breakpoints": {"main.py": lines or []}}
+
+        channel = Scripted()
+        Session(channel).handle(
+            {
+                "v": PROTOCOL_VERSION,
+                "type": "debug",
+                "mode": "faster",
+                "source": source or self.PROGRAM,
+                "filename": "main.py",
+                "breakpoints": {"main.py": breakpoints or []},
+            }
+        )
+        self.assertEqual(channel.of_type("error"), [])
+        self.assertEqual(channel.of_type("finished")[-1]["status"], "ok", channel.text("stderr"))
+        self.channel = channel
+        return [(len(state["stack"]), state["stack"][-1]["focus"]["line"]) for state in channel.of_type("debug")]
+
+    def test_step_into_visits_every_line_and_the_output_is_the_programs(self):
+        stops = self.stops([("step_into", None)] * 6)
+        self.assertEqual(stops, [(1, 1), (1, 4), (1, 5), (1, 6), (2, 2), (2, 3), (1, 5)])
+        self.assertEqual(self.channel.text(), "6\n")
+
+    def test_step_over_does_not_enter_the_function(self):
+        stops = self.stops([("step_over", None)] * 6)
+        self.assertEqual(stops, [(1, 1), (1, 4), (1, 5), (1, 6), (1, 5), (1, 6), (1, 5)])
+
+    def test_resume_stops_only_at_breakpoints_and_step_out_returns_to_the_caller(self):
+        stops = self.stops([("step_out", [3])], breakpoints=[3])
+        # In the first call, out of it into the loop, then in the second and third call.
+        self.assertEqual([depth for depth, _ in stops], [2, 1, 2, 2])
+        self.assertEqual([line for depth, line in stops if depth == 2], [3, 3, 3])
+
+    def test_without_breakpoints_resume_runs_to_the_end(self):
+        self.assertEqual(self.stops([]), [(1, 1)])
+        self.assertEqual(self.channel.text(), "6\n")
+
+    def test_values_are_shown_and_calls_keep_their_number(self):
+        self.stops([("step_into", [3]), ("resume", [3])], breakpoints=[3])
+        states = self.channel.of_type("debug")
+        locals_ = {v["name"]: v["value"]["repr"] for v in states[0]["stack"][-1]["locals"]}
+        self.assertEqual(locals_, {"x": "0", "y": "0"})
+        self.assertIsNone(states[0]["stack"][-1]["root_expression"])
+        self.assertNotEqual(states[-1]["stack"][-1]["id"], states[0]["stack"][-1]["id"])
+
+    def test_breakpoint_function_stops_without_a_breakpoint_in_the_editor(self):
+        source = "x = 1\nbreakpoint()\nx = 2\nprint(x)\n"
+        stops = self.stops([("resume", None)], source=source)
+        self.assertEqual(stops, [(1, 1), (1, 2)])
+        self.assertTrue(self.channel.of_type("debug")[1]["breakpoint"])
+
+    def test_breakpoint_function_stops_the_nicer_debugger_too(self):
+        channel = execute("debug", "x = 1\nbreakpoint()\nprint(x)\n")
+        marked = [state for state in channel.of_type("debug") if state.get("breakpoint")]
+        self.assertEqual([state["stack"][-1]["focus"]["line"] for state in marked], [2])
+        self.assertEqual(channel.of_type("error"), [])
+        self.assertEqual(channel.text(), "1\n")
+        self.assertEqual(channel.of_type("finished")[-1]["status"], "ok")
 
 
 class FilesTest(unittest.TestCase):
@@ -236,7 +316,7 @@ class FilesTest(unittest.TestCase):
         everything = [{"name": "main.py", "text": source}]
         everything += [{"name": name, "text": text} for name, text in files]
         self.session.handle(
-            {"v": 2, "type": command, "source": source, "filename": "main.py", "files": everything}
+            {"v": PROTOCOL_VERSION, "type": command, "source": source, "filename": "main.py", "files": everything}
         )
         self.assertEqual(self.channel.of_type("error"), [])
         return self.channel.of_type("finished")[-1]
@@ -268,7 +348,7 @@ class FilesTest(unittest.TestCase):
         # The IDE sends this after Stop; the loaded Python stays, so it has to forget.
         self.run_program("import helfer\n", [("helfer.py", "ZAHL = 1\n")])
         self.assertIn("helfer", sys.modules)
-        self.session.handle({"v": 2, "type": "reset"})
+        self.session.handle({"v": PROTOCOL_VERSION, "type": "reset"})
         self.assertNotIn("helfer", sys.modules)
 
     def test_written_files_come_back_and_binary_ones_are_named(self):
@@ -352,7 +432,7 @@ class FilesTest(unittest.TestCase):
         self.assertEqual((exception["filename"], exception["line"]), ("main.py", 3))
 
     def test_a_name_with_a_folder_is_refused(self):
-        self.session.handle({"v": 2, "type": "shell", "source": "1", "files": [{"name": "../x", "text": ""}]})
+        self.session.handle({"v": PROTOCOL_VERSION, "type": "shell", "source": "1", "files": [{"name": "../x", "text": ""}]})
         self.assertEqual([message["type"] for message in self.channel.messages], ["error", "finished"])
 
 
@@ -366,7 +446,7 @@ class TurtleTest(unittest.TestCase):
 
     def draw(self, source, command="run"):
         del self.channel.messages[:]
-        self.session.handle({"v": 2, "type": command, "source": source, "filename": "main.py"})
+        self.session.handle({"v": PROTOCOL_VERSION, "type": command, "source": source, "filename": "main.py"})
         self.assertEqual(self.channel.of_type("error"), [])
         ops = [op for message in self.channel.of_type("draw") for op in message["ops"]]
         return ops, self.channel.of_type("finished")[-1]

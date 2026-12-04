@@ -6,4 +6,5 @@ pub mod position;
 mod stepper;
 
 pub use expression::{ExpressionBox, Segment, SegmentKind, expression_box};
-pub use stepper::{Breakpoints, Debugger, Effect, StepCommand};
+pub use stepper::{Debugger, Effect, StepCommand};
+pub use thonny_protocol::Breakpoints;

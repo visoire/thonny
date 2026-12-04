@@ -1,0 +1,113 @@
+1 <module> before_statement 1:0-1:11 | - | 
+1 <module> before_expression 1:9-1:11 | 1:9-1:11 | 
+1 <module> before_statement_again 1:0-1:11 | 1:9-1:11 | 1:9-1:11=37
+1 <module> before_statement 2:0-2:12 | - | 
+1 <module> before_expression 2:11-2:12 | 2:11-2:12 | 
+1 <module> before_statement_again 2:0-2:12 | 2:11-2:12 | 2:11-2:12=0
+1 <module> before_statement 4:0-13:9 | - | 
+1 <module> before_expression 4:6-4:10 | 4:6-4:10 | 
+1 <module> after_expression 4:6-4:10 | 4:6-4:10 | 4:6-4:10=True
+1 <module> before_statement 5:4-5:36 | - | 
+1 <module> before_expression 5:11-5:36 | 5:11-5:36 | 
+1 <module> before_expression 5:15-5:35 | 5:11-5:36 | 
+1 <module> before_expression 5:21-5:34 | 5:11-5:36 | 
+1 <module> after_expression 5:21-5:34 | 5:11-5:36 | 5:21-5:34='Dein Tipp: '
+1 <module> before_expression_again 5:15-5:35 | 5:11-5:36 | 5:21-5:34='Dein Tipp: '
+1 <module> after_expression 5:15-5:35 | 5:11-5:36 | 5:21-5:34='Dein Tipp: '; 5:15-5:35='50'
+1 <module> before_expression_again 5:11-5:36 | 5:11-5:36 | 5:21-5:34='Dein Tipp: '; 5:15-5:35='50'
+1 <module> before_statement_again 5:4-5:36 | 5:11-5:36 | 5:21-5:34='Dein Tipp: '; 5:15-5:35='50'; 5:11-5:36=50
+1 <module> before_statement 6:4-6:17 | - | 
+1 <module> before_expression 6:16-6:17 | 6:16-6:17 | 
+1 <module> after_expression 6:16-6:17 | 6:16-6:17 | 6:16-6:17=1
+1 <module> before_statement_again 6:4-6:17 | 6:16-6:17 | 6:16-6:17=1
+1 <module> before_statement 7:4-9:16 | - | 
+1 <module> before_expression 7:7-7:20 | 7:7-7:20 | 
+1 <module> before_expression 7:7-7:11 | 7:7-7:20 | 
+1 <module> after_expression 7:7-7:11 | 7:7-7:20 | 7:7-7:11=50
+1 <module> before_expression 7:14-7:20 | 7:7-7:20 | 7:7-7:11=50
+1 <module> after_expression 7:14-7:20 | 7:7-7:20 | 7:7-7:11=50; 7:14-7:20=37
+1 <module> before_expression_again 7:7-7:20 | 7:7-7:20 | 7:7-7:11=50; 7:14-7:20=37
+1 <module> after_expression 7:7-7:20 | 7:7-7:20 | 7:7-7:11=50; 7:14-7:20=37; 7:7-7:20=False
+1 <module> before_statement 10:4-12:16 | - | 
+1 <module> before_expression 10:7-10:20 | 10:7-10:20 | 
+1 <module> before_expression 10:7-10:11 | 10:7-10:20 | 
+1 <module> after_expression 10:7-10:11 | 10:7-10:20 | 10:7-10:11=50
+1 <module> before_expression 10:14-10:20 | 10:7-10:20 | 10:7-10:11=50
+1 <module> after_expression 10:14-10:20 | 10:7-10:20 | 10:7-10:11=50; 10:14-10:20=37
+1 <module> before_expression_again 10:7-10:20 | 10:7-10:20 | 10:7-10:11=50; 10:14-10:20=37
+1 <module> after_expression 10:7-10:20 | 10:7-10:20 | 10:7-10:11=50; 10:14-10:20=37; 10:7-10:20=True
+1 <module> before_statement 11:8-11:25 | - | 
+1 <module> before_expression 11:8-11:25 | 11:8-11:25 | 
+1 <module> before_expression 11:14-11:24 | 11:8-11:25 | 
+1 <module> after_expression 11:14-11:24 | 11:8-11:25 | 11:14-11:24='zu groß'
+1 <module> before_expression_again 11:8-11:25 | 11:8-11:25 | 11:14-11:24='zu groß'
+1 <module> after_expression 11:8-11:25 | 11:8-11:25 | 11:14-11:24='zu groß'; 11:8-11:25=None
+1 <module> before_statement 12:8-12:16 | - | 
+1 <module> before_expression 4:6-4:10 | 4:6-4:10 | 
+1 <module> after_expression 4:6-4:10 | 4:6-4:10 | 4:6-4:10=True
+1 <module> before_statement 5:4-5:36 | - | 
+1 <module> before_expression 5:11-5:36 | 5:11-5:36 | 
+1 <module> before_expression 5:15-5:35 | 5:11-5:36 | 
+1 <module> before_expression 5:21-5:34 | 5:11-5:36 | 
+1 <module> after_expression 5:21-5:34 | 5:11-5:36 | 5:21-5:34='Dein Tipp: '
+1 <module> before_expression_again 5:15-5:35 | 5:11-5:36 | 5:21-5:34='Dein Tipp: '
+1 <module> after_expression 5:15-5:35 | 5:11-5:36 | 5:21-5:34='Dein Tipp: '; 5:15-5:35='25'
+1 <module> before_expression_again 5:11-5:36 | 5:11-5:36 | 5:21-5:34='Dein Tipp: '; 5:15-5:35='25'
+1 <module> before_statement_again 5:4-5:36 | 5:11-5:36 | 5:21-5:34='Dein Tipp: '; 5:15-5:35='25'; 5:11-5:36=25
+1 <module> before_statement 6:4-6:17 | - | 
+1 <module> before_expression 6:16-6:17 | 6:16-6:17 | 
+1 <module> after_expression 6:16-6:17 | 6:16-6:17 | 6:16-6:17=1
+1 <module> before_statement_again 6:4-6:17 | 6:16-6:17 | 6:16-6:17=1
+1 <module> before_statement 7:4-9:16 | - | 
+1 <module> before_expression 7:7-7:20 | 7:7-7:20 | 
+1 <module> before_expression 7:7-7:11 | 7:7-7:20 | 
+1 <module> after_expression 7:7-7:11 | 7:7-7:20 | 7:7-7:11=25
+1 <module> before_expression 7:14-7:20 | 7:7-7:20 | 7:7-7:11=25
+1 <module> after_expression 7:14-7:20 | 7:7-7:20 | 7:7-7:11=25; 7:14-7:20=37
+1 <module> before_expression_again 7:7-7:20 | 7:7-7:20 | 7:7-7:11=25; 7:14-7:20=37
+1 <module> after_expression 7:7-7:20 | 7:7-7:20 | 7:7-7:11=25; 7:14-7:20=37; 7:7-7:20=True
+1 <module> before_statement 8:8-8:25 | - | 
+1 <module> before_expression 8:8-8:25 | 8:8-8:25 | 
+1 <module> before_expression 8:14-8:24 | 8:8-8:25 | 
+1 <module> after_expression 8:14-8:24 | 8:8-8:25 | 8:14-8:24='zu klein'
+1 <module> before_expression_again 8:8-8:25 | 8:8-8:25 | 8:14-8:24='zu klein'
+1 <module> after_expression 8:8-8:25 | 8:8-8:25 | 8:14-8:24='zu klein'; 8:8-8:25=None
+1 <module> before_statement 9:8-9:16 | - | 
+1 <module> before_expression 4:6-4:10 | 4:6-4:10 | 
+1 <module> after_expression 4:6-4:10 | 4:6-4:10 | 4:6-4:10=True
+1 <module> before_statement 5:4-5:36 | - | 
+1 <module> before_expression 5:11-5:36 | 5:11-5:36 | 
+1 <module> before_expression 5:15-5:35 | 5:11-5:36 | 
+1 <module> before_expression 5:21-5:34 | 5:11-5:36 | 
+1 <module> after_expression 5:21-5:34 | 5:11-5:36 | 5:21-5:34='Dein Tipp: '
+1 <module> before_expression_again 5:15-5:35 | 5:11-5:36 | 5:21-5:34='Dein Tipp: '
+1 <module> after_expression 5:15-5:35 | 5:11-5:36 | 5:21-5:34='Dein Tipp: '; 5:15-5:35='37'
+1 <module> before_expression_again 5:11-5:36 | 5:11-5:36 | 5:21-5:34='Dein Tipp: '; 5:15-5:35='37'
+1 <module> before_statement_again 5:4-5:36 | 5:11-5:36 | 5:21-5:34='Dein Tipp: '; 5:15-5:35='37'; 5:11-5:36=37
+1 <module> before_statement 6:4-6:17 | - | 
+1 <module> before_expression 6:16-6:17 | 6:16-6:17 | 
+1 <module> after_expression 6:16-6:17 | 6:16-6:17 | 6:16-6:17=1
+1 <module> before_statement_again 6:4-6:17 | 6:16-6:17 | 6:16-6:17=1
+1 <module> before_statement 7:4-9:16 | - | 
+1 <module> before_expression 7:7-7:20 | 7:7-7:20 | 
+1 <module> before_expression 7:7-7:11 | 7:7-7:20 | 
+1 <module> after_expression 7:7-7:11 | 7:7-7:20 | 7:7-7:11=37
+1 <module> before_expression 7:14-7:20 | 7:7-7:20 | 7:7-7:11=37
+1 <module> after_expression 7:14-7:20 | 7:7-7:20 | 7:7-7:11=37; 7:14-7:20=37
+1 <module> before_expression_again 7:7-7:20 | 7:7-7:20 | 7:7-7:11=37; 7:14-7:20=37
+1 <module> after_expression 7:7-7:20 | 7:7-7:20 | 7:7-7:11=37; 7:14-7:20=37; 7:7-7:20=False
+1 <module> before_statement 10:4-12:16 | - | 
+1 <module> before_expression 10:7-10:20 | 10:7-10:20 | 
+1 <module> before_expression 10:7-10:11 | 10:7-10:20 | 
+1 <module> after_expression 10:7-10:11 | 10:7-10:20 | 10:7-10:11=37
+1 <module> before_expression 10:14-10:20 | 10:7-10:20 | 10:7-10:11=37
+1 <module> after_expression 10:14-10:20 | 10:7-10:20 | 10:7-10:11=37; 10:14-10:20=37
+1 <module> before_expression_again 10:7-10:20 | 10:7-10:20 | 10:7-10:11=37; 10:14-10:20=37
+1 <module> after_expression 10:7-10:20 | 10:7-10:20 | 10:7-10:11=37; 10:14-10:20=37; 10:7-10:20=False
+1 <module> before_statement 13:4-13:9 | - | 
+1 <module> before_statement 15:0-15:44 | - | 
+1 <module> before_expression 15:0-15:44 | 15:0-15:44 | 
+1 <module> before_expression 15:6-15:43 | 15:0-15:44 | 
+1 <module> after_expression 15:6-15:43 | 15:0-15:44 | 15:6-15:43='Richtig nach 3 Versuchen.'
+1 <module> before_expression_again 15:0-15:44 | 15:0-15:44 | 15:6-15:43='Richtig nach 3 Versuchen.'
+1 <module> after_expression 15:0-15:44 | 15:0-15:44 | 15:6-15:43='Richtig nach 3 Versuchen.'; 15:0-15:44=None

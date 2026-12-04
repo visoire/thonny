@@ -1,0 +1,165 @@
+1 <module> before_statement 1:0-10:33 | - | 
+1 <module> before_statement 13:0-13:18 | - | 
+1 <module> before_expression 13:0-13:18 | 13:0-13:18 | 
+1 <module> before_expression 13:6-13:17 | 13:0-13:18 | 
+1 <module> before_expression 13:12-13:13 | 13:0-13:18 | 
+1 <module> after_expression 13:12-13:13 | 13:0-13:18 | 13:12-13:13=6
+1 <module> before_expression 13:15-13:16 | 13:0-13:18 | 13:12-13:13=6
+1 <module> after_expression 13:15-13:16 | 13:0-13:18 | 13:12-13:13=6; 13:15-13:16=3
+1 <module> before_expression_again 13:6-13:17 | 13:0-13:18 | 13:12-13:13=6; 13:15-13:16=3
+2 teile before_statement 2:4-10:33 | - | 
+2 teile before_statement 3:8-3:24 | - | 
+2 teile before_expression 3:19-3:24 | 3:19-3:24 | 
+2 teile before_expression 3:19-3:20 | 3:19-3:24 | 
+2 teile after_expression 3:19-3:20 | 3:19-3:24 | 3:19-3:20=6
+2 teile before_expression 3:23-3:24 | 3:19-3:24 | 3:19-3:20=6
+2 teile after_expression 3:23-3:24 | 3:19-3:24 | 3:19-3:20=6; 3:23-3:24=3
+2 teile before_expression_again 3:19-3:24 | 3:19-3:24 | 3:19-3:20=6; 3:23-3:24=3
+2 teile before_statement_again 3:8-3:24 | 3:19-3:24 | 3:19-3:20=6; 3:23-3:24=3; 3:19-3:24=2.0
+2 teile before_statement 8:8-8:23 | - | 
+2 teile before_expression 8:15-8:23 | 8:15-8:23 | 
+2 teile after_expression 8:15-8:23 | 8:15-8:23 | 8:15-8:23=2.0
+2 teile before_statement_again 8:8-8:23 | 8:15-8:23 | 8:15-8:23=2.0
+2 teile before_statement 10:8-10:33 | - | 
+2 teile before_expression 10:8-10:33 | 10:8-10:33 | 
+2 teile before_expression 10:14-10:26 | 10:8-10:33 | 
+2 teile after_expression 10:14-10:26 | 10:8-10:33 | 10:14-10:26='fertig mit'
+2 teile before_expression 10:28-10:29 | 10:8-10:33 | 10:14-10:26='fertig mit'
+2 teile after_expression 10:28-10:29 | 10:8-10:33 | 10:14-10:26='fertig mit'; 10:28-10:29=6
+2 teile before_expression 10:31-10:32 | 10:8-10:33 | 10:14-10:26='fertig mit'; 10:28-10:29=6
+2 teile after_expression 10:31-10:32 | 10:8-10:33 | 10:14-10:26='fertig mit'; 10:28-10:29=6; 10:31-10:32=3
+2 teile before_expression_again 10:8-10:33 | 10:8-10:33 | 10:14-10:26='fertig mit'; 10:28-10:29=6; 10:31-10:32=3
+2 teile after_expression 10:8-10:33 | 10:8-10:33 | 10:14-10:26='fertig mit'; 10:28-10:29=6; 10:31-10:32=3; 10:8-10:33=None
+1 <module> after_expression 13:6-13:17 | 13:0-13:18 | 13:12-13:13=6; 13:15-13:16=3; 13:6-13:17=2.0
+1 <module> before_expression_again 13:0-13:18 | 13:0-13:18 | 13:12-13:13=6; 13:15-13:16=3; 13:6-13:17=2.0
+1 <module> after_expression 13:0-13:18 | 13:0-13:18 | 13:12-13:13=6; 13:15-13:16=3; 13:6-13:17=2.0; 13:0-13:18=None
+1 <module> before_statement 14:0-14:18 | - | 
+1 <module> before_expression 14:0-14:18 | 14:0-14:18 | 
+1 <module> before_expression 14:6-14:17 | 14:0-14:18 | 
+1 <module> before_expression 14:12-14:13 | 14:0-14:18 | 
+1 <module> after_expression 14:12-14:13 | 14:0-14:18 | 14:12-14:13=1
+1 <module> before_expression 14:15-14:16 | 14:0-14:18 | 14:12-14:13=1
+1 <module> after_expression 14:15-14:16 | 14:0-14:18 | 14:12-14:13=1; 14:15-14:16=0
+1 <module> before_expression_again 14:6-14:17 | 14:0-14:18 | 14:12-14:13=1; 14:15-14:16=0
+2 teile before_statement 2:4-10:33 | - | 
+2 teile before_statement 3:8-3:24 | - | 
+2 teile before_expression 3:19-3:24 | 3:19-3:24 | 
+2 teile before_expression 3:19-3:20 | 3:19-3:24 | 
+2 teile after_expression 3:19-3:20 | 3:19-3:24 | 3:19-3:20=1
+2 teile before_expression 3:23-3:24 | 3:19-3:24 | 3:19-3:20=1
+2 teile after_expression 3:23-3:24 | 3:19-3:24 | 3:19-3:20=1; 3:23-3:24=0
+2 teile before_expression_again 3:19-3:24 | 3:19-3:24 | 3:19-3:20=1; 3:23-3:24=0
+2 teile before_expression 4:11-4:28 | 4:11-4:28 | 
+2 teile after_expression 4:11-4:28 | 4:11-4:28 | 4:11-4:28=<class 'ZeroDivisionError'>
+2 teile before_statement 5:8-5:39 | - | 
+2 teile before_expression 5:8-5:39 | 5:8-5:39 | 
+2 teile before_expression 5:14-5:38 | 5:8-5:39 | 
+2 teile after_expression 5:14-5:38 | 5:8-5:39 | 5:14-5:38='Durch null geht nicht.'
+2 teile before_expression_again 5:8-5:39 | 5:8-5:39 | 5:14-5:38='Durch null geht nicht.'
+2 teile after_expression 5:8-5:39 | 5:8-5:39 | 5:14-5:38='Durch null geht nicht.'; 5:8-5:39=None
+2 teile before_statement 6:8-6:19 | - | 
+2 teile before_expression 6:15-6:19 | 6:15-6:19 | 
+2 teile after_expression 6:15-6:19 | 6:15-6:19 | 6:15-6:19=None
+2 teile before_statement_again 6:8-6:19 | 6:15-6:19 | 6:15-6:19=None
+2 teile before_statement 10:8-10:33 | - | 
+2 teile before_expression 10:8-10:33 | 10:8-10:33 | 
+2 teile before_expression 10:14-10:26 | 10:8-10:33 | 
+2 teile after_expression 10:14-10:26 | 10:8-10:33 | 10:14-10:26='fertig mit'
+2 teile before_expression 10:28-10:29 | 10:8-10:33 | 10:14-10:26='fertig mit'
+2 teile after_expression 10:28-10:29 | 10:8-10:33 | 10:14-10:26='fertig mit'; 10:28-10:29=1
+2 teile before_expression 10:31-10:32 | 10:8-10:33 | 10:14-10:26='fertig mit'; 10:28-10:29=1
+2 teile after_expression 10:31-10:32 | 10:8-10:33 | 10:14-10:26='fertig mit'; 10:28-10:29=1; 10:31-10:32=0
+2 teile before_expression_again 10:8-10:33 | 10:8-10:33 | 10:14-10:26='fertig mit'; 10:28-10:29=1; 10:31-10:32=0
+2 teile after_expression 10:8-10:33 | 10:8-10:33 | 10:14-10:26='fertig mit'; 10:28-10:29=1; 10:31-10:32=0; 10:8-10:33=None
+1 <module> after_expression 14:6-14:17 | 14:0-14:18 | 14:12-14:13=1; 14:15-14:16=0; 14:6-14:17=None
+1 <module> before_expression_again 14:0-14:18 | 14:0-14:18 | 14:12-14:13=1; 14:15-14:16=0; 14:6-14:17=None
+1 <module> after_expression 14:0-14:18 | 14:0-14:18 | 14:12-14:13=1; 14:15-14:16=0; 14:6-14:17=None; 14:0-14:18=None
+1 <module> before_statement 17:0-22:16 | - | 
+1 <module> before_statement 25:0-28:15 | - | 
+1 <module> before_statement 31:0-31:42 | - | 
+1 <module> before_expression 31:0-31:42 | 31:0-31:42 | 
+1 <module> before_expression 31:6-31:41 | 31:0-31:42 | 
+1 <module> before_expression 31:6-31:20 | 31:0-31:42 | 
+1 <module> before_expression 31:15-31:19 | 31:0-31:42 | 
+1 <module> after_expression 31:15-31:19 | 31:0-31:42 | 31:15-31:19='12'
+1 <module> before_expression_again 31:6-31:20 | 31:0-31:42 | 31:15-31:19='12'
+2 als_zahl before_statement 18:4-22:16 | - | 
+2 als_zahl before_statement 19:8-19:24 | - | 
+2 als_zahl before_expression 19:15-19:24 | 19:15-19:24 | 
+2 als_zahl before_expression 19:19-19:23 | 19:15-19:24 | 
+2 als_zahl after_expression 19:19-19:23 | 19:15-19:24 | 19:19-19:23='12'
+2 als_zahl before_expression_again 19:15-19:24 | 19:15-19:24 | 19:19-19:23='12'
+2 als_zahl after_expression 19:15-19:24 | 19:15-19:24 | 19:19-19:23='12'; 19:15-19:24=12
+2 als_zahl before_statement_again 19:8-19:24 | 19:15-19:24 | 19:19-19:23='12'; 19:15-19:24=12
+1 <module> after_expression 31:6-31:20 | 31:0-31:42 | 31:15-31:19='12'; 31:6-31:20=12
+1 <module> before_expression 31:23-31:41 | 31:0-31:42 | 31:15-31:19='12'; 31:6-31:20=12
+1 <module> before_expression 31:32-31:40 | 31:0-31:42 | 31:15-31:19='12'; 31:6-31:20=12
+1 <module> after_expression 31:32-31:40 | 31:0-31:42 | 31:15-31:19='12'; 31:6-31:20=12; 31:32-31:40='zwölf'
+1 <module> before_expression_again 31:23-31:41 | 31:0-31:42 | 31:15-31:19='12'; 31:6-31:20=12; 31:32-31:40='zwölf'
+2 als_zahl before_statement 18:4-22:16 | - | 
+2 als_zahl before_statement 19:8-19:24 | - | 
+2 als_zahl before_expression 19:15-19:24 | 19:15-19:24 | 
+2 als_zahl before_expression 19:19-19:23 | 19:15-19:24 | 
+2 als_zahl after_expression 19:19-19:23 | 19:15-19:24 | 19:19-19:23='zwölf'
+2 als_zahl before_expression_again 19:15-19:24 | 19:15-19:24 | 19:19-19:23='zwölf'
+2 als_zahl after_expression 19:15-19:24 | 19:15-19:24 | 19:19-19:23='zwölf'
+2 als_zahl before_expression 20:11-20:21 | 20:11-20:21 | 
+2 als_zahl after_expression 20:11-20:21 | 20:11-20:21 | 20:11-20:21=<class 'ValueError'>
+2 als_zahl before_statement 21:8-21:32 | - | 
+2 als_zahl before_expression 21:8-21:32 | 21:8-21:32 | 
+2 als_zahl before_expression 21:14-21:23 | 21:8-21:32 | 
+2 als_zahl after_expression 21:14-21:23 | 21:8-21:32 | 21:14-21:23='Fehler:'
+2 als_zahl before_expression 21:25-21:31 | 21:8-21:32 | 21:14-21:23='Fehler:'
+2 als_zahl after_expression 21:25-21:31 | 21:8-21:32 | 21:14-21:23='Fehler:'; 21:25-21:31=ValueError("invalid literal for int() wi…
+2 als_zahl before_expression_again 21:8-21:32 | 21:8-21:32 | 21:14-21:23='Fehler:'; 21:25-21:31=ValueError("invalid literal for int() wi…
+2 als_zahl after_expression 21:8-21:32 | 21:8-21:32 | 21:14-21:23='Fehler:'; 21:25-21:31=ValueError("invalid literal for int() wi…; 21:8-21:32=None
+2 als_zahl before_statement 22:8-22:16 | - | 
+2 als_zahl before_expression 22:15-22:16 | 22:15-22:16 | 
+2 als_zahl after_expression 22:15-22:16 | 22:15-22:16 | 22:15-22:16=0
+2 als_zahl before_statement_again 22:8-22:16 | 22:15-22:16 | 22:15-22:16=0
+1 <module> after_expression 31:23-31:41 | 31:0-31:42 | 31:15-31:19='12'; 31:6-31:20=12; 31:32-31:40='zwölf'; 31:23-31:41=0
+1 <module> before_expression_again 31:6-31:41 | 31:0-31:42 | 31:15-31:19='12'; 31:6-31:20=12; 31:32-31:40='zwölf'; 31:23-31:41=0
+1 <module> after_expression 31:6-31:41 | 31:0-31:42 | 31:15-31:19='12'; 31:6-31:20=12; 31:32-31:40='zwölf'; 31:23-31:41=0; 31:6-31:41=12
+1 <module> before_expression_again 31:0-31:42 | 31:0-31:42 | 31:15-31:19='12'; 31:6-31:20=12; 31:32-31:40='zwölf'; 31:23-31:41=0; 31:6-31:41=12
+1 <module> after_expression 31:0-31:42 | 31:0-31:42 | 31:15-31:19='12'; 31:6-31:20=12; 31:32-31:40='zwölf'; 31:23-31:41=0; 31:6-31:41=12; 31:0-31:42=None
+1 <module> before_statement 33:0-36:17 | - | 
+1 <module> before_statement 34:4-34:26 | - | 
+1 <module> before_expression 34:4-34:26 | 34:4-34:26 | 
+1 <module> before_expression 34:11-34:25 | 34:4-34:26 | 
+1 <module> before_expression 34:20-34:24 | 34:4-34:26 | 
+1 <module> after_expression 34:20-34:24 | 34:4-34:26 | 34:20-34:24='-3'
+1 <module> before_expression_again 34:11-34:25 | 34:4-34:26 | 34:20-34:24='-3'
+2 als_zahl before_statement 18:4-22:16 | - | 
+2 als_zahl before_statement 19:8-19:24 | - | 
+2 als_zahl before_expression 19:15-19:24 | 19:15-19:24 | 
+2 als_zahl before_expression 19:19-19:23 | 19:15-19:24 | 
+2 als_zahl after_expression 19:19-19:23 | 19:15-19:24 | 19:19-19:23='-3'
+2 als_zahl before_expression_again 19:15-19:24 | 19:15-19:24 | 19:19-19:23='-3'
+2 als_zahl after_expression 19:15-19:24 | 19:15-19:24 | 19:19-19:23='-3'; 19:15-19:24=-3
+2 als_zahl before_statement_again 19:8-19:24 | 19:15-19:24 | 19:19-19:23='-3'; 19:15-19:24=-3
+1 <module> after_expression 34:11-34:25 | 34:4-34:26 | 34:20-34:24='-3'; 34:11-34:25=-3
+1 <module> before_expression_again 34:4-34:26 | 34:4-34:26 | 34:20-34:24='-3'; 34:11-34:25=-3
+2 pruefe before_statement 26:4-27:35 | - | 
+2 pruefe before_expression 26:7-26:15 | 26:7-26:15 | 
+2 pruefe before_expression 26:7-26:11 | 26:7-26:15 | 
+2 pruefe after_expression 26:7-26:11 | 26:7-26:15 | 26:7-26:11=-3
+2 pruefe before_expression 26:14-26:15 | 26:7-26:15 | 26:7-26:11=-3
+2 pruefe after_expression 26:14-26:15 | 26:7-26:15 | 26:7-26:11=-3; 26:14-26:15=0
+2 pruefe before_expression_again 26:7-26:15 | 26:7-26:15 | 26:7-26:11=-3; 26:14-26:15=0
+2 pruefe after_expression 26:7-26:15 | 26:7-26:15 | 26:7-26:11=-3; 26:14-26:15=0; 26:7-26:15=True
+2 pruefe before_statement 27:8-27:35 | - | 
+2 pruefe before_expression 27:14-27:35 | 27:14-27:35 | 
+2 pruefe before_expression 27:25-27:34 | 27:14-27:35 | 
+2 pruefe after_expression 27:25-27:34 | 27:14-27:35 | 27:25-27:34='negativ'
+2 pruefe before_expression_again 27:14-27:35 | 27:14-27:35 | 27:25-27:34='negativ'
+2 pruefe after_expression 27:14-27:35 | 27:14-27:35 | 27:25-27:34='negativ'; 27:14-27:35=ValueError('negativ')
+2 pruefe before_statement_again 27:8-27:35 | 27:14-27:35 | 27:25-27:34='negativ'; 27:14-27:35=ValueError('negativ')
+1 <module> after_expression 34:4-34:26 | 34:4-34:26 | 34:20-34:24='-3'; 34:11-34:25=-3
+1 <module> before_expression 35:7-35:17 | 35:7-35:17 | 
+1 <module> after_expression 35:7-35:17 | 35:7-35:17 | 35:7-35:17=<class 'ValueError'>
+1 <module> before_statement 36:4-36:17 | - | 
+1 <module> before_expression 36:4-36:17 | 36:4-36:17 | 
+1 <module> before_expression 36:10-36:16 | 36:4-36:17 | 
+1 <module> after_expression 36:10-36:16 | 36:4-36:17 | 36:10-36:16=ValueError('negativ')
+1 <module> before_expression_again 36:4-36:17 | 36:4-36:17 | 36:10-36:16=ValueError('negativ')
+1 <module> after_expression 36:4-36:17 | 36:4-36:17 | 36:10-36:16=ValueError('negativ'); 36:4-36:17=None

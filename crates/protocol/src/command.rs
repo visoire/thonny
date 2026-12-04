@@ -1,4 +1,9 @@
+use std::collections::{BTreeMap, BTreeSet};
+
 use serde::{Deserialize, Serialize};
+
+/// Breakpoint lines per file name.
+pub type Breakpoints = BTreeMap<String, BTreeSet<u32>>;
 
 /// How a debug session instruments the program.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -7,8 +12,18 @@ pub enum DebugMode {
     /// Statement and sub-expression stepping.
     #[default]
     Nicer,
-    /// Line stepping. The runtime does not implement it yet and answers with [`crate::Event::Error`].
+    /// Line stepping. The runtime runs on by itself until the step is complete.
     Faster,
+}
+
+/// What the faster debugger runs to next. It has no expression steps and no way back.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum FastStep {
+    StepInto,
+    StepOver,
+    StepOut,
+    Resume,
 }
 
 /// A text file of the user's project, named without folders.
@@ -20,8 +35,9 @@ pub struct SourceFile {
 
 /// From the IDE core to the runtime.
 ///
-/// Step into, over, out, back and run to cursor are not commands: the core records every debug
-/// state and decides which to show, so the runtime only ever advances by one state.
+/// In the nicer mode step into, over, out, back and run to cursor are not commands: the core records
+/// every debug state and decides which to show, so the runtime only ever advances by one state. The
+/// faster mode is told the step with [`Command::DebugRun`] and reports where it ends.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum Command {
@@ -41,9 +57,14 @@ pub enum Command {
         mode: DebugMode,
         #[serde(default)]
         files: Vec<SourceFile>,
+        /// Where the faster mode stops. The nicer mode ignores them.
+        #[serde(default)]
+        breakpoints: Breakpoints,
     },
     /// Go on to the next debug state.
     DebugNext,
+    /// Faster mode: run until this step is complete or a breakpoint is reached.
+    DebugRun { step: FastStep, breakpoints: Breakpoints },
     /// Abandon the program being debugged.
     DebugStop,
     /// Evaluate one entry typed into the shell, in the namespace of the last program.

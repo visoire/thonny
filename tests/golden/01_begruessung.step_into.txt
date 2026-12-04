@@ -1,0 +1,37 @@
+1 <module> before_statement 1:0-1:26 | - | 
+1 <module> before_expression 1:0-1:26 | 1:0-1:26 | 
+1 <module> after_expression 1:0-1:26 | 1:0-1:26 | 1:0-1:26='Eingabe und Ausgabe.'
+1 <module> before_statement 3:0-3:31 | - | 
+1 <module> before_expression 3:7-3:31 | 3:7-3:31 | 
+1 <module> before_expression 3:13-3:30 | 3:7-3:31 | 
+1 <module> after_expression 3:13-3:30 | 3:7-3:31 | 3:13-3:30='Wie heißt du? '
+1 <module> before_expression_again 3:7-3:31 | 3:7-3:31 | 3:13-3:30='Wie heißt du? '
+1 <module> before_statement_again 3:0-3:31 | 3:7-3:31 | 3:13-3:30='Wie heißt du? '; 3:7-3:31='Mira'
+1 <module> before_statement 4:0-4:39 | - | 
+1 <module> before_expression 4:8-4:39 | 4:8-4:39 | 
+1 <module> before_expression 4:12-4:38 | 4:8-4:39 | 
+1 <module> before_expression 4:18-4:37 | 4:8-4:39 | 
+1 <module> after_expression 4:18-4:37 | 4:8-4:39 | 4:18-4:37='Wie alt bist du? '
+1 <module> before_expression_again 4:12-4:38 | 4:8-4:39 | 4:18-4:37='Wie alt bist du? '
+1 <module> after_expression 4:12-4:38 | 4:8-4:39 | 4:18-4:37='Wie alt bist du? '; 4:12-4:38='15'
+1 <module> before_expression_again 4:8-4:39 | 4:8-4:39 | 4:18-4:37='Wie alt bist du? '; 4:12-4:38='15'
+1 <module> before_statement_again 4:0-4:39 | 4:8-4:39 | 4:18-4:37='Wie alt bist du? '; 4:12-4:38='15'; 4:8-4:39=15
+1 <module> before_statement 6:0-6:26 | - | 
+1 <module> before_expression 6:0-6:26 | 6:0-6:26 | 
+1 <module> before_expression 6:6-6:13 | 6:0-6:26 | 
+1 <module> after_expression 6:6-6:13 | 6:0-6:26 | 6:6-6:13='Hallo'
+1 <module> before_expression 6:15-6:25 | 6:0-6:26 | 6:6-6:13='Hallo'
+1 <module> before_expression 6:15-6:19 | 6:0-6:26 | 6:6-6:13='Hallo'
+1 <module> after_expression 6:15-6:19 | 6:0-6:26 | 6:6-6:13='Hallo'; 6:15-6:19='Mira'
+1 <module> before_expression 6:22-6:25 | 6:0-6:26 | 6:6-6:13='Hallo'; 6:15-6:19='Mira'
+1 <module> after_expression 6:22-6:25 | 6:0-6:26 | 6:6-6:13='Hallo'; 6:15-6:19='Mira'; 6:22-6:25='!'
+1 <module> before_expression_again 6:15-6:25 | 6:0-6:26 | 6:6-6:13='Hallo'; 6:15-6:19='Mira'; 6:22-6:25='!'
+1 <module> after_expression 6:15-6:25 | 6:0-6:26 | 6:6-6:13='Hallo'; 6:15-6:19='Mira'; 6:22-6:25='!'; 6:15-6:25='Mira!'
+1 <module> before_expression_again 6:0-6:26 | 6:0-6:26 | 6:6-6:13='Hallo'; 6:15-6:19='Mira'; 6:22-6:25='!'; 6:15-6:25='Mira!'
+1 <module> after_expression 6:0-6:26 | 6:0-6:26 | 6:6-6:13='Hallo'; 6:15-6:19='Mira'; 6:22-6:25='!'; 6:15-6:25='Mira!'; 6:0-6:26=None
+1 <module> before_statement 7:0-7:46 | - | 
+1 <module> before_expression 7:0-7:46 | 7:0-7:46 | 
+1 <module> before_expression 7:6-7:45 | 7:0-7:46 | 
+1 <module> after_expression 7:6-7:45 | 7:0-7:46 | 7:6-7:45='In zehn Jahren bist du 25.'
+1 <module> before_expression_again 7:0-7:46 | 7:0-7:46 | 7:6-7:45='In zehn Jahren bist du 25.'
+1 <module> after_expression 7:0-7:46 | 7:0-7:46 | 7:6-7:45='In zehn Jahren bist du 25.'; 7:0-7:46=None

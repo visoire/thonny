@@ -1,0 +1,677 @@
+1 <module> before_statement 1:0-4:31 | - | 
+1 <module> before_statement 7:0-13:16 | - | 
+1 <module> before_statement 16:0-16:19 | - | 
+1 <module> before_expression 16:0-16:19 | 16:0-16:19 | 
+1 <module> before_expression 16:6-16:18 | 16:0-16:19 | 
+1 <module> before_expression 16:16-16:17 | 16:0-16:19 | 
+1 <module> after_expression 16:16-16:17 | 16:0-16:19 | 16:16-16:17=5
+1 <module> before_expression_again 16:6-16:18 | 16:0-16:19 | 16:16-16:17=5
+2 fakultaet before_statement 2:4-3:16 | - | 
+2 fakultaet before_expression 2:7-2:13 | 2:7-2:13 | 
+2 fakultaet before_expression 2:7-2:8 | 2:7-2:13 | 
+2 fakultaet after_expression 2:7-2:8 | 2:7-2:13 | 2:7-2:8=5
+2 fakultaet before_expression 2:12-2:13 | 2:7-2:13 | 2:7-2:8=5
+2 fakultaet after_expression 2:12-2:13 | 2:7-2:13 | 2:7-2:8=5; 2:12-2:13=1
+2 fakultaet before_expression_again 2:7-2:13 | 2:7-2:13 | 2:7-2:8=5; 2:12-2:13=1
+2 fakultaet after_expression 2:7-2:13 | 2:7-2:13 | 2:7-2:8=5; 2:12-2:13=1; 2:7-2:13=False
+2 fakultaet before_statement 4:4-4:31 | - | 
+2 fakultaet before_expression 4:11-4:31 | 4:11-4:31 | 
+2 fakultaet before_expression 4:11-4:12 | 4:11-4:31 | 
+2 fakultaet after_expression 4:11-4:12 | 4:11-4:31 | 4:11-4:12=5
+2 fakultaet before_expression 4:15-4:31 | 4:11-4:31 | 4:11-4:12=5
+2 fakultaet before_expression 4:25-4:30 | 4:11-4:31 | 4:11-4:12=5
+2 fakultaet before_expression 4:25-4:26 | 4:11-4:31 | 4:11-4:12=5
+2 fakultaet after_expression 4:25-4:26 | 4:11-4:31 | 4:11-4:12=5; 4:25-4:26=5
+2 fakultaet before_expression 4:29-4:30 | 4:11-4:31 | 4:11-4:12=5; 4:25-4:26=5
+2 fakultaet after_expression 4:29-4:30 | 4:11-4:31 | 4:11-4:12=5; 4:25-4:26=5; 4:29-4:30=1
+2 fakultaet before_expression_again 4:25-4:30 | 4:11-4:31 | 4:11-4:12=5; 4:25-4:26=5; 4:29-4:30=1
+2 fakultaet after_expression 4:25-4:30 | 4:11-4:31 | 4:11-4:12=5; 4:25-4:26=5; 4:29-4:30=1; 4:25-4:30=4
+2 fakultaet before_expression_again 4:15-4:31 | 4:11-4:31 | 4:11-4:12=5; 4:25-4:26=5; 4:29-4:30=1; 4:25-4:30=4
+3 fakultaet before_statement 2:4-3:16 | - | 
+3 fakultaet before_expression 2:7-2:13 | 2:7-2:13 | 
+3 fakultaet before_expression 2:7-2:8 | 2:7-2:13 | 
+3 fakultaet after_expression 2:7-2:8 | 2:7-2:13 | 2:7-2:8=4
+3 fakultaet before_expression 2:12-2:13 | 2:7-2:13 | 2:7-2:8=4
+3 fakultaet after_expression 2:12-2:13 | 2:7-2:13 | 2:7-2:8=4; 2:12-2:13=1
+3 fakultaet before_expression_again 2:7-2:13 | 2:7-2:13 | 2:7-2:8=4; 2:12-2:13=1
+3 fakultaet after_expression 2:7-2:13 | 2:7-2:13 | 2:7-2:8=4; 2:12-2:13=1; 2:7-2:13=False
+3 fakultaet before_statement 4:4-4:31 | - | 
+3 fakultaet before_expression 4:11-4:31 | 4:11-4:31 | 
+3 fakultaet before_expression 4:11-4:12 | 4:11-4:31 | 
+3 fakultaet after_expression 4:11-4:12 | 4:11-4:31 | 4:11-4:12=4
+3 fakultaet before_expression 4:15-4:31 | 4:11-4:31 | 4:11-4:12=4
+3 fakultaet before_expression 4:25-4:30 | 4:11-4:31 | 4:11-4:12=4
+3 fakultaet before_expression 4:25-4:26 | 4:11-4:31 | 4:11-4:12=4
+3 fakultaet after_expression 4:25-4:26 | 4:11-4:31 | 4:11-4:12=4; 4:25-4:26=4
+3 fakultaet before_expression 4:29-4:30 | 4:11-4:31 | 4:11-4:12=4; 4:25-4:26=4
+3 fakultaet after_expression 4:29-4:30 | 4:11-4:31 | 4:11-4:12=4; 4:25-4:26=4; 4:29-4:30=1
+3 fakultaet before_expression_again 4:25-4:30 | 4:11-4:31 | 4:11-4:12=4; 4:25-4:26=4; 4:29-4:30=1
+3 fakultaet after_expression 4:25-4:30 | 4:11-4:31 | 4:11-4:12=4; 4:25-4:26=4; 4:29-4:30=1; 4:25-4:30=3
+3 fakultaet before_expression_again 4:15-4:31 | 4:11-4:31 | 4:11-4:12=4; 4:25-4:26=4; 4:29-4:30=1; 4:25-4:30=3
+4 fakultaet before_statement 2:4-3:16 | - | 
+4 fakultaet before_expression 2:7-2:13 | 2:7-2:13 | 
+4 fakultaet before_expression 2:7-2:8 | 2:7-2:13 | 
+4 fakultaet after_expression 2:7-2:8 | 2:7-2:13 | 2:7-2:8=3
+4 fakultaet before_expression 2:12-2:13 | 2:7-2:13 | 2:7-2:8=3
+4 fakultaet after_expression 2:12-2:13 | 2:7-2:13 | 2:7-2:8=3; 2:12-2:13=1
+4 fakultaet before_expression_again 2:7-2:13 | 2:7-2:13 | 2:7-2:8=3; 2:12-2:13=1
+4 fakultaet after_expression 2:7-2:13 | 2:7-2:13 | 2:7-2:8=3; 2:12-2:13=1; 2:7-2:13=False
+4 fakultaet before_statement 4:4-4:31 | - | 
+4 fakultaet before_expression 4:11-4:31 | 4:11-4:31 | 
+4 fakultaet before_expression 4:11-4:12 | 4:11-4:31 | 
+4 fakultaet after_expression 4:11-4:12 | 4:11-4:31 | 4:11-4:12=3
+4 fakultaet before_expression 4:15-4:31 | 4:11-4:31 | 4:11-4:12=3
+4 fakultaet before_expression 4:25-4:30 | 4:11-4:31 | 4:11-4:12=3
+4 fakultaet before_expression 4:25-4:26 | 4:11-4:31 | 4:11-4:12=3
+4 fakultaet after_expression 4:25-4:26 | 4:11-4:31 | 4:11-4:12=3; 4:25-4:26=3
+4 fakultaet before_expression 4:29-4:30 | 4:11-4:31 | 4:11-4:12=3; 4:25-4:26=3
+4 fakultaet after_expression 4:29-4:30 | 4:11-4:31 | 4:11-4:12=3; 4:25-4:26=3; 4:29-4:30=1
+4 fakultaet before_expression_again 4:25-4:30 | 4:11-4:31 | 4:11-4:12=3; 4:25-4:26=3; 4:29-4:30=1
+4 fakultaet after_expression 4:25-4:30 | 4:11-4:31 | 4:11-4:12=3; 4:25-4:26=3; 4:29-4:30=1; 4:25-4:30=2
+4 fakultaet before_expression_again 4:15-4:31 | 4:11-4:31 | 4:11-4:12=3; 4:25-4:26=3; 4:29-4:30=1; 4:25-4:30=2
+5 fakultaet before_statement 2:4-3:16 | - | 
+5 fakultaet before_expression 2:7-2:13 | 2:7-2:13 | 
+5 fakultaet before_expression 2:7-2:8 | 2:7-2:13 | 
+5 fakultaet after_expression 2:7-2:8 | 2:7-2:13 | 2:7-2:8=2
+5 fakultaet before_expression 2:12-2:13 | 2:7-2:13 | 2:7-2:8=2
+5 fakultaet after_expression 2:12-2:13 | 2:7-2:13 | 2:7-2:8=2; 2:12-2:13=1
+5 fakultaet before_expression_again 2:7-2:13 | 2:7-2:13 | 2:7-2:8=2; 2:12-2:13=1
+5 fakultaet after_expression 2:7-2:13 | 2:7-2:13 | 2:7-2:8=2; 2:12-2:13=1; 2:7-2:13=False
+5 fakultaet before_statement 4:4-4:31 | - | 
+5 fakultaet before_expression 4:11-4:31 | 4:11-4:31 | 
+5 fakultaet before_expression 4:11-4:12 | 4:11-4:31 | 
+5 fakultaet after_expression 4:11-4:12 | 4:11-4:31 | 4:11-4:12=2
+5 fakultaet before_expression 4:15-4:31 | 4:11-4:31 | 4:11-4:12=2
+5 fakultaet before_expression 4:25-4:30 | 4:11-4:31 | 4:11-4:12=2
+5 fakultaet before_expression 4:25-4:26 | 4:11-4:31 | 4:11-4:12=2
+5 fakultaet after_expression 4:25-4:26 | 4:11-4:31 | 4:11-4:12=2; 4:25-4:26=2
+5 fakultaet before_expression 4:29-4:30 | 4:11-4:31 | 4:11-4:12=2; 4:25-4:26=2
+5 fakultaet after_expression 4:29-4:30 | 4:11-4:31 | 4:11-4:12=2; 4:25-4:26=2; 4:29-4:30=1
+5 fakultaet before_expression_again 4:25-4:30 | 4:11-4:31 | 4:11-4:12=2; 4:25-4:26=2; 4:29-4:30=1
+5 fakultaet after_expression 4:25-4:30 | 4:11-4:31 | 4:11-4:12=2; 4:25-4:26=2; 4:29-4:30=1; 4:25-4:30=1
+5 fakultaet before_expression_again 4:15-4:31 | 4:11-4:31 | 4:11-4:12=2; 4:25-4:26=2; 4:29-4:30=1; 4:25-4:30=1
+6 fakultaet before_statement 2:4-3:16 | - | 
+6 fakultaet before_expression 2:7-2:13 | 2:7-2:13 | 
+6 fakultaet before_expression 2:7-2:8 | 2:7-2:13 | 
+6 fakultaet after_expression 2:7-2:8 | 2:7-2:13 | 2:7-2:8=1
+6 fakultaet before_expression 2:12-2:13 | 2:7-2:13 | 2:7-2:8=1
+6 fakultaet after_expression 2:12-2:13 | 2:7-2:13 | 2:7-2:8=1; 2:12-2:13=1
+6 fakultaet before_expression_again 2:7-2:13 | 2:7-2:13 | 2:7-2:8=1; 2:12-2:13=1
+6 fakultaet after_expression 2:7-2:13 | 2:7-2:13 | 2:7-2:8=1; 2:12-2:13=1; 2:7-2:13=True
+6 fakultaet before_statement 3:8-3:16 | - | 
+6 fakultaet before_expression 3:15-3:16 | 3:15-3:16 | 
+6 fakultaet after_expression 3:15-3:16 | 3:15-3:16 | 3:15-3:16=1
+6 fakultaet before_statement_again 3:8-3:16 | 3:15-3:16 | 3:15-3:16=1
+5 fakultaet after_expression 4:15-4:31 | 4:11-4:31 | 4:11-4:12=2; 4:25-4:26=2; 4:29-4:30=1; 4:25-4:30=1; 4:15-4:31=1
+5 fakultaet before_expression_again 4:11-4:31 | 4:11-4:31 | 4:11-4:12=2; 4:25-4:26=2; 4:29-4:30=1; 4:25-4:30=1; 4:15-4:31=1
+5 fakultaet after_expression 4:11-4:31 | 4:11-4:31 | 4:11-4:12=2; 4:25-4:26=2; 4:29-4:30=1; 4:25-4:30=1; 4:15-4:31=1; 4:11-4:31=2
+5 fakultaet before_statement_again 4:4-4:31 | 4:11-4:31 | 4:11-4:12=2; 4:25-4:26=2; 4:29-4:30=1; 4:25-4:30=1; 4:15-4:31=1; 4:11-4:31=2
+4 fakultaet after_expression 4:15-4:31 | 4:11-4:31 | 4:11-4:12=3; 4:25-4:26=3; 4:29-4:30=1; 4:25-4:30=2; 4:15-4:31=2
+4 fakultaet before_expression_again 4:11-4:31 | 4:11-4:31 | 4:11-4:12=3; 4:25-4:26=3; 4:29-4:30=1; 4:25-4:30=2; 4:15-4:31=2
+4 fakultaet after_expression 4:11-4:31 | 4:11-4:31 | 4:11-4:12=3; 4:25-4:26=3; 4:29-4:30=1; 4:25-4:30=2; 4:15-4:31=2; 4:11-4:31=6
+4 fakultaet before_statement_again 4:4-4:31 | 4:11-4:31 | 4:11-4:12=3; 4:25-4:26=3; 4:29-4:30=1; 4:25-4:30=2; 4:15-4:31=2; 4:11-4:31=6
+3 fakultaet after_expression 4:15-4:31 | 4:11-4:31 | 4:11-4:12=4; 4:25-4:26=4; 4:29-4:30=1; 4:25-4:30=3; 4:15-4:31=6
+3 fakultaet before_expression_again 4:11-4:31 | 4:11-4:31 | 4:11-4:12=4; 4:25-4:26=4; 4:29-4:30=1; 4:25-4:30=3; 4:15-4:31=6
+3 fakultaet after_expression 4:11-4:31 | 4:11-4:31 | 4:11-4:12=4; 4:25-4:26=4; 4:29-4:30=1; 4:25-4:30=3; 4:15-4:31=6; 4:11-4:31=24
+3 fakultaet before_statement_again 4:4-4:31 | 4:11-4:31 | 4:11-4:12=4; 4:25-4:26=4; 4:29-4:30=1; 4:25-4:30=3; 4:15-4:31=6; 4:11-4:31=24
+2 fakultaet after_expression 4:15-4:31 | 4:11-4:31 | 4:11-4:12=5; 4:25-4:26=5; 4:29-4:30=1; 4:25-4:30=4; 4:15-4:31=24
+2 fakultaet before_expression_again 4:11-4:31 | 4:11-4:31 | 4:11-4:12=5; 4:25-4:26=5; 4:29-4:30=1; 4:25-4:30=4; 4:15-4:31=24
+2 fakultaet after_expression 4:11-4:31 | 4:11-4:31 | 4:11-4:12=5; 4:25-4:26=5; 4:29-4:30=1; 4:25-4:30=4; 4:15-4:31=24; 4:11-4:31=120
+2 fakultaet before_statement_again 4:4-4:31 | 4:11-4:31 | 4:11-4:12=5; 4:25-4:26=5; 4:29-4:30=1; 4:25-4:30=4; 4:15-4:31=24; 4:11-4:31=120
+1 <module> after_expression 16:6-16:18 | 16:0-16:19 | 16:16-16:17=5; 16:6-16:18=120
+1 <module> before_expression_again 16:0-16:19 | 16:0-16:19 | 16:16-16:17=5; 16:6-16:18=120
+1 <module> after_expression 16:0-16:19 | 16:0-16:19 | 16:16-16:17=5; 16:6-16:18=120; 16:0-16:19=None
+1 <module> before_statement 17:0-17:34 | - | 
+1 <module> before_expression 17:0-17:34 | 17:0-17:34 | 
+1 <module> before_expression 17:6-17:33 | 17:0-17:34 | 
+1 <module> before_expression 17:12-17:13 | 17:0-17:34 | 
+1 <module> after_expression 17:12-17:13 | 17:0-17:34 | 17:12-17:13=3
+1 <module> before_expression 17:15-17:18 | 17:0-17:34 | 17:12-17:13=3
+1 <module> after_expression 17:15-17:18 | 17:0-17:34 | 17:12-17:13=3; 17:15-17:18='A'
+1 <module> before_expression 17:20-17:23 | 17:0-17:34 | 17:12-17:13=3; 17:15-17:18='A'
+1 <module> after_expression 17:20-17:23 | 17:0-17:34 | 17:12-17:13=3; 17:15-17:18='A'; 17:20-17:23='C'
+1 <module> before_expression 17:25-17:28 | 17:0-17:34 | 17:12-17:13=3; 17:15-17:18='A'; 17:20-17:23='C'
+1 <module> after_expression 17:25-17:28 | 17:0-17:34 | 17:12-17:13=3; 17:15-17:18='A'; 17:20-17:23='C'; 17:25-17:28='B'
+1 <module> before_expression 17:30-17:32 | 17:0-17:34 | 17:12-17:13=3; 17:15-17:18='A'; 17:20-17:23='C'; 17:25-17:28='B'
+1 <module> after_expression 17:30-17:32 | 17:0-17:34 | 17:12-17:13=3; 17:15-17:18='A'; 17:20-17:23='C'; 17:25-17:28='B'; 17:30-17:32=[]
+1 <module> before_expression_again 17:6-17:33 | 17:0-17:34 | 17:12-17:13=3; 17:15-17:18='A'; 17:20-17:23='C'; 17:25-17:28='B'; 17:30-17:32=[]
+2 hanoi before_statement 8:4-9:20 | - | 
+2 hanoi before_expression 8:7-8:20 | 8:7-8:20 | 
+2 hanoi before_expression 8:7-8:15 | 8:7-8:20 | 
+2 hanoi after_expression 8:7-8:15 | 8:7-8:20 | 8:7-8:15=3
+2 hanoi before_expression 8:19-8:20 | 8:7-8:20 | 8:7-8:15=3
+2 hanoi after_expression 8:19-8:20 | 8:7-8:20 | 8:7-8:15=3; 8:19-8:20=0
+2 hanoi before_expression_again 8:7-8:20 | 8:7-8:20 | 8:7-8:15=3; 8:19-8:20=0
+2 hanoi after_expression 8:7-8:20 | 8:7-8:20 | 8:7-8:15=3; 8:19-8:20=0; 8:7-8:20=False
+2 hanoi before_statement 10:4-10:47 | - | 
+2 hanoi before_expression 10:4-10:47 | 10:4-10:47 | 
+2 hanoi before_expression 10:10-10:22 | 10:4-10:47 | 
+2 hanoi before_expression 10:10-10:18 | 10:4-10:47 | 
+2 hanoi after_expression 10:10-10:18 | 10:4-10:47 | 10:10-10:18=3
+2 hanoi before_expression 10:21-10:22 | 10:4-10:47 | 10:10-10:18=3
+2 hanoi after_expression 10:21-10:22 | 10:4-10:47 | 10:10-10:18=3; 10:21-10:22=1
+2 hanoi before_expression_again 10:10-10:22 | 10:4-10:47 | 10:10-10:18=3; 10:21-10:22=1
+2 hanoi after_expression 10:10-10:22 | 10:4-10:47 | 10:10-10:18=3; 10:21-10:22=1; 10:10-10:22=2
+2 hanoi before_expression 10:24-10:27 | 10:4-10:47 | 10:10-10:18=3; 10:21-10:22=1; 10:10-10:22=2
+2 hanoi after_expression 10:24-10:27 | 10:4-10:47 | 10:10-10:18=3; 10:21-10:22=1; 10:10-10:22=2; 10:24-10:27='A'
+2 hanoi before_expression 10:29-10:33 | 10:4-10:47 | 10:10-10:18=3; 10:21-10:22=1; 10:10-10:22=2; 10:24-10:27='A'
+2 hanoi after_expression 10:29-10:33 | 10:4-10:47 | 10:10-10:18=3; 10:21-10:22=1; 10:10-10:22=2; 10:24-10:27='A'; 10:29-10:33='B'
+2 hanoi before_expression 10:35-10:39 | 10:4-10:47 | 10:10-10:18=3; 10:21-10:22=1; 10:10-10:22=2; 10:24-10:27='A'; 10:29-10:33='B'
+2 hanoi after_expression 10:35-10:39 | 10:4-10:47 | 10:10-10:18=3; 10:21-10:22=1; 10:10-10:22=2; 10:24-10:27='A'; 10:29-10:33='B'; 10:35-10:39='C'
+2 hanoi before_expression 10:41-10:46 | 10:4-10:47 | 10:10-10:18=3; 10:21-10:22=1; 10:10-10:22=2; 10:24-10:27='A'; 10:29-10:33='B'; 10:35-10:39='C'
+2 hanoi after_expression 10:41-10:46 | 10:4-10:47 | 10:10-10:18=3; 10:21-10:22=1; 10:10-10:22=2; 10:24-10:27='A'; 10:29-10:33='B'; 10:35-10:39='C'; 10:41-10:46=[]
+2 hanoi before_expression_again 10:4-10:47 | 10:4-10:47 | 10:10-10:18=3; 10:21-10:22=1; 10:10-10:22=2; 10:24-10:27='A'; 10:29-10:33='B'; 10:35-10:39='C'; 10:41-10:46=[]
+3 hanoi before_statement 8:4-9:20 | - | 
+3 hanoi before_expression 8:7-8:20 | 8:7-8:20 | 
+3 hanoi before_expression 8:7-8:15 | 8:7-8:20 | 
+3 hanoi after_expression 8:7-8:15 | 8:7-8:20 | 8:7-8:15=2
+3 hanoi before_expression 8:19-8:20 | 8:7-8:20 | 8:7-8:15=2
+3 hanoi after_expression 8:19-8:20 | 8:7-8:20 | 8:7-8:15=2; 8:19-8:20=0
+3 hanoi before_expression_again 8:7-8:20 | 8:7-8:20 | 8:7-8:15=2; 8:19-8:20=0
+3 hanoi after_expression 8:7-8:20 | 8:7-8:20 | 8:7-8:15=2; 8:19-8:20=0; 8:7-8:20=False
+3 hanoi before_statement 10:4-10:47 | - | 
+3 hanoi before_expression 10:4-10:47 | 10:4-10:47 | 
+3 hanoi before_expression 10:10-10:22 | 10:4-10:47 | 
+3 hanoi before_expression 10:10-10:18 | 10:4-10:47 | 
+3 hanoi after_expression 10:10-10:18 | 10:4-10:47 | 10:10-10:18=2
+3 hanoi before_expression 10:21-10:22 | 10:4-10:47 | 10:10-10:18=2
+3 hanoi after_expression 10:21-10:22 | 10:4-10:47 | 10:10-10:18=2; 10:21-10:22=1
+3 hanoi before_expression_again 10:10-10:22 | 10:4-10:47 | 10:10-10:18=2; 10:21-10:22=1
+3 hanoi after_expression 10:10-10:22 | 10:4-10:47 | 10:10-10:18=2; 10:21-10:22=1; 10:10-10:22=1
+3 hanoi before_expression 10:24-10:27 | 10:4-10:47 | 10:10-10:18=2; 10:21-10:22=1; 10:10-10:22=1
+3 hanoi after_expression 10:24-10:27 | 10:4-10:47 | 10:10-10:18=2; 10:21-10:22=1; 10:10-10:22=1; 10:24-10:27='A'
+3 hanoi before_expression 10:29-10:33 | 10:4-10:47 | 10:10-10:18=2; 10:21-10:22=1; 10:10-10:22=1; 10:24-10:27='A'
+3 hanoi after_expression 10:29-10:33 | 10:4-10:47 | 10:10-10:18=2; 10:21-10:22=1; 10:10-10:22=1; 10:24-10:27='A'; 10:29-10:33='C'
+3 hanoi before_expression 10:35-10:39 | 10:4-10:47 | 10:10-10:18=2; 10:21-10:22=1; 10:10-10:22=1; 10:24-10:27='A'; 10:29-10:33='C'
+3 hanoi after_expression 10:35-10:39 | 10:4-10:47 | 10:10-10:18=2; 10:21-10:22=1; 10:10-10:22=1; 10:24-10:27='A'; 10:29-10:33='C'; 10:35-10:39='B'
+3 hanoi before_expression 10:41-10:46 | 10:4-10:47 | 10:10-10:18=2; 10:21-10:22=1; 10:10-10:22=1; 10:24-10:27='A'; 10:29-10:33='C'; 10:35-10:39='B'
+3 hanoi after_expression 10:41-10:46 | 10:4-10:47 | 10:10-10:18=2; 10:21-10:22=1; 10:10-10:22=1; 10:24-10:27='A'; 10:29-10:33='C'; 10:35-10:39='B'; 10:41-10:46=[]
+3 hanoi before_expression_again 10:4-10:47 | 10:4-10:47 | 10:10-10:18=2; 10:21-10:22=1; 10:10-10:22=1; 10:24-10:27='A'; 10:29-10:33='C'; 10:35-10:39='B'; 10:41-10:46=[]
+4 hanoi before_statement 8:4-9:20 | - | 
+4 hanoi before_expression 8:7-8:20 | 8:7-8:20 | 
+4 hanoi before_expression 8:7-8:15 | 8:7-8:20 | 
+4 hanoi after_expression 8:7-8:15 | 8:7-8:20 | 8:7-8:15=1
+4 hanoi before_expression 8:19-8:20 | 8:7-8:20 | 8:7-8:15=1
+4 hanoi after_expression 8:19-8:20 | 8:7-8:20 | 8:7-8:15=1; 8:19-8:20=0
+4 hanoi before_expression_again 8:7-8:20 | 8:7-8:20 | 8:7-8:15=1; 8:19-8:20=0
+4 hanoi after_expression 8:7-8:20 | 8:7-8:20 | 8:7-8:15=1; 8:19-8:20=0; 8:7-8:20=False
+4 hanoi before_statement 10:4-10:47 | - | 
+4 hanoi before_expression 10:4-10:47 | 10:4-10:47 | 
+4 hanoi before_expression 10:10-10:22 | 10:4-10:47 | 
+4 hanoi before_expression 10:10-10:18 | 10:4-10:47 | 
+4 hanoi after_expression 10:10-10:18 | 10:4-10:47 | 10:10-10:18=1
+4 hanoi before_expression 10:21-10:22 | 10:4-10:47 | 10:10-10:18=1
+4 hanoi after_expression 10:21-10:22 | 10:4-10:47 | 10:10-10:18=1; 10:21-10:22=1
+4 hanoi before_expression_again 10:10-10:22 | 10:4-10:47 | 10:10-10:18=1; 10:21-10:22=1
+4 hanoi after_expression 10:10-10:22 | 10:4-10:47 | 10:10-10:18=1; 10:21-10:22=1; 10:10-10:22=0
+4 hanoi before_expression 10:24-10:27 | 10:4-10:47 | 10:10-10:18=1; 10:21-10:22=1; 10:10-10:22=0
+4 hanoi after_expression 10:24-10:27 | 10:4-10:47 | 10:10-10:18=1; 10:21-10:22=1; 10:10-10:22=0; 10:24-10:27='A'
+4 hanoi before_expression 10:29-10:33 | 10:4-10:47 | 10:10-10:18=1; 10:21-10:22=1; 10:10-10:22=0; 10:24-10:27='A'
+4 hanoi after_expression 10:29-10:33 | 10:4-10:47 | 10:10-10:18=1; 10:21-10:22=1; 10:10-10:22=0; 10:24-10:27='A'; 10:29-10:33='B'
+4 hanoi before_expression 10:35-10:39 | 10:4-10:47 | 10:10-10:18=1; 10:21-10:22=1; 10:10-10:22=0; 10:24-10:27='A'; 10:29-10:33='B'
+4 hanoi after_expression 10:35-10:39 | 10:4-10:47 | 10:10-10:18=1; 10:21-10:22=1; 10:10-10:22=0; 10:24-10:27='A'; 10:29-10:33='B'; 10:35-10:39='C'
+4 hanoi before_expression 10:41-10:46 | 10:4-10:47 | 10:10-10:18=1; 10:21-10:22=1; 10:10-10:22=0; 10:24-10:27='A'; 10:29-10:33='B'; 10:35-10:39='C'
+4 hanoi after_expression 10:41-10:46 | 10:4-10:47 | 10:10-10:18=1; 10:21-10:22=1; 10:10-10:22=0; 10:24-10:27='A'; 10:29-10:33='B'; 10:35-10:39='C'; 10:41-10:46=[]
+4 hanoi before_expression_again 10:4-10:47 | 10:4-10:47 | 10:10-10:18=1; 10:21-10:22=1; 10:10-10:22=0; 10:24-10:27='A'; 10:29-10:33='B'; 10:35-10:39='C'; 10:41-10:46=[]
+5 hanoi before_statement 8:4-9:20 | - | 
+5 hanoi before_expression 8:7-8:20 | 8:7-8:20 | 
+5 hanoi before_expression 8:7-8:15 | 8:7-8:20 | 
+5 hanoi after_expression 8:7-8:15 | 8:7-8:20 | 8:7-8:15=0
+5 hanoi before_expression 8:19-8:20 | 8:7-8:20 | 8:7-8:15=0
+5 hanoi after_expression 8:19-8:20 | 8:7-8:20 | 8:7-8:15=0; 8:19-8:20=0
+5 hanoi before_expression_again 8:7-8:20 | 8:7-8:20 | 8:7-8:15=0; 8:19-8:20=0
+5 hanoi after_expression 8:7-8:20 | 8:7-8:20 | 8:7-8:15=0; 8:19-8:20=0; 8:7-8:20=True
+5 hanoi before_statement 9:8-9:20 | - | 
+5 hanoi before_expression 9:15-9:20 | 9:15-9:20 | 
+5 hanoi after_expression 9:15-9:20 | 9:15-9:20 | 9:15-9:20=[]
+5 hanoi before_statement_again 9:8-9:20 | 9:15-9:20 | 9:15-9:20=[]
+4 hanoi after_expression 10:4-10:47 | 10:4-10:47 | 10:10-10:18=1; 10:21-10:22=1; 10:10-10:22=0; 10:24-10:27='A'; 10:29-10:33='B'; 10:35-10:39='C'; 10:41-10:46=[]; 10:4-10:47=[]
+4 hanoi before_statement 11:4-11:29 | - | 
+4 hanoi before_expression 11:4-11:29 | 11:4-11:29 | 
+4 hanoi before_expression 11:4-11:9 | 11:4-11:29 | 
+4 hanoi after_expression 11:4-11:9 | 11:4-11:29 | 11:4-11:9=[]
+4 hanoi before_expression 11:17-11:28 | 11:4-11:29 | 11:4-11:9=[]
+4 hanoi before_expression 11:18-11:21 | 11:4-11:29 | 11:4-11:9=[]
+4 hanoi after_expression 11:18-11:21 | 11:4-11:29 | 11:4-11:9=[]; 11:18-11:21='A'
+4 hanoi before_expression 11:23-11:27 | 11:4-11:29 | 11:4-11:9=[]; 11:18-11:21='A'
+4 hanoi after_expression 11:23-11:27 | 11:4-11:29 | 11:4-11:9=[]; 11:18-11:21='A'; 11:23-11:27='C'
+4 hanoi before_expression_again 11:17-11:28 | 11:4-11:29 | 11:4-11:9=[]; 11:18-11:21='A'; 11:23-11:27='C'
+4 hanoi after_expression 11:17-11:28 | 11:4-11:29 | 11:4-11:9=[]; 11:18-11:21='A'; 11:23-11:27='C'; 11:17-11:28=('A', 'C')
+4 hanoi before_expression_again 11:4-11:29 | 11:4-11:29 | 11:4-11:9=[]; 11:18-11:21='A'; 11:23-11:27='C'; 11:17-11:28=('A', 'C')
+4 hanoi after_expression 11:4-11:29 | 11:4-11:29 | 11:4-11:9=[]; 11:18-11:21='A'; 11:23-11:27='C'; 11:17-11:28=('A', 'C'); 11:4-11:29=None
+4 hanoi before_statement 12:4-12:47 | - | 
+4 hanoi before_expression 12:4-12:47 | 12:4-12:47 | 
+4 hanoi before_expression 12:10-12:22 | 12:4-12:47 | 
+4 hanoi before_expression 12:10-12:18 | 12:4-12:47 | 
+4 hanoi after_expression 12:10-12:18 | 12:4-12:47 | 12:10-12:18=1
+4 hanoi before_expression 12:21-12:22 | 12:4-12:47 | 12:10-12:18=1
+4 hanoi after_expression 12:21-12:22 | 12:4-12:47 | 12:10-12:18=1; 12:21-12:22=1
+4 hanoi before_expression_again 12:10-12:22 | 12:4-12:47 | 12:10-12:18=1; 12:21-12:22=1
+4 hanoi after_expression 12:10-12:22 | 12:4-12:47 | 12:10-12:18=1; 12:21-12:22=1; 12:10-12:22=0
+4 hanoi before_expression 12:24-12:28 | 12:4-12:47 | 12:10-12:18=1; 12:21-12:22=1; 12:10-12:22=0
+4 hanoi after_expression 12:24-12:28 | 12:4-12:47 | 12:10-12:18=1; 12:21-12:22=1; 12:10-12:22=0; 12:24-12:28='B'
+4 hanoi before_expression 12:30-12:34 | 12:4-12:47 | 12:10-12:18=1; 12:21-12:22=1; 12:10-12:22=0; 12:24-12:28='B'
+4 hanoi after_expression 12:30-12:34 | 12:4-12:47 | 12:10-12:18=1; 12:21-12:22=1; 12:10-12:22=0; 12:24-12:28='B'; 12:30-12:34='C'
+4 hanoi before_expression 12:36-12:39 | 12:4-12:47 | 12:10-12:18=1; 12:21-12:22=1; 12:10-12:22=0; 12:24-12:28='B'; 12:30-12:34='C'
+4 hanoi after_expression 12:36-12:39 | 12:4-12:47 | 12:10-12:18=1; 12:21-12:22=1; 12:10-12:22=0; 12:24-12:28='B'; 12:30-12:34='C'; 12:36-12:39='A'
+4 hanoi before_expression 12:41-12:46 | 12:4-12:47 | 12:10-12:18=1; 12:21-12:22=1; 12:10-12:22=0; 12:24-12:28='B'; 12:30-12:34='C'; 12:36-12:39='A'
+4 hanoi after_expression 12:41-12:46 | 12:4-12:47 | 12:10-12:18=1; 12:21-12:22=1; 12:10-12:22=0; 12:24-12:28='B'; 12:30-12:34='C'; 12:36-12:39='A'; 12:41-12:46=[('A', 'C')]
+4 hanoi before_expression_again 12:4-12:47 | 12:4-12:47 | 12:10-12:18=1; 12:21-12:22=1; 12:10-12:22=0; 12:24-12:28='B'; 12:30-12:34='C'; 12:36-12:39='A'; 12:41-12:46=[('A', 'C')]
+5 hanoi before_statement 8:4-9:20 | - | 
+5 hanoi before_expression 8:7-8:20 | 8:7-8:20 | 
+5 hanoi before_expression 8:7-8:15 | 8:7-8:20 | 
+5 hanoi after_expression 8:7-8:15 | 8:7-8:20 | 8:7-8:15=0
+5 hanoi before_expression 8:19-8:20 | 8:7-8:20 | 8:7-8:15=0
+5 hanoi after_expression 8:19-8:20 | 8:7-8:20 | 8:7-8:15=0; 8:19-8:20=0
+5 hanoi before_expression_again 8:7-8:20 | 8:7-8:20 | 8:7-8:15=0; 8:19-8:20=0
+5 hanoi after_expression 8:7-8:20 | 8:7-8:20 | 8:7-8:15=0; 8:19-8:20=0; 8:7-8:20=True
+5 hanoi before_statement 9:8-9:20 | - | 
+5 hanoi before_expression 9:15-9:20 | 9:15-9:20 | 
+5 hanoi after_expression 9:15-9:20 | 9:15-9:20 | 9:15-9:20=[('A', 'C')]
+5 hanoi before_statement_again 9:8-9:20 | 9:15-9:20 | 9:15-9:20=[('A', 'C')]
+4 hanoi after_expression 12:4-12:47 | 12:4-12:47 | 12:10-12:18=1; 12:21-12:22=1; 12:10-12:22=0; 12:24-12:28='B'; 12:30-12:34='C'; 12:36-12:39='A'; 12:41-12:46=[('A', 'C')]; 12:4-12:47=[('A', 'C')]
+4 hanoi before_statement 13:4-13:16 | - | 
+4 hanoi before_expression 13:11-13:16 | 13:11-13:16 | 
+4 hanoi after_expression 13:11-13:16 | 13:11-13:16 | 13:11-13:16=[('A', 'C')]
+4 hanoi before_statement_again 13:4-13:16 | 13:11-13:16 | 13:11-13:16=[('A', 'C')]
+3 hanoi after_expression 10:4-10:47 | 10:4-10:47 | 10:10-10:18=2; 10:21-10:22=1; 10:10-10:22=1; 10:24-10:27='A'; 10:29-10:33='C'; 10:35-10:39='B'; 10:41-10:46=[]; 10:4-10:47=[('A', 'C')]
+3 hanoi before_statement 11:4-11:29 | - | 
+3 hanoi before_expression 11:4-11:29 | 11:4-11:29 | 
+3 hanoi before_expression 11:4-11:9 | 11:4-11:29 | 
+3 hanoi after_expression 11:4-11:9 | 11:4-11:29 | 11:4-11:9=[('A', 'C')]
+3 hanoi before_expression 11:17-11:28 | 11:4-11:29 | 11:4-11:9=[('A', 'C')]
+3 hanoi before_expression 11:18-11:21 | 11:4-11:29 | 11:4-11:9=[('A', 'C')]
+3 hanoi after_expression 11:18-11:21 | 11:4-11:29 | 11:4-11:9=[('A', 'C')]; 11:18-11:21='A'
+3 hanoi before_expression 11:23-11:27 | 11:4-11:29 | 11:4-11:9=[('A', 'C')]; 11:18-11:21='A'
+3 hanoi after_expression 11:23-11:27 | 11:4-11:29 | 11:4-11:9=[('A', 'C')]; 11:18-11:21='A'; 11:23-11:27='B'
+3 hanoi before_expression_again 11:17-11:28 | 11:4-11:29 | 11:4-11:9=[('A', 'C')]; 11:18-11:21='A'; 11:23-11:27='B'
+3 hanoi after_expression 11:17-11:28 | 11:4-11:29 | 11:4-11:9=[('A', 'C')]; 11:18-11:21='A'; 11:23-11:27='B'; 11:17-11:28=('A', 'B')
+3 hanoi before_expression_again 11:4-11:29 | 11:4-11:29 | 11:4-11:9=[('A', 'C')]; 11:18-11:21='A'; 11:23-11:27='B'; 11:17-11:28=('A', 'B')
+3 hanoi after_expression 11:4-11:29 | 11:4-11:29 | 11:4-11:9=[('A', 'C')]; 11:18-11:21='A'; 11:23-11:27='B'; 11:17-11:28=('A', 'B'); 11:4-11:29=None
+3 hanoi before_statement 12:4-12:47 | - | 
+3 hanoi before_expression 12:4-12:47 | 12:4-12:47 | 
+3 hanoi before_expression 12:10-12:22 | 12:4-12:47 | 
+3 hanoi before_expression 12:10-12:18 | 12:4-12:47 | 
+3 hanoi after_expression 12:10-12:18 | 12:4-12:47 | 12:10-12:18=2
+3 hanoi before_expression 12:21-12:22 | 12:4-12:47 | 12:10-12:18=2
+3 hanoi after_expression 12:21-12:22 | 12:4-12:47 | 12:10-12:18=2; 12:21-12:22=1
+3 hanoi before_expression_again 12:10-12:22 | 12:4-12:47 | 12:10-12:18=2; 12:21-12:22=1
+3 hanoi after_expression 12:10-12:22 | 12:4-12:47 | 12:10-12:18=2; 12:21-12:22=1; 12:10-12:22=1
+3 hanoi before_expression 12:24-12:28 | 12:4-12:47 | 12:10-12:18=2; 12:21-12:22=1; 12:10-12:22=1
+3 hanoi after_expression 12:24-12:28 | 12:4-12:47 | 12:10-12:18=2; 12:21-12:22=1; 12:10-12:22=1; 12:24-12:28='C'
+3 hanoi before_expression 12:30-12:34 | 12:4-12:47 | 12:10-12:18=2; 12:21-12:22=1; 12:10-12:22=1; 12:24-12:28='C'
+3 hanoi after_expression 12:30-12:34 | 12:4-12:47 | 12:10-12:18=2; 12:21-12:22=1; 12:10-12:22=1; 12:24-12:28='C'; 12:30-12:34='B'
+3 hanoi before_expression 12:36-12:39 | 12:4-12:47 | 12:10-12:18=2; 12:21-12:22=1; 12:10-12:22=1; 12:24-12:28='C'; 12:30-12:34='B'
+3 hanoi after_expression 12:36-12:39 | 12:4-12:47 | 12:10-12:18=2; 12:21-12:22=1; 12:10-12:22=1; 12:24-12:28='C'; 12:30-12:34='B'; 12:36-12:39='A'
+3 hanoi before_expression 12:41-12:46 | 12:4-12:47 | 12:10-12:18=2; 12:21-12:22=1; 12:10-12:22=1; 12:24-12:28='C'; 12:30-12:34='B'; 12:36-12:39='A'
+3 hanoi after_expression 12:41-12:46 | 12:4-12:47 | 12:10-12:18=2; 12:21-12:22=1; 12:10-12:22=1; 12:24-12:28='C'; 12:30-12:34='B'; 12:36-12:39='A'; 12:41-12:46=[('A', 'C'), ('A', 'B')]
+3 hanoi before_expression_again 12:4-12:47 | 12:4-12:47 | 12:10-12:18=2; 12:21-12:22=1; 12:10-12:22=1; 12:24-12:28='C'; 12:30-12:34='B'; 12:36-12:39='A'; 12:41-12:46=[('A', 'C'), ('A', 'B')]
+4 hanoi before_statement 8:4-9:20 | - | 
+4 hanoi before_expression 8:7-8:20 | 8:7-8:20 | 
+4 hanoi before_expression 8:7-8:15 | 8:7-8:20 | 
+4 hanoi after_expression 8:7-8:15 | 8:7-8:20 | 8:7-8:15=1
+4 hanoi before_expression 8:19-8:20 | 8:7-8:20 | 8:7-8:15=1
+4 hanoi after_expression 8:19-8:20 | 8:7-8:20 | 8:7-8:15=1; 8:19-8:20=0
+4 hanoi before_expression_again 8:7-8:20 | 8:7-8:20 | 8:7-8:15=1; 8:19-8:20=0
+4 hanoi after_expression 8:7-8:20 | 8:7-8:20 | 8:7-8:15=1; 8:19-8:20=0; 8:7-8:20=False
+4 hanoi before_statement 10:4-10:47 | - | 
+4 hanoi before_expression 10:4-10:47 | 10:4-10:47 | 
+4 hanoi before_expression 10:10-10:22 | 10:4-10:47 | 
+4 hanoi before_expression 10:10-10:18 | 10:4-10:47 | 
+4 hanoi after_expression 10:10-10:18 | 10:4-10:47 | 10:10-10:18=1
+4 hanoi before_expression 10:21-10:22 | 10:4-10:47 | 10:10-10:18=1
+4 hanoi after_expression 10:21-10:22 | 10:4-10:47 | 10:10-10:18=1; 10:21-10:22=1
+4 hanoi before_expression_again 10:10-10:22 | 10:4-10:47 | 10:10-10:18=1; 10:21-10:22=1
+4 hanoi after_expression 10:10-10:22 | 10:4-10:47 | 10:10-10:18=1; 10:21-10:22=1; 10:10-10:22=0
+4 hanoi before_expression 10:24-10:27 | 10:4-10:47 | 10:10-10:18=1; 10:21-10:22=1; 10:10-10:22=0
+4 hanoi after_expression 10:24-10:27 | 10:4-10:47 | 10:10-10:18=1; 10:21-10:22=1; 10:10-10:22=0; 10:24-10:27='C'
+4 hanoi before_expression 10:29-10:33 | 10:4-10:47 | 10:10-10:18=1; 10:21-10:22=1; 10:10-10:22=0; 10:24-10:27='C'
+4 hanoi after_expression 10:29-10:33 | 10:4-10:47 | 10:10-10:18=1; 10:21-10:22=1; 10:10-10:22=0; 10:24-10:27='C'; 10:29-10:33='A'
+4 hanoi before_expression 10:35-10:39 | 10:4-10:47 | 10:10-10:18=1; 10:21-10:22=1; 10:10-10:22=0; 10:24-10:27='C'; 10:29-10:33='A'
+4 hanoi after_expression 10:35-10:39 | 10:4-10:47 | 10:10-10:18=1; 10:21-10:22=1; 10:10-10:22=0; 10:24-10:27='C'; 10:29-10:33='A'; 10:35-10:39='B'
+4 hanoi before_expression 10:41-10:46 | 10:4-10:47 | 10:10-10:18=1; 10:21-10:22=1; 10:10-10:22=0; 10:24-10:27='C'; 10:29-10:33='A'; 10:35-10:39='B'
+4 hanoi after_expression 10:41-10:46 | 10:4-10:47 | 10:10-10:18=1; 10:21-10:22=1; 10:10-10:22=0; 10:24-10:27='C'; 10:29-10:33='A'; 10:35-10:39='B'; 10:41-10:46=[('A', 'C'), ('A', 'B')]
+4 hanoi before_expression_again 10:4-10:47 | 10:4-10:47 | 10:10-10:18=1; 10:21-10:22=1; 10:10-10:22=0; 10:24-10:27='C'; 10:29-10:33='A'; 10:35-10:39='B'; 10:41-10:46=[('A', 'C'), ('A', 'B')]
+5 hanoi before_statement 8:4-9:20 | - | 
+5 hanoi before_expression 8:7-8:20 | 8:7-8:20 | 
+5 hanoi before_expression 8:7-8:15 | 8:7-8:20 | 
+5 hanoi after_expression 8:7-8:15 | 8:7-8:20 | 8:7-8:15=0
+5 hanoi before_expression 8:19-8:20 | 8:7-8:20 | 8:7-8:15=0
+5 hanoi after_expression 8:19-8:20 | 8:7-8:20 | 8:7-8:15=0; 8:19-8:20=0
+5 hanoi before_expression_again 8:7-8:20 | 8:7-8:20 | 8:7-8:15=0; 8:19-8:20=0
+5 hanoi after_expression 8:7-8:20 | 8:7-8:20 | 8:7-8:15=0; 8:19-8:20=0; 8:7-8:20=True
+5 hanoi before_statement 9:8-9:20 | - | 
+5 hanoi before_expression 9:15-9:20 | 9:15-9:20 | 
+5 hanoi after_expression 9:15-9:20 | 9:15-9:20 | 9:15-9:20=[('A', 'C'), ('A', 'B')]
+5 hanoi before_statement_again 9:8-9:20 | 9:15-9:20 | 9:15-9:20=[('A', 'C'), ('A', 'B')]
+4 hanoi after_expression 10:4-10:47 | 10:4-10:47 | 10:10-10:18=1; 10:21-10:22=1; 10:10-10:22=0; 10:24-10:27='C'; 10:29-10:33='A'; 10:35-10:39='B'; 10:41-10:46=[('A', 'C'), ('A', 'B')]; 10:4-10:47=[('A', 'C'), ('A', 'B')]
+4 hanoi before_statement 11:4-11:29 | - | 
+4 hanoi before_expression 11:4-11:29 | 11:4-11:29 | 
+4 hanoi before_expression 11:4-11:9 | 11:4-11:29 | 
+4 hanoi after_expression 11:4-11:9 | 11:4-11:29 | 11:4-11:9=[('A', 'C'), ('A', 'B')]
+4 hanoi before_expression 11:17-11:28 | 11:4-11:29 | 11:4-11:9=[('A', 'C'), ('A', 'B')]
+4 hanoi before_expression 11:18-11:21 | 11:4-11:29 | 11:4-11:9=[('A', 'C'), ('A', 'B')]
+4 hanoi after_expression 11:18-11:21 | 11:4-11:29 | 11:4-11:9=[('A', 'C'), ('A', 'B')]; 11:18-11:21='C'
+4 hanoi before_expression 11:23-11:27 | 11:4-11:29 | 11:4-11:9=[('A', 'C'), ('A', 'B')]; 11:18-11:21='C'
+4 hanoi after_expression 11:23-11:27 | 11:4-11:29 | 11:4-11:9=[('A', 'C'), ('A', 'B')]; 11:18-11:21='C'; 11:23-11:27='B'
+4 hanoi before_expression_again 11:17-11:28 | 11:4-11:29 | 11:4-11:9=[('A', 'C'), ('A', 'B')]; 11:18-11:21='C'; 11:23-11:27='B'
+4 hanoi after_expression 11:17-11:28 | 11:4-11:29 | 11:4-11:9=[('A', 'C'), ('A', 'B')]; 11:18-11:21='C'; 11:23-11:27='B'; 11:17-11:28=('C', 'B')
+4 hanoi before_expression_again 11:4-11:29 | 11:4-11:29 | 11:4-11:9=[('A', 'C'), ('A', 'B')]; 11:18-11:21='C'; 11:23-11:27='B'; 11:17-11:28=('C', 'B')
+4 hanoi after_expression 11:4-11:29 | 11:4-11:29 | 11:4-11:9=[('A', 'C'), ('A', 'B')]; 11:18-11:21='C'; 11:23-11:27='B'; 11:17-11:28=('C', 'B'); 11:4-11:29=None
+4 hanoi before_statement 12:4-12:47 | - | 
+4 hanoi before_expression 12:4-12:47 | 12:4-12:47 | 
+4 hanoi before_expression 12:10-12:22 | 12:4-12:47 | 
+4 hanoi before_expression 12:10-12:18 | 12:4-12:47 | 
+4 hanoi after_expression 12:10-12:18 | 12:4-12:47 | 12:10-12:18=1
+4 hanoi before_expression 12:21-12:22 | 12:4-12:47 | 12:10-12:18=1
+4 hanoi after_expression 12:21-12:22 | 12:4-12:47 | 12:10-12:18=1; 12:21-12:22=1
+4 hanoi before_expression_again 12:10-12:22 | 12:4-12:47 | 12:10-12:18=1; 12:21-12:22=1
+4 hanoi after_expression 12:10-12:22 | 12:4-12:47 | 12:10-12:18=1; 12:21-12:22=1; 12:10-12:22=0
+4 hanoi before_expression 12:24-12:28 | 12:4-12:47 | 12:10-12:18=1; 12:21-12:22=1; 12:10-12:22=0
+4 hanoi after_expression 12:24-12:28 | 12:4-12:47 | 12:10-12:18=1; 12:21-12:22=1; 12:10-12:22=0; 12:24-12:28='A'
+4 hanoi before_expression 12:30-12:34 | 12:4-12:47 | 12:10-12:18=1; 12:21-12:22=1; 12:10-12:22=0; 12:24-12:28='A'
+4 hanoi after_expression 12:30-12:34 | 12:4-12:47 | 12:10-12:18=1; 12:21-12:22=1; 12:10-12:22=0; 12:24-12:28='A'; 12:30-12:34='B'
+4 hanoi before_expression 12:36-12:39 | 12:4-12:47 | 12:10-12:18=1; 12:21-12:22=1; 12:10-12:22=0; 12:24-12:28='A'; 12:30-12:34='B'
+4 hanoi after_expression 12:36-12:39 | 12:4-12:47 | 12:10-12:18=1; 12:21-12:22=1; 12:10-12:22=0; 12:24-12:28='A'; 12:30-12:34='B'; 12:36-12:39='C'
+4 hanoi before_expression 12:41-12:46 | 12:4-12:47 | 12:10-12:18=1; 12:21-12:22=1; 12:10-12:22=0; 12:24-12:28='A'; 12:30-12:34='B'; 12:36-12:39='C'
+4 hanoi after_expression 12:41-12:46 | 12:4-12:47 | 12:10-12:18=1; 12:21-12:22=1; 12:10-12:22=0; 12:24-12:28='A'; 12:30-12:34='B'; 12:36-12:39='C'; 12:41-12:46=[('A', 'C'), ('A', 'B'), ('C', 'B')]
+4 hanoi before_expression_again 12:4-12:47 | 12:4-12:47 | 12:10-12:18=1; 12:21-12:22=1; 12:10-12:22=0; 12:24-12:28='A'; 12:30-12:34='B'; 12:36-12:39='C'; 12:41-12:46=[('A', 'C'), ('A', 'B'), ('C', 'B')]
+5 hanoi before_statement 8:4-9:20 | - | 
+5 hanoi before_expression 8:7-8:20 | 8:7-8:20 | 
+5 hanoi before_expression 8:7-8:15 | 8:7-8:20 | 
+5 hanoi after_expression 8:7-8:15 | 8:7-8:20 | 8:7-8:15=0
+5 hanoi before_expression 8:19-8:20 | 8:7-8:20 | 8:7-8:15=0
+5 hanoi after_expression 8:19-8:20 | 8:7-8:20 | 8:7-8:15=0; 8:19-8:20=0
+5 hanoi before_expression_again 8:7-8:20 | 8:7-8:20 | 8:7-8:15=0; 8:19-8:20=0
+5 hanoi after_expression 8:7-8:20 | 8:7-8:20 | 8:7-8:15=0; 8:19-8:20=0; 8:7-8:20=True
+5 hanoi before_statement 9:8-9:20 | - | 
+5 hanoi before_expression 9:15-9:20 | 9:15-9:20 | 
+5 hanoi after_expression 9:15-9:20 | 9:15-9:20 | 9:15-9:20=[('A', 'C'), ('A', 'B'), ('C', 'B')]
+5 hanoi before_statement_again 9:8-9:20 | 9:15-9:20 | 9:15-9:20=[('A', 'C'), ('A', 'B'), ('C', 'B')]
+4 hanoi after_expression 12:4-12:47 | 12:4-12:47 | 12:10-12:18=1; 12:21-12:22=1; 12:10-12:22=0; 12:24-12:28='A'; 12:30-12:34='B'; 12:36-12:39='C'; 12:41-12:46=[('A', 'C'), ('A', 'B'), ('C', 'B')]; 12:4-12:47=[('A', 'C'), ('A', 'B'), ('C', 'B')]
+4 hanoi before_statement 13:4-13:16 | - | 
+4 hanoi before_expression 13:11-13:16 | 13:11-13:16 | 
+4 hanoi after_expression 13:11-13:16 | 13:11-13:16 | 13:11-13:16=[('A', 'C'), ('A', 'B'), ('C', 'B')]
+4 hanoi before_statement_again 13:4-13:16 | 13:11-13:16 | 13:11-13:16=[('A', 'C'), ('A', 'B'), ('C', 'B')]
+3 hanoi after_expression 12:4-12:47 | 12:4-12:47 | 12:10-12:18=2; 12:21-12:22=1; 12:10-12:22=1; 12:24-12:28='C'; 12:30-12:34='B'; 12:36-12:39='A'; 12:41-12:46=[('A', 'C'), ('A', 'B')]; 12:4-12:47=[('A', 'C'), ('A', 'B'), ('C', 'B')]
+3 hanoi before_statement 13:4-13:16 | - | 
+3 hanoi before_expression 13:11-13:16 | 13:11-13:16 | 
+3 hanoi after_expression 13:11-13:16 | 13:11-13:16 | 13:11-13:16=[('A', 'C'), ('A', 'B'), ('C', 'B')]
+3 hanoi before_statement_again 13:4-13:16 | 13:11-13:16 | 13:11-13:16=[('A', 'C'), ('A', 'B'), ('C', 'B')]
+2 hanoi after_expression 10:4-10:47 | 10:4-10:47 | 10:10-10:18=3; 10:21-10:22=1; 10:10-10:22=2; 10:24-10:27='A'; 10:29-10:33='B'; 10:35-10:39='C'; 10:41-10:46=[]; 10:4-10:47=[('A', 'C'), ('A', 'B'), ('C', 'B')]
+2 hanoi before_statement 11:4-11:29 | - | 
+2 hanoi before_expression 11:4-11:29 | 11:4-11:29 | 
+2 hanoi before_expression 11:4-11:9 | 11:4-11:29 | 
+2 hanoi after_expression 11:4-11:9 | 11:4-11:29 | 11:4-11:9=[('A', 'C'), ('A', 'B'), ('C', 'B')]
+2 hanoi before_expression 11:17-11:28 | 11:4-11:29 | 11:4-11:9=[('A', 'C'), ('A', 'B'), ('C', 'B')]
+2 hanoi before_expression 11:18-11:21 | 11:4-11:29 | 11:4-11:9=[('A', 'C'), ('A', 'B'), ('C', 'B')]
+2 hanoi after_expression 11:18-11:21 | 11:4-11:29 | 11:4-11:9=[('A', 'C'), ('A', 'B'), ('C', 'B')]; 11:18-11:21='A'
+2 hanoi before_expression 11:23-11:27 | 11:4-11:29 | 11:4-11:9=[('A', 'C'), ('A', 'B'), ('C', 'B')]; 11:18-11:21='A'
+2 hanoi after_expression 11:23-11:27 | 11:4-11:29 | 11:4-11:9=[('A', 'C'), ('A', 'B'), ('C', 'B')]; 11:18-11:21='A'; 11:23-11:27='C'
+2 hanoi before_expression_again 11:17-11:28 | 11:4-11:29 | 11:4-11:9=[('A', 'C'), ('A', 'B'), ('C', 'B')]; 11:18-11:21='A'; 11:23-11:27='C'
+2 hanoi after_expression 11:17-11:28 | 11:4-11:29 | 11:4-11:9=[('A', 'C'), ('A', 'B'), ('C', 'B')]; 11:18-11:21='A'; 11:23-11:27='C'; 11:17-11:28=('A', 'C')
+2 hanoi before_expression_again 11:4-11:29 | 11:4-11:29 | 11:4-11:9=[('A', 'C'), ('A', 'B'), ('C', 'B')]; 11:18-11:21='A'; 11:23-11:27='C'; 11:17-11:28=('A', 'C')
+2 hanoi after_expression 11:4-11:29 | 11:4-11:29 | 11:4-11:9=[('A', 'C'), ('A', 'B'), ('C', 'B')]; 11:18-11:21='A'; 11:23-11:27='C'; 11:17-11:28=('A', 'C'); 11:4-11:29=None
+2 hanoi before_statement 12:4-12:47 | - | 
+2 hanoi before_expression 12:4-12:47 | 12:4-12:47 | 
+2 hanoi before_expression 12:10-12:22 | 12:4-12:47 | 
+2 hanoi before_expression 12:10-12:18 | 12:4-12:47 | 
+2 hanoi after_expression 12:10-12:18 | 12:4-12:47 | 12:10-12:18=3
+2 hanoi before_expression 12:21-12:22 | 12:4-12:47 | 12:10-12:18=3
+2 hanoi after_expression 12:21-12:22 | 12:4-12:47 | 12:10-12:18=3; 12:21-12:22=1
+2 hanoi before_expression_again 12:10-12:22 | 12:4-12:47 | 12:10-12:18=3; 12:21-12:22=1
+2 hanoi after_expression 12:10-12:22 | 12:4-12:47 | 12:10-12:18=3; 12:21-12:22=1; 12:10-12:22=2
+2 hanoi before_expression 12:24-12:28 | 12:4-12:47 | 12:10-12:18=3; 12:21-12:22=1; 12:10-12:22=2
+2 hanoi after_expression 12:24-12:28 | 12:4-12:47 | 12:10-12:18=3; 12:21-12:22=1; 12:10-12:22=2; 12:24-12:28='B'
+2 hanoi before_expression 12:30-12:34 | 12:4-12:47 | 12:10-12:18=3; 12:21-12:22=1; 12:10-12:22=2; 12:24-12:28='B'
+2 hanoi after_expression 12:30-12:34 | 12:4-12:47 | 12:10-12:18=3; 12:21-12:22=1; 12:10-12:22=2; 12:24-12:28='B'; 12:30-12:34='C'
+2 hanoi before_expression 12:36-12:39 | 12:4-12:47 | 12:10-12:18=3; 12:21-12:22=1; 12:10-12:22=2; 12:24-12:28='B'; 12:30-12:34='C'
+2 hanoi after_expression 12:36-12:39 | 12:4-12:47 | 12:10-12:18=3; 12:21-12:22=1; 12:10-12:22=2; 12:24-12:28='B'; 12:30-12:34='C'; 12:36-12:39='A'
+2 hanoi before_expression 12:41-12:46 | 12:4-12:47 | 12:10-12:18=3; 12:21-12:22=1; 12:10-12:22=2; 12:24-12:28='B'; 12:30-12:34='C'; 12:36-12:39='A'
+2 hanoi after_expression 12:41-12:46 | 12:4-12:47 | 12:10-12:18=3; 12:21-12:22=1; 12:10-12:22=2; 12:24-12:28='B'; 12:30-12:34='C'; 12:36-12:39='A'; 12:41-12:46=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…
+2 hanoi before_expression_again 12:4-12:47 | 12:4-12:47 | 12:10-12:18=3; 12:21-12:22=1; 12:10-12:22=2; 12:24-12:28='B'; 12:30-12:34='C'; 12:36-12:39='A'; 12:41-12:46=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…
+3 hanoi before_statement 8:4-9:20 | - | 
+3 hanoi before_expression 8:7-8:20 | 8:7-8:20 | 
+3 hanoi before_expression 8:7-8:15 | 8:7-8:20 | 
+3 hanoi after_expression 8:7-8:15 | 8:7-8:20 | 8:7-8:15=2
+3 hanoi before_expression 8:19-8:20 | 8:7-8:20 | 8:7-8:15=2
+3 hanoi after_expression 8:19-8:20 | 8:7-8:20 | 8:7-8:15=2; 8:19-8:20=0
+3 hanoi before_expression_again 8:7-8:20 | 8:7-8:20 | 8:7-8:15=2; 8:19-8:20=0
+3 hanoi after_expression 8:7-8:20 | 8:7-8:20 | 8:7-8:15=2; 8:19-8:20=0; 8:7-8:20=False
+3 hanoi before_statement 10:4-10:47 | - | 
+3 hanoi before_expression 10:4-10:47 | 10:4-10:47 | 
+3 hanoi before_expression 10:10-10:22 | 10:4-10:47 | 
+3 hanoi before_expression 10:10-10:18 | 10:4-10:47 | 
+3 hanoi after_expression 10:10-10:18 | 10:4-10:47 | 10:10-10:18=2
+3 hanoi before_expression 10:21-10:22 | 10:4-10:47 | 10:10-10:18=2
+3 hanoi after_expression 10:21-10:22 | 10:4-10:47 | 10:10-10:18=2; 10:21-10:22=1
+3 hanoi before_expression_again 10:10-10:22 | 10:4-10:47 | 10:10-10:18=2; 10:21-10:22=1
+3 hanoi after_expression 10:10-10:22 | 10:4-10:47 | 10:10-10:18=2; 10:21-10:22=1; 10:10-10:22=1
+3 hanoi before_expression 10:24-10:27 | 10:4-10:47 | 10:10-10:18=2; 10:21-10:22=1; 10:10-10:22=1
+3 hanoi after_expression 10:24-10:27 | 10:4-10:47 | 10:10-10:18=2; 10:21-10:22=1; 10:10-10:22=1; 10:24-10:27='B'
+3 hanoi before_expression 10:29-10:33 | 10:4-10:47 | 10:10-10:18=2; 10:21-10:22=1; 10:10-10:22=1; 10:24-10:27='B'
+3 hanoi after_expression 10:29-10:33 | 10:4-10:47 | 10:10-10:18=2; 10:21-10:22=1; 10:10-10:22=1; 10:24-10:27='B'; 10:29-10:33='A'
+3 hanoi before_expression 10:35-10:39 | 10:4-10:47 | 10:10-10:18=2; 10:21-10:22=1; 10:10-10:22=1; 10:24-10:27='B'; 10:29-10:33='A'
+3 hanoi after_expression 10:35-10:39 | 10:4-10:47 | 10:10-10:18=2; 10:21-10:22=1; 10:10-10:22=1; 10:24-10:27='B'; 10:29-10:33='A'; 10:35-10:39='C'
+3 hanoi before_expression 10:41-10:46 | 10:4-10:47 | 10:10-10:18=2; 10:21-10:22=1; 10:10-10:22=1; 10:24-10:27='B'; 10:29-10:33='A'; 10:35-10:39='C'
+3 hanoi after_expression 10:41-10:46 | 10:4-10:47 | 10:10-10:18=2; 10:21-10:22=1; 10:10-10:22=1; 10:24-10:27='B'; 10:29-10:33='A'; 10:35-10:39='C'; 10:41-10:46=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…
+3 hanoi before_expression_again 10:4-10:47 | 10:4-10:47 | 10:10-10:18=2; 10:21-10:22=1; 10:10-10:22=1; 10:24-10:27='B'; 10:29-10:33='A'; 10:35-10:39='C'; 10:41-10:46=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…
+4 hanoi before_statement 8:4-9:20 | - | 
+4 hanoi before_expression 8:7-8:20 | 8:7-8:20 | 
+4 hanoi before_expression 8:7-8:15 | 8:7-8:20 | 
+4 hanoi after_expression 8:7-8:15 | 8:7-8:20 | 8:7-8:15=1
+4 hanoi before_expression 8:19-8:20 | 8:7-8:20 | 8:7-8:15=1
+4 hanoi after_expression 8:19-8:20 | 8:7-8:20 | 8:7-8:15=1; 8:19-8:20=0
+4 hanoi before_expression_again 8:7-8:20 | 8:7-8:20 | 8:7-8:15=1; 8:19-8:20=0
+4 hanoi after_expression 8:7-8:20 | 8:7-8:20 | 8:7-8:15=1; 8:19-8:20=0; 8:7-8:20=False
+4 hanoi before_statement 10:4-10:47 | - | 
+4 hanoi before_expression 10:4-10:47 | 10:4-10:47 | 
+4 hanoi before_expression 10:10-10:22 | 10:4-10:47 | 
+4 hanoi before_expression 10:10-10:18 | 10:4-10:47 | 
+4 hanoi after_expression 10:10-10:18 | 10:4-10:47 | 10:10-10:18=1
+4 hanoi before_expression 10:21-10:22 | 10:4-10:47 | 10:10-10:18=1
+4 hanoi after_expression 10:21-10:22 | 10:4-10:47 | 10:10-10:18=1; 10:21-10:22=1
+4 hanoi before_expression_again 10:10-10:22 | 10:4-10:47 | 10:10-10:18=1; 10:21-10:22=1
+4 hanoi after_expression 10:10-10:22 | 10:4-10:47 | 10:10-10:18=1; 10:21-10:22=1; 10:10-10:22=0
+4 hanoi before_expression 10:24-10:27 | 10:4-10:47 | 10:10-10:18=1; 10:21-10:22=1; 10:10-10:22=0
+4 hanoi after_expression 10:24-10:27 | 10:4-10:47 | 10:10-10:18=1; 10:21-10:22=1; 10:10-10:22=0; 10:24-10:27='B'
+4 hanoi before_expression 10:29-10:33 | 10:4-10:47 | 10:10-10:18=1; 10:21-10:22=1; 10:10-10:22=0; 10:24-10:27='B'
+4 hanoi after_expression 10:29-10:33 | 10:4-10:47 | 10:10-10:18=1; 10:21-10:22=1; 10:10-10:22=0; 10:24-10:27='B'; 10:29-10:33='C'
+4 hanoi before_expression 10:35-10:39 | 10:4-10:47 | 10:10-10:18=1; 10:21-10:22=1; 10:10-10:22=0; 10:24-10:27='B'; 10:29-10:33='C'
+4 hanoi after_expression 10:35-10:39 | 10:4-10:47 | 10:10-10:18=1; 10:21-10:22=1; 10:10-10:22=0; 10:24-10:27='B'; 10:29-10:33='C'; 10:35-10:39='A'
+4 hanoi before_expression 10:41-10:46 | 10:4-10:47 | 10:10-10:18=1; 10:21-10:22=1; 10:10-10:22=0; 10:24-10:27='B'; 10:29-10:33='C'; 10:35-10:39='A'
+4 hanoi after_expression 10:41-10:46 | 10:4-10:47 | 10:10-10:18=1; 10:21-10:22=1; 10:10-10:22=0; 10:24-10:27='B'; 10:29-10:33='C'; 10:35-10:39='A'; 10:41-10:46=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…
+4 hanoi before_expression_again 10:4-10:47 | 10:4-10:47 | 10:10-10:18=1; 10:21-10:22=1; 10:10-10:22=0; 10:24-10:27='B'; 10:29-10:33='C'; 10:35-10:39='A'; 10:41-10:46=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…
+5 hanoi before_statement 8:4-9:20 | - | 
+5 hanoi before_expression 8:7-8:20 | 8:7-8:20 | 
+5 hanoi before_expression 8:7-8:15 | 8:7-8:20 | 
+5 hanoi after_expression 8:7-8:15 | 8:7-8:20 | 8:7-8:15=0
+5 hanoi before_expression 8:19-8:20 | 8:7-8:20 | 8:7-8:15=0
+5 hanoi after_expression 8:19-8:20 | 8:7-8:20 | 8:7-8:15=0; 8:19-8:20=0
+5 hanoi before_expression_again 8:7-8:20 | 8:7-8:20 | 8:7-8:15=0; 8:19-8:20=0
+5 hanoi after_expression 8:7-8:20 | 8:7-8:20 | 8:7-8:15=0; 8:19-8:20=0; 8:7-8:20=True
+5 hanoi before_statement 9:8-9:20 | - | 
+5 hanoi before_expression 9:15-9:20 | 9:15-9:20 | 
+5 hanoi after_expression 9:15-9:20 | 9:15-9:20 | 9:15-9:20=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…
+5 hanoi before_statement_again 9:8-9:20 | 9:15-9:20 | 9:15-9:20=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…
+4 hanoi after_expression 10:4-10:47 | 10:4-10:47 | 10:10-10:18=1; 10:21-10:22=1; 10:10-10:22=0; 10:24-10:27='B'; 10:29-10:33='C'; 10:35-10:39='A'; 10:41-10:46=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…; 10:4-10:47=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…
+4 hanoi before_statement 11:4-11:29 | - | 
+4 hanoi before_expression 11:4-11:29 | 11:4-11:29 | 
+4 hanoi before_expression 11:4-11:9 | 11:4-11:29 | 
+4 hanoi after_expression 11:4-11:9 | 11:4-11:29 | 11:4-11:9=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…
+4 hanoi before_expression 11:17-11:28 | 11:4-11:29 | 11:4-11:9=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…
+4 hanoi before_expression 11:18-11:21 | 11:4-11:29 | 11:4-11:9=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…
+4 hanoi after_expression 11:18-11:21 | 11:4-11:29 | 11:4-11:9=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…; 11:18-11:21='B'
+4 hanoi before_expression 11:23-11:27 | 11:4-11:29 | 11:4-11:9=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…; 11:18-11:21='B'
+4 hanoi after_expression 11:23-11:27 | 11:4-11:29 | 11:4-11:9=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…; 11:18-11:21='B'; 11:23-11:27='A'
+4 hanoi before_expression_again 11:17-11:28 | 11:4-11:29 | 11:4-11:9=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…; 11:18-11:21='B'; 11:23-11:27='A'
+4 hanoi after_expression 11:17-11:28 | 11:4-11:29 | 11:4-11:9=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…; 11:18-11:21='B'; 11:23-11:27='A'; 11:17-11:28=('B', 'A')
+4 hanoi before_expression_again 11:4-11:29 | 11:4-11:29 | 11:4-11:9=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…; 11:18-11:21='B'; 11:23-11:27='A'; 11:17-11:28=('B', 'A')
+4 hanoi after_expression 11:4-11:29 | 11:4-11:29 | 11:4-11:9=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…; 11:18-11:21='B'; 11:23-11:27='A'; 11:17-11:28=('B', 'A'); 11:4-11:29=None
+4 hanoi before_statement 12:4-12:47 | - | 
+4 hanoi before_expression 12:4-12:47 | 12:4-12:47 | 
+4 hanoi before_expression 12:10-12:22 | 12:4-12:47 | 
+4 hanoi before_expression 12:10-12:18 | 12:4-12:47 | 
+4 hanoi after_expression 12:10-12:18 | 12:4-12:47 | 12:10-12:18=1
+4 hanoi before_expression 12:21-12:22 | 12:4-12:47 | 12:10-12:18=1
+4 hanoi after_expression 12:21-12:22 | 12:4-12:47 | 12:10-12:18=1; 12:21-12:22=1
+4 hanoi before_expression_again 12:10-12:22 | 12:4-12:47 | 12:10-12:18=1; 12:21-12:22=1
+4 hanoi after_expression 12:10-12:22 | 12:4-12:47 | 12:10-12:18=1; 12:21-12:22=1; 12:10-12:22=0
+4 hanoi before_expression 12:24-12:28 | 12:4-12:47 | 12:10-12:18=1; 12:21-12:22=1; 12:10-12:22=0
+4 hanoi after_expression 12:24-12:28 | 12:4-12:47 | 12:10-12:18=1; 12:21-12:22=1; 12:10-12:22=0; 12:24-12:28='C'
+4 hanoi before_expression 12:30-12:34 | 12:4-12:47 | 12:10-12:18=1; 12:21-12:22=1; 12:10-12:22=0; 12:24-12:28='C'
+4 hanoi after_expression 12:30-12:34 | 12:4-12:47 | 12:10-12:18=1; 12:21-12:22=1; 12:10-12:22=0; 12:24-12:28='C'; 12:30-12:34='A'
+4 hanoi before_expression 12:36-12:39 | 12:4-12:47 | 12:10-12:18=1; 12:21-12:22=1; 12:10-12:22=0; 12:24-12:28='C'; 12:30-12:34='A'
+4 hanoi after_expression 12:36-12:39 | 12:4-12:47 | 12:10-12:18=1; 12:21-12:22=1; 12:10-12:22=0; 12:24-12:28='C'; 12:30-12:34='A'; 12:36-12:39='B'
+4 hanoi before_expression 12:41-12:46 | 12:4-12:47 | 12:10-12:18=1; 12:21-12:22=1; 12:10-12:22=0; 12:24-12:28='C'; 12:30-12:34='A'; 12:36-12:39='B'
+4 hanoi after_expression 12:41-12:46 | 12:4-12:47 | 12:10-12:18=1; 12:21-12:22=1; 12:10-12:22=0; 12:24-12:28='C'; 12:30-12:34='A'; 12:36-12:39='B'; 12:41-12:46=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…
+4 hanoi before_expression_again 12:4-12:47 | 12:4-12:47 | 12:10-12:18=1; 12:21-12:22=1; 12:10-12:22=0; 12:24-12:28='C'; 12:30-12:34='A'; 12:36-12:39='B'; 12:41-12:46=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…
+5 hanoi before_statement 8:4-9:20 | - | 
+5 hanoi before_expression 8:7-8:20 | 8:7-8:20 | 
+5 hanoi before_expression 8:7-8:15 | 8:7-8:20 | 
+5 hanoi after_expression 8:7-8:15 | 8:7-8:20 | 8:7-8:15=0
+5 hanoi before_expression 8:19-8:20 | 8:7-8:20 | 8:7-8:15=0
+5 hanoi after_expression 8:19-8:20 | 8:7-8:20 | 8:7-8:15=0; 8:19-8:20=0
+5 hanoi before_expression_again 8:7-8:20 | 8:7-8:20 | 8:7-8:15=0; 8:19-8:20=0
+5 hanoi after_expression 8:7-8:20 | 8:7-8:20 | 8:7-8:15=0; 8:19-8:20=0; 8:7-8:20=True
+5 hanoi before_statement 9:8-9:20 | - | 
+5 hanoi before_expression 9:15-9:20 | 9:15-9:20 | 
+5 hanoi after_expression 9:15-9:20 | 9:15-9:20 | 9:15-9:20=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…
+5 hanoi before_statement_again 9:8-9:20 | 9:15-9:20 | 9:15-9:20=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…
+4 hanoi after_expression 12:4-12:47 | 12:4-12:47 | 12:10-12:18=1; 12:21-12:22=1; 12:10-12:22=0; 12:24-12:28='C'; 12:30-12:34='A'; 12:36-12:39='B'; 12:41-12:46=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…; 12:4-12:47=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…
+4 hanoi before_statement 13:4-13:16 | - | 
+4 hanoi before_expression 13:11-13:16 | 13:11-13:16 | 
+4 hanoi after_expression 13:11-13:16 | 13:11-13:16 | 13:11-13:16=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…
+4 hanoi before_statement_again 13:4-13:16 | 13:11-13:16 | 13:11-13:16=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…
+3 hanoi after_expression 10:4-10:47 | 10:4-10:47 | 10:10-10:18=2; 10:21-10:22=1; 10:10-10:22=1; 10:24-10:27='B'; 10:29-10:33='A'; 10:35-10:39='C'; 10:41-10:46=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…; 10:4-10:47=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…
+3 hanoi before_statement 11:4-11:29 | - | 
+3 hanoi before_expression 11:4-11:29 | 11:4-11:29 | 
+3 hanoi before_expression 11:4-11:9 | 11:4-11:29 | 
+3 hanoi after_expression 11:4-11:9 | 11:4-11:29 | 11:4-11:9=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…
+3 hanoi before_expression 11:17-11:28 | 11:4-11:29 | 11:4-11:9=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…
+3 hanoi before_expression 11:18-11:21 | 11:4-11:29 | 11:4-11:9=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…
+3 hanoi after_expression 11:18-11:21 | 11:4-11:29 | 11:4-11:9=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…; 11:18-11:21='B'
+3 hanoi before_expression 11:23-11:27 | 11:4-11:29 | 11:4-11:9=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…; 11:18-11:21='B'
+3 hanoi after_expression 11:23-11:27 | 11:4-11:29 | 11:4-11:9=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…; 11:18-11:21='B'; 11:23-11:27='C'
+3 hanoi before_expression_again 11:17-11:28 | 11:4-11:29 | 11:4-11:9=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…; 11:18-11:21='B'; 11:23-11:27='C'
+3 hanoi after_expression 11:17-11:28 | 11:4-11:29 | 11:4-11:9=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…; 11:18-11:21='B'; 11:23-11:27='C'; 11:17-11:28=('B', 'C')
+3 hanoi before_expression_again 11:4-11:29 | 11:4-11:29 | 11:4-11:9=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…; 11:18-11:21='B'; 11:23-11:27='C'; 11:17-11:28=('B', 'C')
+3 hanoi after_expression 11:4-11:29 | 11:4-11:29 | 11:4-11:9=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…; 11:18-11:21='B'; 11:23-11:27='C'; 11:17-11:28=('B', 'C'); 11:4-11:29=None
+3 hanoi before_statement 12:4-12:47 | - | 
+3 hanoi before_expression 12:4-12:47 | 12:4-12:47 | 
+3 hanoi before_expression 12:10-12:22 | 12:4-12:47 | 
+3 hanoi before_expression 12:10-12:18 | 12:4-12:47 | 
+3 hanoi after_expression 12:10-12:18 | 12:4-12:47 | 12:10-12:18=2
+3 hanoi before_expression 12:21-12:22 | 12:4-12:47 | 12:10-12:18=2
+3 hanoi after_expression 12:21-12:22 | 12:4-12:47 | 12:10-12:18=2; 12:21-12:22=1
+3 hanoi before_expression_again 12:10-12:22 | 12:4-12:47 | 12:10-12:18=2; 12:21-12:22=1
+3 hanoi after_expression 12:10-12:22 | 12:4-12:47 | 12:10-12:18=2; 12:21-12:22=1; 12:10-12:22=1
+3 hanoi before_expression 12:24-12:28 | 12:4-12:47 | 12:10-12:18=2; 12:21-12:22=1; 12:10-12:22=1
+3 hanoi after_expression 12:24-12:28 | 12:4-12:47 | 12:10-12:18=2; 12:21-12:22=1; 12:10-12:22=1; 12:24-12:28='A'
+3 hanoi before_expression 12:30-12:34 | 12:4-12:47 | 12:10-12:18=2; 12:21-12:22=1; 12:10-12:22=1; 12:24-12:28='A'
+3 hanoi after_expression 12:30-12:34 | 12:4-12:47 | 12:10-12:18=2; 12:21-12:22=1; 12:10-12:22=1; 12:24-12:28='A'; 12:30-12:34='C'
+3 hanoi before_expression 12:36-12:39 | 12:4-12:47 | 12:10-12:18=2; 12:21-12:22=1; 12:10-12:22=1; 12:24-12:28='A'; 12:30-12:34='C'
+3 hanoi after_expression 12:36-12:39 | 12:4-12:47 | 12:10-12:18=2; 12:21-12:22=1; 12:10-12:22=1; 12:24-12:28='A'; 12:30-12:34='C'; 12:36-12:39='B'
+3 hanoi before_expression 12:41-12:46 | 12:4-12:47 | 12:10-12:18=2; 12:21-12:22=1; 12:10-12:22=1; 12:24-12:28='A'; 12:30-12:34='C'; 12:36-12:39='B'
+3 hanoi after_expression 12:41-12:46 | 12:4-12:47 | 12:10-12:18=2; 12:21-12:22=1; 12:10-12:22=1; 12:24-12:28='A'; 12:30-12:34='C'; 12:36-12:39='B'; 12:41-12:46=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…
+3 hanoi before_expression_again 12:4-12:47 | 12:4-12:47 | 12:10-12:18=2; 12:21-12:22=1; 12:10-12:22=1; 12:24-12:28='A'; 12:30-12:34='C'; 12:36-12:39='B'; 12:41-12:46=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…
+4 hanoi before_statement 8:4-9:20 | - | 
+4 hanoi before_expression 8:7-8:20 | 8:7-8:20 | 
+4 hanoi before_expression 8:7-8:15 | 8:7-8:20 | 
+4 hanoi after_expression 8:7-8:15 | 8:7-8:20 | 8:7-8:15=1
+4 hanoi before_expression 8:19-8:20 | 8:7-8:20 | 8:7-8:15=1
+4 hanoi after_expression 8:19-8:20 | 8:7-8:20 | 8:7-8:15=1; 8:19-8:20=0
+4 hanoi before_expression_again 8:7-8:20 | 8:7-8:20 | 8:7-8:15=1; 8:19-8:20=0
+4 hanoi after_expression 8:7-8:20 | 8:7-8:20 | 8:7-8:15=1; 8:19-8:20=0; 8:7-8:20=False
+4 hanoi before_statement 10:4-10:47 | - | 
+4 hanoi before_expression 10:4-10:47 | 10:4-10:47 | 
+4 hanoi before_expression 10:10-10:22 | 10:4-10:47 | 
+4 hanoi before_expression 10:10-10:18 | 10:4-10:47 | 
+4 hanoi after_expression 10:10-10:18 | 10:4-10:47 | 10:10-10:18=1
+4 hanoi before_expression 10:21-10:22 | 10:4-10:47 | 10:10-10:18=1
+4 hanoi after_expression 10:21-10:22 | 10:4-10:47 | 10:10-10:18=1; 10:21-10:22=1
+4 hanoi before_expression_again 10:10-10:22 | 10:4-10:47 | 10:10-10:18=1; 10:21-10:22=1
+4 hanoi after_expression 10:10-10:22 | 10:4-10:47 | 10:10-10:18=1; 10:21-10:22=1; 10:10-10:22=0
+4 hanoi before_expression 10:24-10:27 | 10:4-10:47 | 10:10-10:18=1; 10:21-10:22=1; 10:10-10:22=0
+4 hanoi after_expression 10:24-10:27 | 10:4-10:47 | 10:10-10:18=1; 10:21-10:22=1; 10:10-10:22=0; 10:24-10:27='A'
+4 hanoi before_expression 10:29-10:33 | 10:4-10:47 | 10:10-10:18=1; 10:21-10:22=1; 10:10-10:22=0; 10:24-10:27='A'
+4 hanoi after_expression 10:29-10:33 | 10:4-10:47 | 10:10-10:18=1; 10:21-10:22=1; 10:10-10:22=0; 10:24-10:27='A'; 10:29-10:33='B'
+4 hanoi before_expression 10:35-10:39 | 10:4-10:47 | 10:10-10:18=1; 10:21-10:22=1; 10:10-10:22=0; 10:24-10:27='A'; 10:29-10:33='B'
+4 hanoi after_expression 10:35-10:39 | 10:4-10:47 | 10:10-10:18=1; 10:21-10:22=1; 10:10-10:22=0; 10:24-10:27='A'; 10:29-10:33='B'; 10:35-10:39='C'
+4 hanoi before_expression 10:41-10:46 | 10:4-10:47 | 10:10-10:18=1; 10:21-10:22=1; 10:10-10:22=0; 10:24-10:27='A'; 10:29-10:33='B'; 10:35-10:39='C'
+4 hanoi after_expression 10:41-10:46 | 10:4-10:47 | 10:10-10:18=1; 10:21-10:22=1; 10:10-10:22=0; 10:24-10:27='A'; 10:29-10:33='B'; 10:35-10:39='C'; 10:41-10:46=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…
+4 hanoi before_expression_again 10:4-10:47 | 10:4-10:47 | 10:10-10:18=1; 10:21-10:22=1; 10:10-10:22=0; 10:24-10:27='A'; 10:29-10:33='B'; 10:35-10:39='C'; 10:41-10:46=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…
+5 hanoi before_statement 8:4-9:20 | - | 
+5 hanoi before_expression 8:7-8:20 | 8:7-8:20 | 
+5 hanoi before_expression 8:7-8:15 | 8:7-8:20 | 
+5 hanoi after_expression 8:7-8:15 | 8:7-8:20 | 8:7-8:15=0
+5 hanoi before_expression 8:19-8:20 | 8:7-8:20 | 8:7-8:15=0
+5 hanoi after_expression 8:19-8:20 | 8:7-8:20 | 8:7-8:15=0; 8:19-8:20=0
+5 hanoi before_expression_again 8:7-8:20 | 8:7-8:20 | 8:7-8:15=0; 8:19-8:20=0
+5 hanoi after_expression 8:7-8:20 | 8:7-8:20 | 8:7-8:15=0; 8:19-8:20=0; 8:7-8:20=True
+5 hanoi before_statement 9:8-9:20 | - | 
+5 hanoi before_expression 9:15-9:20 | 9:15-9:20 | 
+5 hanoi after_expression 9:15-9:20 | 9:15-9:20 | 9:15-9:20=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…
+5 hanoi before_statement_again 9:8-9:20 | 9:15-9:20 | 9:15-9:20=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…
+4 hanoi after_expression 10:4-10:47 | 10:4-10:47 | 10:10-10:18=1; 10:21-10:22=1; 10:10-10:22=0; 10:24-10:27='A'; 10:29-10:33='B'; 10:35-10:39='C'; 10:41-10:46=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…; 10:4-10:47=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…
+4 hanoi before_statement 11:4-11:29 | - | 
+4 hanoi before_expression 11:4-11:29 | 11:4-11:29 | 
+4 hanoi before_expression 11:4-11:9 | 11:4-11:29 | 
+4 hanoi after_expression 11:4-11:9 | 11:4-11:29 | 11:4-11:9=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…
+4 hanoi before_expression 11:17-11:28 | 11:4-11:29 | 11:4-11:9=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…
+4 hanoi before_expression 11:18-11:21 | 11:4-11:29 | 11:4-11:9=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…
+4 hanoi after_expression 11:18-11:21 | 11:4-11:29 | 11:4-11:9=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…; 11:18-11:21='A'
+4 hanoi before_expression 11:23-11:27 | 11:4-11:29 | 11:4-11:9=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…; 11:18-11:21='A'
+4 hanoi after_expression 11:23-11:27 | 11:4-11:29 | 11:4-11:9=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…; 11:18-11:21='A'; 11:23-11:27='C'
+4 hanoi before_expression_again 11:17-11:28 | 11:4-11:29 | 11:4-11:9=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…; 11:18-11:21='A'; 11:23-11:27='C'
+4 hanoi after_expression 11:17-11:28 | 11:4-11:29 | 11:4-11:9=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…; 11:18-11:21='A'; 11:23-11:27='C'; 11:17-11:28=('A', 'C')
+4 hanoi before_expression_again 11:4-11:29 | 11:4-11:29 | 11:4-11:9=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…; 11:18-11:21='A'; 11:23-11:27='C'; 11:17-11:28=('A', 'C')
+4 hanoi after_expression 11:4-11:29 | 11:4-11:29 | 11:4-11:9=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…; 11:18-11:21='A'; 11:23-11:27='C'; 11:17-11:28=('A', 'C'); 11:4-11:29=None
+4 hanoi before_statement 12:4-12:47 | - | 
+4 hanoi before_expression 12:4-12:47 | 12:4-12:47 | 
+4 hanoi before_expression 12:10-12:22 | 12:4-12:47 | 
+4 hanoi before_expression 12:10-12:18 | 12:4-12:47 | 
+4 hanoi after_expression 12:10-12:18 | 12:4-12:47 | 12:10-12:18=1
+4 hanoi before_expression 12:21-12:22 | 12:4-12:47 | 12:10-12:18=1
+4 hanoi after_expression 12:21-12:22 | 12:4-12:47 | 12:10-12:18=1; 12:21-12:22=1
+4 hanoi before_expression_again 12:10-12:22 | 12:4-12:47 | 12:10-12:18=1; 12:21-12:22=1
+4 hanoi after_expression 12:10-12:22 | 12:4-12:47 | 12:10-12:18=1; 12:21-12:22=1; 12:10-12:22=0
+4 hanoi before_expression 12:24-12:28 | 12:4-12:47 | 12:10-12:18=1; 12:21-12:22=1; 12:10-12:22=0
+4 hanoi after_expression 12:24-12:28 | 12:4-12:47 | 12:10-12:18=1; 12:21-12:22=1; 12:10-12:22=0; 12:24-12:28='B'
+4 hanoi before_expression 12:30-12:34 | 12:4-12:47 | 12:10-12:18=1; 12:21-12:22=1; 12:10-12:22=0; 12:24-12:28='B'
+4 hanoi after_expression 12:30-12:34 | 12:4-12:47 | 12:10-12:18=1; 12:21-12:22=1; 12:10-12:22=0; 12:24-12:28='B'; 12:30-12:34='C'
+4 hanoi before_expression 12:36-12:39 | 12:4-12:47 | 12:10-12:18=1; 12:21-12:22=1; 12:10-12:22=0; 12:24-12:28='B'; 12:30-12:34='C'
+4 hanoi after_expression 12:36-12:39 | 12:4-12:47 | 12:10-12:18=1; 12:21-12:22=1; 12:10-12:22=0; 12:24-12:28='B'; 12:30-12:34='C'; 12:36-12:39='A'
+4 hanoi before_expression 12:41-12:46 | 12:4-12:47 | 12:10-12:18=1; 12:21-12:22=1; 12:10-12:22=0; 12:24-12:28='B'; 12:30-12:34='C'; 12:36-12:39='A'
+4 hanoi after_expression 12:41-12:46 | 12:4-12:47 | 12:10-12:18=1; 12:21-12:22=1; 12:10-12:22=0; 12:24-12:28='B'; 12:30-12:34='C'; 12:36-12:39='A'; 12:41-12:46=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…
+4 hanoi before_expression_again 12:4-12:47 | 12:4-12:47 | 12:10-12:18=1; 12:21-12:22=1; 12:10-12:22=0; 12:24-12:28='B'; 12:30-12:34='C'; 12:36-12:39='A'; 12:41-12:46=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…
+5 hanoi before_statement 8:4-9:20 | - | 
+5 hanoi before_expression 8:7-8:20 | 8:7-8:20 | 
+5 hanoi before_expression 8:7-8:15 | 8:7-8:20 | 
+5 hanoi after_expression 8:7-8:15 | 8:7-8:20 | 8:7-8:15=0
+5 hanoi before_expression 8:19-8:20 | 8:7-8:20 | 8:7-8:15=0
+5 hanoi after_expression 8:19-8:20 | 8:7-8:20 | 8:7-8:15=0; 8:19-8:20=0
+5 hanoi before_expression_again 8:7-8:20 | 8:7-8:20 | 8:7-8:15=0; 8:19-8:20=0
+5 hanoi after_expression 8:7-8:20 | 8:7-8:20 | 8:7-8:15=0; 8:19-8:20=0; 8:7-8:20=True
+5 hanoi before_statement 9:8-9:20 | - | 
+5 hanoi before_expression 9:15-9:20 | 9:15-9:20 | 
+5 hanoi after_expression 9:15-9:20 | 9:15-9:20 | 9:15-9:20=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…
+5 hanoi before_statement_again 9:8-9:20 | 9:15-9:20 | 9:15-9:20=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…
+4 hanoi after_expression 12:4-12:47 | 12:4-12:47 | 12:10-12:18=1; 12:21-12:22=1; 12:10-12:22=0; 12:24-12:28='B'; 12:30-12:34='C'; 12:36-12:39='A'; 12:41-12:46=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…; 12:4-12:47=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…
+4 hanoi before_statement 13:4-13:16 | - | 
+4 hanoi before_expression 13:11-13:16 | 13:11-13:16 | 
+4 hanoi after_expression 13:11-13:16 | 13:11-13:16 | 13:11-13:16=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…
+4 hanoi before_statement_again 13:4-13:16 | 13:11-13:16 | 13:11-13:16=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…
+3 hanoi after_expression 12:4-12:47 | 12:4-12:47 | 12:10-12:18=2; 12:21-12:22=1; 12:10-12:22=1; 12:24-12:28='A'; 12:30-12:34='C'; 12:36-12:39='B'; 12:41-12:46=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…; 12:4-12:47=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…
+3 hanoi before_statement 13:4-13:16 | - | 
+3 hanoi before_expression 13:11-13:16 | 13:11-13:16 | 
+3 hanoi after_expression 13:11-13:16 | 13:11-13:16 | 13:11-13:16=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…
+3 hanoi before_statement_again 13:4-13:16 | 13:11-13:16 | 13:11-13:16=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…
+2 hanoi after_expression 12:4-12:47 | 12:4-12:47 | 12:10-12:18=3; 12:21-12:22=1; 12:10-12:22=2; 12:24-12:28='B'; 12:30-12:34='C'; 12:36-12:39='A'; 12:41-12:46=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…; 12:4-12:47=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…
+2 hanoi before_statement 13:4-13:16 | - | 
+2 hanoi before_expression 13:11-13:16 | 13:11-13:16 | 
+2 hanoi after_expression 13:11-13:16 | 13:11-13:16 | 13:11-13:16=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…
+2 hanoi before_statement_again 13:4-13:16 | 13:11-13:16 | 13:11-13:16=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…
+1 <module> after_expression 17:6-17:33 | 17:0-17:34 | 17:12-17:13=3; 17:15-17:18='A'; 17:20-17:23='C'; 17:25-17:28='B'; 17:30-17:32=[]; 17:6-17:33=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…
+1 <module> before_expression_again 17:0-17:34 | 17:0-17:34 | 17:12-17:13=3; 17:15-17:18='A'; 17:20-17:23='C'; 17:25-17:28='B'; 17:30-17:32=[]; 17:6-17:33=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…
+1 <module> after_expression 17:0-17:34 | 17:0-17:34 | 17:12-17:13=3; 17:15-17:18='A'; 17:20-17:23='C'; 17:25-17:28='B'; 17:30-17:32=[]; 17:6-17:33=[('A', 'C'), ('A', 'B'), ('C', 'B'), ('A…; 17:0-17:34=None

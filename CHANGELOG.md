@@ -15,6 +15,11 @@ Not tried on a real iPad, Safari or Firefox.
 - Browser tests of the built app (`e2e/`) in Chromium, Firefox and WebKit. CI runs them, and the
   public site is published only when they pass.
 - A checklist for the tests that need real devices (`docs/spikes/S1-S4-geraete.md`).
+- Debug "faster" (`Shift+F5`): line by line, without the expression box and without step back, for
+  longer programs. It stops at breakpoints and steps over, into and out of calls.
+- `breakpoint()` in a program stops both debuggers at that line.
+- The steps of the "nicer" debugger are compared with what Thonny 5.0.1 shows for the ten sample
+  programs (`tests/golden/`, recorded with `tools/golden_thonny.py`).
 - The places a traceback names in the shell can be clicked and lead to the line.
 - Output lines longer than 1000 characters are folded; a click shows them.
 - In wide windows the lines between editor, shell and side panels can be dragged or moved with the
@@ -45,6 +50,9 @@ Not tried on a real iPad, Safari or Firefox.
   Aivar Annamaa. The project remains unaffiliated.
 
 ### Fixed
+- Found by the comparison with Thonny: a docstring is now a step of its own, slices such as
+  `a[1:3]` show their value, a generator that goes on no longer shows the expression it stopped at,
+  and stepping over a decorated function starts at its first decorator.
 - Binary files, large files and folders that a program made are no longer deleted by the next
   command. They stay until Python restarts, and are still not saved.
 - The Outline panel made typing very slow in long programs: it counted the lines from the start of

@@ -354,6 +354,43 @@ class Debugging(AppTest):
         expect(bar).to_have_count(0)
         expect(view).to_have_count(0)
 
+    def test_the_faster_mode_runs_to_breakpoints_and_steps_by_lines(self):
+        self.program(
+            "def double(x):\n    return x * 2\n\ntotal = 0\nfor i in range(2000):\n    total += i\n"
+            "print(double(total))\nprint('end')"
+        )
+        self.page.locator(".editor .cm-lineNumbers .cm-gutterElement").get_by_text("7", exact=True).click()
+        self.menu("Run", "Debug current script (faster)")
+        focus = self.page.locator(".editor mark.focus")
+        # Two thousand rounds of the loop pass without a stop.
+        expect(focus).to_contain_text(["print(double(total))"])
+        expect(self.variable("total")).to_have_count(1)
+        expect(self.tool("step_back")).to_be_disabled()
+        self.tool("step_into").click()
+        # The function has its own view, as in the nicer mode.
+        expect(self.page.locator(".call-view mark")).to_contain_text("return x * 2")
+        expect(self.page.locator(".call-view .call-locals td")).to_have_text("1999000")
+        # Out of the function, the next stop is the next line, as in Thonny.
+        self.tool("step_out").click()
+        expect(focus).to_contain_text(["print", "(", "'end'", ")"])
+        expect(self.shell).to_contain_text("3998000")
+        self.tool("resume").click()
+        expect(self.status).to_have_text("Ready")
+
+    def test_breakpoint_in_the_program_and_slices_work_while_debugging(self):
+        self.program("xs = [1, 2, 3]\nprint(xs[1:], xs[:2], xs[::-1])\nbreakpoint()\nprint('after')")
+        self.tool("debug_nicer").click()
+        expect(self.tool("resume")).to_be_enabled()
+        self.tool("resume").click()
+        expect(self.status).to_contain_text("Debugging")
+        expect(self.shell).to_contain_text("[2, 3] [1, 2] [3, 2, 1]")
+        expect(self.page.locator(".editor mark.focus, .editor .expression-box").first).to_be_visible()
+        expect(self.shell).not_to_contain_text("after\n")
+        expect(self.tool("resume")).to_be_enabled()
+        self.tool("resume").click()
+        expect(self.status).to_have_text("Ready")
+        expect(self.shell).to_contain_text("after")
+
     def test_stop_ends_an_endless_loop(self):
         self.program("while True:\n    pass")
         # The editor indents after the colon; what matters is that it is one loop.

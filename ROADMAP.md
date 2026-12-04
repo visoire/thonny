@@ -18,9 +18,9 @@ Windows. Nothing here has been tried on a real iPad, Safari or Firefox.
 | --- | --- | --- |
 | Run, Stop/Restart, Interrupt, EOF | done | Interrupt during debugging |
 | Shell with `input()`, several lines, history | done | object links, plotter |
-| Debugger by expression, step back, run to cursor | done | comparison with Thonny's own steps |
+| Debugger by expression, step back, run to cursor | done | steps compared with Thonny only for the ten sample programs, step into and step over |
 | Breakpoints | done | an easier target than a line number for fingers (the Run menu has "Toggle breakpoint" for the caret's line) |
-| "Faster" debugger | missing | |
+| "Faster" debugger, `breakpoint()` | done | no step back, as in Thonny |
 | Stepping into your own modules | done | |
 | A window per function call | done | one view at a time over the editor, chosen in a bar of calls; not movable windows |
 | Variables, call stack | done | |
@@ -47,7 +47,7 @@ Priority: **A** = needed for a lesson, **B** = useful, **C** = rare or niche.
 | --- | --- | --- |
 | 0.1.0-alpha.x | Dependable basics | the known gaps below that are marked A in section 1 are closed |
 | 0.1.0 | First lesson-ready web version | a 45 minute lesson works on a real iPad and a school PC, offline after the first visit |
-| 0.3.0 | Depth and desktop | native app with CPython; heap view, object inspector, plotter, "faster" debugger |
+| 0.3.0 | Depth and desktop | native app with CPython; heap view, object inspector, plotter |
 | 0.5.0 | Everyday school use | MicroPython devices, packages, completion, sharing, teacher guide |
 | 1.0.0 | Stable and accessible | accessibility audit, at least 95 % identical debugger steps to Thonny |
 
@@ -88,7 +88,6 @@ Priority: **A** = needed for a lesson, **B** = useful, **C** = rare or niche.
 
 ## 3. Running and shell
 
-- **B** Debug "faster" (listed in the menu as planned and disabled).
 - **B** Interrupt while debugging.
 - **C** Make the length from which lines are folded (1000) and the output kept adjustable.
 - **C** Stop in a plain run that is computing still loads a new Python; it could try an interrupt
@@ -103,7 +102,8 @@ Priority: **A** = needed for a lesson, **B** = useful, **C** = rare or niche.
 - **A** Have the Assistant's hints read by a teacher.
 - **B** Heap view and object inspector.
 - **B** Warnings about the program before it runs.
-- **B** Compare debugger steps with Thonny 5.0.1 on a set of school programs (golden tests).
+- **B** Compare debugger steps with Thonny 5.0.1 on more programs, also generators, decorators,
+  `async` and your own modules (today: the ten programs in `tests/corpus`).
 - **C** Program tree, notes, TODO view.
 
 ## 5. Interface

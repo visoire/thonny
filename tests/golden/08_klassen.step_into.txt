@@ -1,0 +1,136 @@
+1 <module> before_statement 1:0-14:48 | - | 
+2 Tier before_statement 2:4-2:29 | - | 
+2 Tier before_expression 2:4-2:29 | 2:4-2:29 | 
+2 Tier after_expression 2:4-2:29 | 2:4-2:29 | 2:4-2:29='Ein Tier mit Namen.'
+2 Tier before_statement 4:4-4:14 | - | 
+2 Tier before_expression 4:13-4:14 | 4:13-4:14 | 
+2 Tier before_statement_again 4:4-4:14 | 4:13-4:14 | 4:13-4:14=0
+2 Tier before_statement 6:4-8:24 | - | 
+2 Tier before_statement 10:4-11:20 | - | 
+2 Tier before_statement 13:4-14:48 | - | 
+1 <module> before_statement 17:0-27:48 | - | 
+1 <module> before_expression 17:11-17:15 | 17:11-17:15 | 
+1 <module> after_expression 17:11-17:15 | 17:11-17:15 | 17:11-17:15=<class '__main__.Tier'>
+2 Hund before_statement 18:4-20:26 | - | 
+2 Hund before_expression 18:35-18:41 | 18:35-18:41 | 
+2 Hund after_expression 18:35-18:41 | 18:35-18:41 | 18:35-18:41='Sitz'
+2 Hund before_statement 22:4-23:20 | - | 
+2 Hund before_statement 25:4-27:48 | - | 
+2 Hund before_expression 25:5-25:13 | 25:5-25:13 | 
+2 Hund after_expression 25:5-25:13 | 25:5-25:13 | 25:5-25:13=<class 'property'>
+1 <module> before_statement 30:0-30:35 | - | 
+1 <module> before_expression 30:8-30:35 | 30:8-30:35 | 
+1 <module> before_expression 30:9-30:21 | 30:8-30:35 | 
+1 <module> before_expression 30:14-30:20 | 30:8-30:35 | 
+1 <module> after_expression 30:14-30:20 | 30:8-30:35 | 30:14-30:20='Nemo'
+1 <module> before_expression_again 30:9-30:21 | 30:8-30:35 | 30:14-30:20='Nemo'
+2 __init__ before_statement 7:8-7:24 | - | 
+2 __init__ before_expression 7:20-7:24 | 7:20-7:24 | 
+2 __init__ before_statement_again 7:8-7:24 | 7:20-7:24 | 7:20-7:24='Nemo'
+2 __init__ before_statement 8:8-8:24 | - | 
+2 __init__ before_expression 8:23-8:24 | 8:23-8:24 | 
+2 __init__ after_expression 8:23-8:24 | 8:23-8:24 | 8:23-8:24=1
+2 __init__ before_statement_again 8:8-8:24 | 8:23-8:24 | 8:23-8:24=1
+1 <module> after_expression 30:9-30:21 | 30:8-30:35 | 30:14-30:20='Nemo'; 30:9-30:21=<__main__.Tier object at 0x?>
+1 <module> before_expression 30:23-30:34 | 30:8-30:35 | 30:14-30:20='Nemo'; 30:9-30:21=<__main__.Tier object at 0x?>
+1 <module> before_expression 30:28-30:33 | 30:8-30:35 | 30:14-30:20='Nemo'; 30:9-30:21=<__main__.Tier object at 0x?>
+1 <module> after_expression 30:28-30:33 | 30:8-30:35 | 30:14-30:20='Nemo'; 30:9-30:21=<__main__.Tier object at 0x?>; 30:28-30:33='Rex'
+1 <module> before_expression_again 30:23-30:34 | 30:8-30:35 | 30:14-30:20='Nemo'; 30:9-30:21=<__main__.Tier object at 0x?>; 30:28-30:33='Rex'
+2 __init__ before_statement 19:8-19:30 | - | 
+2 __init__ before_expression 19:8-19:30 | 19:8-19:30 | 
+2 __init__ before_expression 19:8-19:15 | 19:8-19:30 | 
+2 __init__ before_expression_again 19:8-19:15 | 19:8-19:30 | 
+2 __init__ after_expression 19:8-19:15 | 19:8-19:30 | 19:8-19:15=<super: <class 'Hund'>, <Hund object>>
+2 __init__ before_expression 19:25-19:29 | 19:8-19:30 | 19:8-19:15=<super: <class 'Hund'>, <Hund object>>
+2 __init__ after_expression 19:25-19:29 | 19:8-19:30 | 19:8-19:15=<super: <class 'Hund'>, <Hund object>>; 19:25-19:29='Rex'
+2 __init__ before_expression_again 19:8-19:30 | 19:8-19:30 | 19:8-19:15=<super: <class 'Hund'>, <Hund object>>; 19:25-19:29='Rex'
+3 __init__ before_statement 7:8-7:24 | - | 
+3 __init__ before_expression 7:20-7:24 | 7:20-7:24 | 
+3 __init__ before_statement_again 7:8-7:24 | 7:20-7:24 | 7:20-7:24='Rex'
+3 __init__ before_statement 8:8-8:24 | - | 
+3 __init__ before_expression 8:23-8:24 | 8:23-8:24 | 
+3 __init__ after_expression 8:23-8:24 | 8:23-8:24 | 8:23-8:24=1
+3 __init__ before_statement_again 8:8-8:24 | 8:23-8:24 | 8:23-8:24=1
+2 __init__ after_expression 19:8-19:30 | 19:8-19:30 | 19:8-19:15=<super: <class 'Hund'>, <Hund object>>; 19:25-19:29='Rex'; 19:8-19:30=None
+2 __init__ before_statement 20:8-20:26 | - | 
+2 __init__ before_expression 20:21-20:26 | 20:21-20:26 | 
+2 __init__ before_statement_again 20:8-20:26 | 20:21-20:26 | 20:21-20:26='Sitz'
+1 <module> after_expression 30:23-30:34 | 30:8-30:35 | 30:14-30:20='Nemo'; 30:9-30:21=<__main__.Tier object at 0x?>; 30:28-30:33='Rex'; 30:23-30:34=<__main__.Hund object at 0x?>
+1 <module> before_expression_again 30:8-30:35 | 30:8-30:35 | 30:14-30:20='Nemo'; 30:9-30:21=<__main__.Tier object at 0x?>; 30:28-30:33='Rex'; 30:23-30:34=<__main__.Hund object at 0x?>
+1 <module> before_statement_again 30:0-30:35 | 30:8-30:35 | 30:14-30:20='Nemo'; 30:9-30:21=<__main__.Tier object at 0x?>; 30:28-30:33='Rex'; 30:23-30:34=<__main__.Hund object at 0x?>; 30:8-30:35=[<__main__.Tier object at 0x?>, <__main_…
+1 <module> before_statement 31:0-32:15 | - | 
+1 <module> before_expression 31:12-31:17 | 31:12-31:17 | 
+1 <module> after_expression 31:12-31:17 | 31:12-31:17 | 31:12-31:17=[<__main__.Tier object at 0x?>, <__main_…
+1 <module> before_statement_again 31:4-31:17 | 31:12-31:17 | 31:12-31:17=<__main__.Tier object at 0x?>
+1 <module> before_statement 32:4-32:15 | - | 
+1 <module> before_expression 32:4-32:15 | 32:4-32:15 | 
+1 <module> before_expression 32:10-32:14 | 32:4-32:15 | 
+1 <module> after_expression 32:10-32:14 | 32:4-32:15 | 32:10-32:14=<__main__.Tier object at 0x?>
+1 <module> before_expression_again 32:4-32:15 | 32:4-32:15 | 32:10-32:14=<__main__.Tier object at 0x?>
+2 __str__ before_statement 14:8-14:48 | - | 
+2 __str__ before_expression 14:15-14:48 | 14:15-14:48 | 
+3 laut before_statement 11:8-11:20 | - | 
+3 laut before_expression 11:15-11:20 | 11:15-11:20 | 
+3 laut after_expression 11:15-11:20 | 11:15-11:20 | 11:15-11:20='...'
+3 laut before_statement_again 11:8-11:20 | 11:15-11:20 | 11:15-11:20='...'
+2 __str__ after_expression 14:15-14:48 | 14:15-14:48 | 14:15-14:48='Nemo sagt ...'
+2 __str__ before_statement_again 14:8-14:48 | 14:15-14:48 | 14:15-14:48='Nemo sagt ...'
+1 <module> after_expression 32:4-32:15 | 32:4-32:15 | 32:10-32:14=<__main__.Tier object at 0x?>; 32:4-32:15=None
+1 <module> before_statement_again 31:4-31:17 | 31:12-31:17 | 31:12-31:17=<__main__.Hund object at 0x?>
+1 <module> before_statement 32:4-32:15 | - | 
+1 <module> before_expression 32:4-32:15 | 32:4-32:15 | 
+1 <module> before_expression 32:10-32:14 | 32:4-32:15 | 
+1 <module> after_expression 32:10-32:14 | 32:4-32:15 | 32:10-32:14=<__main__.Hund object at 0x?>
+1 <module> before_expression_again 32:4-32:15 | 32:4-32:15 | 32:10-32:14=<__main__.Hund object at 0x?>
+2 __str__ before_statement 14:8-14:48 | - | 
+2 __str__ before_expression 14:15-14:48 | 14:15-14:48 | 
+3 laut before_statement 23:8-23:20 | - | 
+3 laut before_expression 23:15-23:20 | 23:15-23:20 | 
+3 laut after_expression 23:15-23:20 | 23:15-23:20 | 23:15-23:20='Wau'
+3 laut before_statement_again 23:8-23:20 | 23:15-23:20 | 23:15-23:20='Wau'
+2 __str__ after_expression 14:15-14:48 | 14:15-14:48 | 14:15-14:48='Rex sagt Wau'
+2 __str__ before_statement_again 14:8-14:48 | 14:15-14:48 | 14:15-14:48='Rex sagt Wau'
+1 <module> after_expression 32:4-32:15 | 32:4-32:15 | 32:10-32:14=<__main__.Hund object at 0x?>; 32:4-32:15=None
+1 <module> before_statement 34:0-34:28 | - | 
+1 <module> before_expression 34:0-34:28 | 34:0-34:28 | 
+1 <module> before_expression 34:6-34:27 | 34:0-34:28 | 
+1 <module> before_expression 34:6-34:14 | 34:0-34:28 | 
+1 <module> before_expression 34:6-34:11 | 34:0-34:28 | 
+1 <module> after_expression 34:6-34:11 | 34:0-34:28 | 34:6-34:11=[<__main__.Tier object at 0x?>, <__main_…
+1 <module> before_expression_again 34:6-34:14 | 34:0-34:28 | 34:6-34:11=[<__main__.Tier object at 0x?>, <__main_…
+1 <module> before_expression 34:12-34:13 | 34:0-34:28 | 34:6-34:11=[<__main__.Tier object at 0x?>, <__main_…
+1 <module> after_expression 34:12-34:13 | 34:0-34:28 | 34:6-34:11=[<__main__.Tier object at 0x?>, <__main_…; 34:12-34:13=1
+1 <module> after_expression 34:6-34:14 | 34:0-34:28 | 34:6-34:11=[<__main__.Tier object at 0x?>, <__main_…; 34:12-34:13=1; 34:6-34:14=<__main__.Hund object at 0x?>
+2 beschreibung before_statement 27:8-27:48 | - | 
+2 beschreibung before_expression 27:15-27:48 | 27:15-27:48 | 
+2 beschreibung before_expression 27:15-27:35 | 27:15-27:48 | 
+2 beschreibung before_expression 27:15-27:24 | 27:15-27:48 | 
+2 beschreibung before_expression 27:15-27:19 | 27:15-27:48 | 
+2 beschreibung after_expression 27:15-27:19 | 27:15-27:48 | 27:15-27:19=<__main__.Hund object at 0x?>
+2 beschreibung after_expression 27:15-27:24 | 27:15-27:48 | 27:15-27:19=<__main__.Hund object at 0x?>; 27:15-27:24='Rex'
+2 beschreibung before_expression 27:27-27:35 | 27:15-27:48 | 27:15-27:19=<__main__.Hund object at 0x?>; 27:15-27:24='Rex'
+2 beschreibung after_expression 27:27-27:35 | 27:15-27:48 | 27:15-27:19=<__main__.Hund object at 0x?>; 27:15-27:24='Rex'; 27:27-27:35=' kann '
+2 beschreibung before_expression_again 27:15-27:35 | 27:15-27:48 | 27:15-27:19=<__main__.Hund object at 0x?>; 27:15-27:24='Rex'; 27:27-27:35=' kann '
+2 beschreibung after_expression 27:15-27:35 | 27:15-27:48 | 27:15-27:19=<__main__.Hund object at 0x?>; 27:15-27:24='Rex'; 27:27-27:35=' kann '; 27:15-27:35='Rex kann '
+2 beschreibung before_expression 27:38-27:48 | 27:15-27:48 | 27:15-27:19=<__main__.Hund object at 0x?>; 27:15-27:24='Rex'; 27:27-27:35=' kann '; 27:15-27:35='Rex kann '
+2 beschreibung before_expression 27:38-27:42 | 27:15-27:48 | 27:15-27:19=<__main__.Hund object at 0x?>; 27:15-27:24='Rex'; 27:27-27:35=' kann '; 27:15-27:35='Rex kann '
+2 beschreibung after_expression 27:38-27:42 | 27:15-27:48 | 27:15-27:19=<__main__.Hund object at 0x?>; 27:15-27:24='Rex'; 27:27-27:35=' kann '; 27:15-27:35='Rex kann '; 27:38-27:42=<__main__.Hund object at 0x?>
+2 beschreibung after_expression 27:38-27:48 | 27:15-27:48 | 27:15-27:19=<__main__.Hund object at 0x?>; 27:15-27:24='Rex'; 27:27-27:35=' kann '; 27:15-27:35='Rex kann '; 27:38-27:42=<__main__.Hund object at 0x?>; 27:38-27:48='Sitz'
+2 beschreibung before_expression_again 27:15-27:48 | 27:15-27:48 | 27:15-27:19=<__main__.Hund object at 0x?>; 27:15-27:24='Rex'; 27:27-27:35=' kann '; 27:15-27:35='Rex kann '; 27:38-27:42=<__main__.Hund object at 0x?>; 27:38-27:48='Sitz'
+2 beschreibung after_expression 27:15-27:48 | 27:15-27:48 | 27:15-27:19=<__main__.Hund object at 0x?>; 27:15-27:24='Rex'; 27:27-27:35=' kann '; 27:15-27:35='Rex kann '; 27:38-27:42=<__main__.Hund object at 0x?>; 27:38-27:48='Sitz'; 27:15-27:48='Rex kann Sitz'
+2 beschreibung before_statement_again 27:8-27:48 | 27:15-27:48 | 27:15-27:19=<__main__.Hund object at 0x?>; 27:15-27:24='Rex'; 27:27-27:35=' kann '; 27:15-27:35='Rex kann '; 27:38-27:42=<__main__.Hund object at 0x?>; 27:38-27:48='Sitz'; 27:15-27:48='Rex kann Sitz'
+1 <module> after_expression 34:6-34:27 | 34:0-34:28 | 34:6-34:11=[<__main__.Tier object at 0x?>, <__main_…; 34:12-34:13=1; 34:6-34:14=<__main__.Hund object at 0x?>; 34:6-34:27='Rex kann Sitz'
+1 <module> before_expression_again 34:0-34:28 | 34:0-34:28 | 34:6-34:11=[<__main__.Tier object at 0x?>, <__main_…; 34:12-34:13=1; 34:6-34:14=<__main__.Hund object at 0x?>; 34:6-34:27='Rex kann Sitz'
+1 <module> after_expression 34:0-34:28 | 34:0-34:28 | 34:6-34:11=[<__main__.Tier object at 0x?>, <__main_…; 34:12-34:13=1; 34:6-34:14=<__main__.Hund object at 0x?>; 34:6-34:27='Rex kann Sitz'; 34:0-34:28=None
+1 <module> before_statement 35:0-35:32 | - | 
+1 <module> before_expression 35:0-35:32 | 35:0-35:32 | 
+1 <module> before_expression 35:6-35:17 | 35:0-35:32 | 
+1 <module> before_expression 35:6-35:10 | 35:0-35:32 | 
+1 <module> after_expression 35:6-35:10 | 35:0-35:32 | 35:6-35:10=<class '__main__.Tier'>
+1 <module> after_expression 35:6-35:17 | 35:0-35:32 | 35:6-35:10=<class '__main__.Tier'>; 35:6-35:17=2
+1 <module> before_expression 35:19-35:31 | 35:0-35:32 | 35:6-35:10=<class '__main__.Tier'>; 35:6-35:17=2
+1 <module> before_expression 35:19-35:23 | 35:0-35:32 | 35:6-35:10=<class '__main__.Tier'>; 35:6-35:17=2
+1 <module> after_expression 35:19-35:23 | 35:0-35:32 | 35:6-35:10=<class '__main__.Tier'>; 35:6-35:17=2; 35:19-35:23=<class '__main__.Tier'>
+1 <module> after_expression 35:19-35:31 | 35:0-35:32 | 35:6-35:10=<class '__main__.Tier'>; 35:6-35:17=2; 35:19-35:23=<class '__main__.Tier'>; 35:19-35:31=None
+1 <module> before_expression_again 35:0-35:32 | 35:0-35:32 | 35:6-35:10=<class '__main__.Tier'>; 35:6-35:17=2; 35:19-35:23=<class '__main__.Tier'>; 35:19-35:31=None
+1 <module> after_expression 35:0-35:32 | 35:0-35:32 | 35:6-35:10=<class '__main__.Tier'>; 35:6-35:17=2; 35:19-35:23=<class '__main__.Tier'>; 35:19-35:31=None; 35:0-35:32=None

@@ -40,7 +40,10 @@ Python, and the main paths by [browser tests](e2e/README.md) in Chromium, Firefo
 - `input()`, end of input (`Ctrl+D`), the `>>>` prompt (also several lines), variables.
 - Debugging by expression: over, into, out, resume, run to cursor, step back, breakpoints, call
   stack, also inside your own modules. Each function call has its own view with its local
-  variables, so a recursion can be followed call by call.
+  variables, so a recursion can be followed call by call. The steps match what Thonny 5.0.1 shows
+  for the ten sample programs.
+- Debug "faster" (`Shift+F5`): line by line, up to breakpoints, for longer programs.
+  `breakpoint()` stops both debuggers.
 - Several files in tabs, kept in the browser between visits; new, open, save, rename, close,
   download all as a ZIP. Two tabs of the app do not silently overwrite each other.
 - Programs import your other files, and read and write text files. Binary files and folders that a
@@ -59,7 +62,7 @@ Python, and the main paths by [browser tests](e2e/README.md) in Chromium, Firefo
 
 ### Not there yet
 
-Completion, "faster" debugging, heap view, object inspector, plotter,
+Completion, heap view, object inspector, plotter,
 packages, MicroPython devices, folders and files that are not text, a usable desktop app. Offline
 use is not promised yet. **Nothing has been tried on a real iPad, on Safari or on Firefox**, so
 neither has selecting and typing in the editor with a finger.
@@ -86,8 +89,9 @@ crates/desktop    native shell (craft-ui), feature "gui"
 python/thonny_rt  the code that runs inside Python (CPython and Pyodide)
 web/              page, service worker, Pyodide worker, editor bridge, styles
 tests/corpus      sample programs used by the tests
+tests/golden      the debugger's steps for them, recorded from Thonny 5.0.1
 e2e/              browser tests of the built app
-tools/            fetch Pyodide and CodeMirror, write third-party notices
+tools/            fetch Pyodide and CodeMirror, write third-party notices, record Thonny's steps
 ```
 
 ## Build and test
@@ -133,7 +137,7 @@ The public site is published by the `site` job in `.github/workflows/ci.yml` on 
 
 Thonny's desktop keys work (`F5` run, `Ctrl+F5` debug, `F6` step over, `F7` step into, `F8` resume,
 `Ctrl+F8` run to cursor, `Ctrl+B` step back, `Ctrl+F2` stop). Also `Ctrl+F` find, `Ctrl+G` go to
-line, `Ctrl+Shift+S` save as (`⌘` on Apple keyboards) and `Ctrl+C` interrupt. In the editor, `Tab`
+line, `Shift+F5` debug "faster", `Ctrl+Shift+S` save as (`⌘` on Apple keyboards) and `Ctrl+C` interrupt. In the editor, `Tab`
 indents; press `Escape` first to move on with `Tab`. On iPad and Mac,
 `⌃5`–`⌃8` stand in for the function keys, because on a German Apple keyboard `⌥5`–`⌥9` type
 `[ ] | { }`. The menus and the Help dialog show the shortcuts.

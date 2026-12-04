@@ -349,8 +349,9 @@ impl Ide {
             }
             C::Find => self.open_search(),
             C::GoToLine => self.ask_for_line(),
-            C::Run => self.start_program(false),
-            C::DebugNicer => self.start_program(true),
+            C::Run => self.start_program(None),
+            C::DebugNicer => self.start_program(Some(DebugMode::Nicer)),
+            C::DebugFaster => self.start_program(Some(DebugMode::Faster)),
             C::StepOver => self.step(StepCommand::StepOver),
             C::StepInto => self.step(StepCommand::StepInto),
             C::StepOut => self.step(StepCommand::StepOut),
@@ -380,8 +381,7 @@ impl Ide {
                 }
             }
             // Handled by `Settings::apply` or never enabled.
-            C::DebugFaster
-            | C::ToggleOutline
+            C::ToggleOutline
             | C::ToggleVariables
             | C::ToggleStack
             | C::ToggleAssistant
@@ -805,9 +805,10 @@ impl Ide {
         })
     }
 
-    fn start_program(self, debug: bool) {
+    /// Runs the program in the editor, under the debugger when a mode is given.
+    fn start_program(self, debug: Option<DebugMode>) {
         let can_block = self.runtime.with_value(|runtime| runtime.as_ref().is_some_and(Runtime::can_block));
-        if debug && !can_block {
+        if debug.is_some() && !can_block {
             self.notice.set(Some("input() and debugging need cross-origin isolation. Reload the page once."));
             return;
         }
@@ -820,14 +821,23 @@ impl Ide {
         }
         self.globals.set(Vec::new());
         self.close_drawing();
-        self.append(ShellStream::System, &format!(">>> %{} {filename}\n", if debug { "Debug" } else { "Run" }));
+        let magic = match debug {
+            None => "Run",
+            Some(DebugMode::Nicer) => "Debug",
+            Some(DebugMode::Faster) => "FastDebug",
+        };
+        self.append(ShellStream::System, &format!(">>> %{magic} {filename}\n"));
 
         let files = self.send_files();
-        let command = if debug {
-            self.debugger.set_value(Some(Debugger::new(filename.clone(), self.current_breakpoints())));
+        let command = if let Some(mode) = debug {
+            let breakpoints = self.current_breakpoints();
+            self.debugger.set_value(Some(match mode {
+                DebugMode::Nicer => Debugger::new(filename.clone(), breakpoints.clone()),
+                DebugMode::Faster => Debugger::faster(filename.clone(), breakpoints.clone()),
+            }));
             self.debug.set(DebugView::default());
             self.status.set(RuntimeStatus::Debugging);
-            Command::Debug { source, filename, mode: DebugMode::Nicer, files }
+            Command::Debug { source, filename, mode, files, breakpoints }
         } else {
             self.status.set(RuntimeStatus::Running);
             Command::Run { source, filename, files }
@@ -851,7 +861,10 @@ impl Ide {
 
     fn after_debugger(self, effect: DebugEffect) {
         if effect == DebugEffect::RequestNext {
-            self.answer(&Command::DebugNext);
+            let request = self.debugger.with_value(|debugger| debugger.as_ref().map(Debugger::request));
+            if let Some(request) = request {
+                self.answer(&request);
+            }
         }
         // Another file than before may be running now: one of the user's modules.
         let mut running = None;

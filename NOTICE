@@ -8,9 +8,11 @@ Thonny 5.0.1  (https://thonny.org)
 -------------------------------------------------------------------------------
 Portions are ported from Thonny:
 
-  python/thonny_rt/tracer.py        from the "nicer" debugger (NiceTracer)
+  python/thonny_rt/tracer.py        from the "nicer" and "faster" debuggers
+                                    (NiceTracer, FastTracer)
   crates/debugger/src/stepper.rs    the step commands' stopping rules
   crates/protocol/src/range.rs      the notion of a text range
+  tests/golden/                     recorded output of Thonny's NiceTracer
 
 The MIT License (MIT)
 

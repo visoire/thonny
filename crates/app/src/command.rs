@@ -74,7 +74,7 @@ commands! {
     GoToLine => ("go_to_line", "Go to line…", "Go to line", true),
     Run => ("run", "Run current script", "Run", true),
     DebugNicer => ("debug_nicer", "Debug current script (nicer)", "Debug", true),
-    DebugFaster => ("debug_faster", "Debug current script (faster)", "Fast", false),
+    DebugFaster => ("debug_faster", "Debug current script (faster)", "Fast", true),
     StepOver => ("step_over", "Step over", "Over", true),
     StepInto => ("step_into", "Step into", "Into", true),
     StepOut => ("step_out", "Step out", "Out", true),
@@ -113,7 +113,7 @@ impl CommandId {
                 !matches!(status.runtime, Running | Debugging)
             }
             Self::Undo | Self::Redo | Self::Indent | Self::Dedent | Self::ToggleComment => status.runtime != Debugging,
-            Self::Run | Self::DebugNicer => status.runtime == Idle,
+            Self::Run | Self::DebugNicer | Self::DebugFaster => status.runtime == Idle,
             Self::StepOver | Self::StepInto | Self::StepOut | Self::Resume | Self::RunToCursor => {
                 status.runtime == Debugging && status.can_step
             }
@@ -146,7 +146,7 @@ mod tests {
     fn running_a_program_and_stepping_exclude_each_other() {
         let idle = Status { runtime: RuntimeStatus::Idle, ..Status::default() };
         let debugging = Status { runtime: RuntimeStatus::Debugging, can_step: true, can_step_back: false };
-        for command in [CommandId::Run, CommandId::DebugNicer] {
+        for command in [CommandId::Run, CommandId::DebugNicer, CommandId::DebugFaster] {
             assert!(command.is_enabled(idle) && !command.is_enabled(debugging), "{command:?}");
         }
         for command in [CommandId::StepOver, CommandId::StepInto, CommandId::Resume] {
