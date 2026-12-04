@@ -105,6 +105,26 @@ pub enum Command {
     Interrupt,
     /// Forget the namespace.
     Reset,
+    /// The names that fit before position `at` of `source`, a place counted in characters.
+    /// Answered by [`crate::Event::Completions`]. Nothing of the program is run.
+    Complete {
+        /// Repeated in the answer, so that an answer to an earlier question can be told apart.
+        id: u32,
+        source: String,
+        at: u32,
+        /// The project's Python files, whose names can be completed too.
+        #[serde(default)]
+        files: Vec<SourceFile>,
+    },
+    /// What the function called with the `(` at position `paren` of `source` takes. Answered by
+    /// [`crate::Event::Signature`]. Nothing of the program is run.
+    Signature {
+        id: u32,
+        source: String,
+        paren: u32,
+        #[serde(default)]
+        files: Vec<SourceFile>,
+    },
     /// What the object inspector and the heap view show, answered by [`crate::Event::Inspected`].
     /// Taken while Python is idle and while it waits at a debug state.
     Inspect {

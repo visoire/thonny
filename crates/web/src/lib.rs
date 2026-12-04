@@ -4,6 +4,7 @@
 mod blobs;
 mod browser;
 mod codemirror;
+mod completion;
 mod ide;
 mod inspect;
 mod runtime;

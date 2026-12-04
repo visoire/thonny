@@ -846,6 +846,82 @@ class Options(AppTest):
         self.assertLessEqual(overflow, 0, "the page scrolls sideways")
 
 
+class Completing(AppTest):
+    @property
+    def offered(self):
+        return self.page.locator(".cm-tooltip-autocomplete li")
+
+    @property
+    def tip(self):
+        return self.page.locator(".editor .call-tip")
+
+    def take_the_chosen(self):
+        # The list ignores a key pressed right as it appears, so that none is taken by accident.
+        self.page.wait_for_timeout(300)
+        self.page.keyboard.press("Enter")
+
+    def test_tab_completes_a_name_from_the_program(self):
+        self.program("anzahl_der_tage = 3\n")
+        self.page.keyboard.type("anz")
+        self.page.keyboard.press("Tab")
+        expect(self.offered).to_have_text(["anzahl_der_tage"])
+        if SHOTS:
+            Path(SHOTS).mkdir(parents=True, exist_ok=True)
+            self.page.screenshot(path=str(Path(SHOTS) / f"{BROWSER}-completion.png"))
+        self.take_the_chosen()
+        expect(self.editor.locator(".cm-line").nth(1)).to_have_text("anzahl_der_tage")
+        expect(self.offered).to_have_count(0)
+
+    def test_ctrl_space_completes_after_a_dot_and_escape_closes_the_list(self):
+        self.program("import math\n")
+        self.page.keyboard.type("math.sq")
+        self.page.keyboard.press("Control+Space")
+        expect(self.offered.filter(has_text="sqrt")).to_have_count(1)
+        self.page.keyboard.press("Escape")
+        expect(self.offered).to_have_count(0)
+        self.assertEqual(self.lines()[1], "math.sq")
+
+    def test_tab_still_indents_where_there_is_no_name(self):
+        self.program("x = 1\n")
+        self.page.keyboard.press("Tab")
+        self.page.keyboard.type("y")
+        self.assertEqual(self.lines()[1], "    y")
+
+    def test_the_parameters_of_a_call_are_shown_while_the_caret_is_in_it(self):
+        self.program('def gruss(name, gross=False):\n    """Sagt hallo."""\n    return name\n\n')
+        self.page.keyboard.press("Home")
+        self.page.keyboard.type("gruss(")
+        expect(self.tip).to_contain_text("gruss(name, gross=False)")
+        expect(self.tip).to_contain_text("Sagt hallo.")
+        if SHOTS:
+            self.page.screenshot(path=str(Path(SHOTS) / f"{BROWSER}-call-tip.png"))
+        self.page.keyboard.type("'Ada'")
+        expect(self.tip).to_be_visible()
+        # Out of the call, past the bracket the editor added.
+        self.page.keyboard.press("End")
+        expect(self.tip).to_have_count(0)
+        self.page.keyboard.press("ArrowLeft")
+        self.page.keyboard.press("Control+Shift+Space")
+        expect(self.tip).to_contain_text("gruss(name, gross=False)")
+        self.page.keyboard.press("Escape")
+        expect(self.tip).to_have_count(0)
+
+    def test_likely_mistakes_are_named_when_the_program_runs(self):
+        self.program("x = 1\nx == 2\nprint(x)")
+        self.tool("run").click()
+        report = self.page.locator(".panel-assistant .warning-report")
+        expect(report).to_contain_text("compares with ==")
+        # A warning does not stop the program.
+        expect(self.shell).to_contain_text("1")
+        expect(self.status).to_have_text("Ready")
+        report.get_by_role("button", name="main.py:2").click()
+        expect(self.editor).to_be_focused()
+        self.page.keyboard.type("y")
+        self.assertEqual(self.lines()[1], "yx == 2")
+        # Its line numbers no longer hold.
+        expect(report).to_have_count(0)
+
+
 class Offline(AppTest):
     def test_the_app_starts_and_runs_without_its_server(self):
         # Kept for later once Python has loaded.

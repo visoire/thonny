@@ -12,7 +12,7 @@
 // Worker -> page: {kind: "event", json} | {kind: "unavailable" | "broken", reason}.
 
 const PYODIDE = new URL("./vendor/pyodide/", self.location.href);
-const RUNTIME_FILES = ["__init__.py", "files.py", "inspector.py", "io.py", "tracer.py", "turtle_graphics.py", "values.py", "web.py"];
+const RUNTIME_FILES = ["__init__.py", "analysis.py", "files.py", "inspector.py", "io.py", "tracer.py", "turtle_graphics.py", "values.py", "web.py"];
 const HEADER_BYTES = 8;
 
 let answers = null; // {header: Int32Array, body: Uint8Array}

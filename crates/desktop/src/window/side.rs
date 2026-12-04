@@ -1,8 +1,8 @@
 //! The panels beside the editor: variables, outline, stack and assistant.
 
 use egui::{RichText, ScrollArea, Ui};
-use thonny_app::{PanelId, assist, outline, search};
-use thonny_protocol::{SourceFile, Variable};
+use thonny_app::{PanelId, assist, outline, search, tr};
+use thonny_protocol::{ExceptionInfo, SourceFile, Variable};
 
 use super::App;
 
@@ -111,10 +111,33 @@ impl App {
 
     fn assistant(&mut self, ui: &mut Ui) {
         let from_debugger = self.ide.debug_state().and_then(|state| state.exception.as_ref());
-        let Some(error) = from_debugger.or(self.ide.exception.as_ref()).cloned() else {
+        let error = from_debugger.or(self.ide.exception.as_ref()).cloned();
+        if let Some(error) = error {
+            self.error_report(ui, &error);
+        } else if self.ide.warnings.is_none() {
             self.note(ui, "No errors");
-            return;
-        };
+        }
+        self.warnings(ui);
+    }
+
+    /// What reading the program found before it ran, with the line each is on.
+    fn warnings(&mut self, ui: &mut Ui) {
+        let Some((file, found)) = self.ide.warnings.clone() else { return };
+        ui.label(RichText::new(self.text("Warnings")).strong());
+        for warning in found {
+            if ui.link(format!("{file}:{}", warning.line)).clicked() {
+                self.show_place(&file, warning.line);
+            }
+            // The keys come from Python, so they are not `'static` as `text` wants them.
+            let text = tr(self.ide.settings.language, &warning.key);
+            ui.label(match &warning.subject {
+                Some(subject) => text.replace("{}", subject),
+                None => text.to_owned(),
+            });
+        }
+    }
+
+    fn error_report(&mut self, ui: &mut Ui, error: &ExceptionInfo) {
         ui.label(RichText::new(format!("{}: {}", error.type_name, error.message)).strong());
         if let (Some(file), Some(line)) = (&error.filename, error.line)
             && ui.link(format!("{file}:{line}")).clicked()

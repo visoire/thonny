@@ -165,7 +165,7 @@ pub fn FindBar(ide: Ide) -> impl IntoView {
 }
 
 /// Python files and files without an ending are coloured and typed as Python; data files are not.
-fn is_python(name: &str) -> bool {
+pub(crate) fn is_python(name: &str) -> bool {
     name.ends_with(".py") || name.ends_with(".pyw") || !name.contains('.')
 }
 
@@ -276,6 +276,9 @@ pub fn Editor(ide: Ide) -> impl IntoView {
     });
     on_cleanup(move || {
         if mounted.try_get_untracked() == Some(true) {
+            // They belong to this file, and its state is kept without them.
+            ide.hide_call_tip();
+            ide.drop_completion();
             let open = ide.workspace.with_untracked(|files| files.files().iter().any(|open| open.id == file));
             ide.code_editor().unmount(open);
         }
@@ -341,6 +344,16 @@ pub fn Editor(ide: Ide) -> impl IntoView {
             name_spans(&code, &names::references(&code, at), 0, &mut spans);
         }
         editor.names(&spans);
+    });
+
+    // The parameters of the call being typed.
+    Effect::new(move |_| {
+        if !current() {
+            return;
+        }
+        ide.code.track();
+        ide.caret.track();
+        ide.follow_call_tip();
     });
 
     Effect::new(move |_| {

@@ -21,13 +21,16 @@ use thonny_app::{
 };
 use thonny_debugger::position::{byte_offset_of_utf16, utf16_offset};
 use thonny_debugger::{Breakpoints, Debugger, Effect as DebugEffect, StepCommand};
-use thonny_protocol::{Command, DebugMode, DebugState, Draw, Event, ExceptionInfo, SourceFile, ValueInfo, Variable};
+use thonny_protocol::{
+    Command, DebugMode, DebugState, Draw, Event, ExceptionInfo, SourceFile, ValueInfo, Variable, Warning,
+};
 use wasm_bindgen::JsCast;
 use wasm_bindgen_futures::{JsFuture, spawn_local};
 
 use crate::blobs;
 use crate::browser;
 use crate::codemirror::{self, CodeEditor};
+use crate::completion::Help;
 use crate::inspect::{Asking, Inspected};
 use crate::runtime::{Message, Runtime};
 use crate::ui::Question;
@@ -125,6 +128,10 @@ pub struct Ide {
     /// What to tell Python once it has answered a question of the inspector.
     pub held: StoredValue<Option<Command>>,
     pub exception: RwSignal<Option<ExceptionInfo>>,
+    /// What reading the last program that was run found, with the name of its file.
+    pub warnings: RwSignal<Option<(String, Vec<Warning>)>>,
+    /// Completions and call tips.
+    pub help: Help,
     /// Turtle graphics, and whether there is anything of it to show.
     pub drawing: RwSignal<Drawing>,
     pub drawn: RwSignal<bool>,
@@ -198,6 +205,8 @@ impl Ide {
             asking: StoredValue::new(Asking::No),
             held: StoredValue::new(None),
             exception: RwSignal::new(None),
+            warnings: RwSignal::new(None),
+            help: Help::new(),
             drawing: RwSignal::new(Drawing::default()),
             drawn: RwSignal::new(false),
             notice: RwSignal::new(None),
@@ -512,6 +521,8 @@ impl Ide {
             }
             C::CloseFile => self.close_file(self.active_file.get_untracked()),
             C::ToggleComment => self.edit(editing::toggle_comment),
+            C::Complete => self.complete(),
+            C::CallTip => self.ask_call_tip(),
             C::Indent => self.edit(editing::indent),
             C::Dedent => self.edit(editing::dedent),
             C::Undo => self.in_editor(|editor| {
@@ -627,7 +638,7 @@ impl Ide {
     pub fn type_symbol(self, symbol: &str) {
         let text = if symbol == "Tab" { editing::INDENT } else { symbol };
         match self.focus.get_untracked() {
-            Focus::Editor if symbol == "Tab" => self.edit(editing::indent),
+            Focus::Editor if symbol == "Tab" => self.tab_in_editor(),
             Focus::Editor => self.insert_in_editor(text),
             Focus::Shell => {
                 if let Some(input) = self.shell_input.get_untracked() {
@@ -653,6 +664,11 @@ impl Ide {
         editor
     }
 
+    /// The editor, if it has been made.
+    pub fn editor_made(self) -> Option<CodeEditor> {
+        self.editor.get_value()
+    }
+
     /// Does something with the editor, if it has been shown yet.
     fn in_editor(self, act: impl FnOnce(&CodeEditor)) {
         if let Some(editor) = self.editor.get_value() {
@@ -661,7 +677,7 @@ impl Ide {
     }
 
     /// The editor while it is on screen, with its text and the selected byte range.
-    fn on_screen(self) -> Option<(CodeEditor, String, usize, usize)> {
+    pub fn on_screen(self) -> Option<(CodeEditor, String, usize, usize)> {
         let editor = self.editor.get_value()?;
         let code = editor.text()?;
         let selection = editor.selection();
@@ -1068,6 +1084,9 @@ impl Ide {
         let source = self.code.get_untracked();
         let filename = self.filename.get_untracked();
         self.exception.set(None);
+        self.warnings.set(None);
+        self.drop_completion();
+        self.hide_call_tip();
         // Without isolation the warning stays: the next input() would fail.
         if can_block {
             self.notice.set(None);
@@ -1262,6 +1281,9 @@ impl Ide {
     fn forget_results(self) {
         self.globals.set(Vec::new());
         self.exception.set(None);
+        self.warnings.set(None);
+        self.drop_completion();
+        self.hide_call_tip();
         self.notice.set(None);
         self.close_drawing();
         self.forget_inspection();
@@ -1300,6 +1322,7 @@ impl Ide {
                 self.end_debugging();
                 self.stopping.set_value(None);
                 self.drop_questions();
+                self.drop_completion();
             }
         }
     }
@@ -1358,6 +1381,14 @@ impl Ide {
                 self.refresh_inspection();
             }
             Event::Inspected(inspection) => self.take_inspection(inspection),
+            Event::Completions { id, prefix, items } => self.take_completions(id, &prefix, items),
+            Event::Signature { id, label, doc } => self.take_signature(id, label, &doc),
+            Event::Warnings { filename, items } => {
+                // Not those of a program that is already being stopped.
+                if self.stopping.get_value().is_none() {
+                    self.warnings.set(Some((filename, items)));
+                }
+            }
             Event::Error { message } => self.append(ShellStream::System, &format!("{message}\n")),
         }
     }

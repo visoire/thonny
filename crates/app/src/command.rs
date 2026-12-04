@@ -73,6 +73,8 @@ commands! {
     Indent => ("indent", "Indent", "Indent", true),
     Dedent => ("dedent", "Dedent", "Dedent", true),
     ToggleComment => ("toggle_comment", "Toggle comment", "Comment", true),
+    Complete => ("complete", "Auto-complete", "Complete", true),
+    CallTip => ("call_tip", "Show parameter info", "Info", true),
     Find => ("find", "Find & Replace…", "Find", true),
     GoToLine => ("go_to_line", "Go to line…", "Go to line", true),
     Run => ("run", "Run current script", "Run", true),
@@ -124,6 +126,8 @@ impl CommandId {
             }
             Self::Undo | Self::Redo | Self::Indent | Self::Dedent | Self::ToggleComment => status.runtime != Debugging,
             Self::Run | Self::DebugNicer | Self::DebugFaster => status.runtime == Idle,
+            // Python answers these, so it must be free.
+            Self::Complete | Self::CallTip => status.runtime == Idle,
             Self::StepOver | Self::StepInto | Self::StepOut | Self::Resume | Self::RunToCursor => {
                 status.runtime == Debugging && status.can_step
             }
@@ -148,6 +152,8 @@ impl CommandId {
                 | Self::ShareLink
                 | Self::ToggleBreakpoint
                 | Self::ToggleComment
+                | Self::Complete
+                | Self::CallTip
                 | Self::Indent
                 | Self::Dedent
                 | Self::Undo

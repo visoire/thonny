@@ -73,6 +73,10 @@ Python, and the main paths by [browser tests](e2e/README.md) in Chromium, Firefo
   uploaded, and opening a link does not run it.
 - Embedded in another page (an `<iframe>`, as in a learning platform): `input()` and debugging work
   through the service worker; Interrupt cannot stop a computing program there. Test browsers only.
+- Completion (`Tab` after a name or a dot, or `Ctrl+Space`) and the parameters of a call while you
+  type it (`Ctrl+Shift+Space`), worked out by Python without running your program.
+- Warnings in the Assistant when a program is run: a name that never gets a value, a lone `==`, a
+  function named but not called, a built-in used as a name, a file that hides a module.
 - A ZIP for school servers with a [hosting guide](packaging/HOSTING.md). Not yet tried on a real
   Apache server or learning platform.
 - Narrow windows (phone and tablet sizes) and touch screens with a bar of symbols above the keyboard.
@@ -88,7 +92,8 @@ the same shortcuts and the thirteen languages. Chinese characters come from the 
 fonts.
 
 Still missing there: renaming files, heap view, object inspector, plotter, a view of its own for each
-function call, the Files panel, folders and files that are not text, the options dialog, remembered
+function call, the Files panel, folders and files that are not text, the options dialog, completion
+and call tips (it does show the warnings before a run), remembered
 panel sizes, an installer. `turtle` draws in Python's own window. Tried on
 Windows only, not on macOS or Linux, and not with a screen reader. There is no download yet: build it
 yourself.
@@ -99,8 +104,7 @@ cargo run -p thonny-desktop --features gui -- program.py
 
 ### Not there yet
 
-Completion,
-packages, MicroPython devices. Offline use is not promised
+Packages, MicroPython devices. Offline use is not promised
 yet. **Nothing has been tried on a real iPad, on Safari or on Firefox**, so
 neither has selecting and typing in the editor with a finger.
 The full list is in [ROADMAP.md](ROADMAP.md).

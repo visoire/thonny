@@ -16,6 +16,7 @@ mod splitter;
 mod toolbar;
 mod turtle;
 
+pub(crate) use editor::is_python;
 pub use question::Question;
 
 use leptos::ev;
@@ -77,7 +78,7 @@ pub fn App() -> impl IntoView {
 
     let layout = Memo::new(move |_| {
         let debugging = ide.debug.with(|debug| debug.state.is_some());
-        let failed = ide.exception.with(Option::is_some);
+        let failed = ide.exception.with(Option::is_some) || ide.warnings.with(Option::is_some);
         let drawn = ide.drawn.get();
         ide.settings.with(|settings| Layout::new(settings, debugging, failed, drawn))
     });

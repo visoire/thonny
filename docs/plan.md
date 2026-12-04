@@ -46,7 +46,7 @@
 - Browser-Tests (`e2e/`, Playwright für Python) in Chromium, Firefox und WebKit, auch in der CI vor der Veröffentlichung (CI-Lauf selbst noch nicht erprobt). Geräte-Checkliste: [`spikes/S1-S4-geraete.md`](spikes/S1-S4-geraete.md).
 
 **Wichtigste Lücken gegenüber Thonny:**
-- Vervollständigung, Aufruf-Hinweise (Call tips).
+- Vervollständigung und Aufruf-Hinweise nur ohne Ausführen des Programms ermittelt; nicht in der Desktop-App und nicht am Shell-Prompt.
 - Program tree, Notes/TODO.
 - `turtle`-Ereignisse (Tasten, Maus, Timer), `undo`, Bilder, eigene Formen.
 - Pakete (`micropip`), `matplotlib`, MicroPython-Geräte.

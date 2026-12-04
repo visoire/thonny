@@ -1,10 +1,10 @@
 //! Variables, outline, stack and assistant.
 
 use leptos::prelude::*;
-use thonny_app::Workspace;
 use thonny_app::assist::explain;
 use thonny_app::outline::outline;
-use thonny_protocol::{ExceptionInfo, Variable};
+use thonny_app::{Workspace, tr};
+use thonny_protocol::{ExceptionInfo, Variable, Warning};
 
 use super::inspect;
 use crate::ide::Ide;
@@ -152,16 +152,53 @@ pub(super) fn is_open(ide: Ide, name: &str) -> bool {
     ide.workspace.with(|files| files.files().iter().any(|file| file.name == name))
 }
 
-/// The error as Python reports it, and hints about it.
+/// What reading the program found before it ran, with the line each is on.
+fn warnings(ide: Ide, filename: &str, found: Vec<Warning>) -> AnyView {
+    // The keys come from Python, so they are not `'static` as `Ide::text` wants them.
+    let language = ide.settings.with(|settings| settings.language);
+    let items = found
+        .into_iter()
+        .map(|warning| {
+            let text = tr(language, &warning.key).to_owned();
+            let text = match warning.subject {
+                Some(subject) => text.replace("{}", &subject),
+                None => text,
+            };
+            let (file, line) = (filename.to_owned(), warning.line);
+            let shown = format!("{file}:{line}");
+            view! {
+                <li>
+                    <button class="link" disabled=!is_open(ide, &file) on:click=move |_| ide.go_to(&file, line)>
+                        {shown}
+                    </button>
+                    " "
+                    {text}
+                </li>
+            }
+        })
+        .collect_view();
+    view! {
+        <div class="warning-report">
+            <h3>{ide.text("Warnings")}</h3>
+            <ul class="hints">{items}</ul>
+        </div>
+    }
+    .into_any()
+}
+
+/// The error as Python reports it with hints about it, and the warnings.
 #[component]
 pub fn Assistant(ide: Ide) -> impl IntoView {
     view! {
         <div class="panel-body">
             {move || {
                 let live = ide.debug.with(|debug| debug.state.as_ref().and_then(|state| state.exception.clone()));
-                match live.or_else(|| ide.exception.get()) {
-                    None => view! { <p class="empty">{ide.text("No errors")}</p> }.into_any(),
-                    Some(error) => {
+                let failed = live.or_else(|| ide.exception.get());
+                let warned = ide.warnings.get();
+                if failed.is_none() && warned.is_none() {
+                    return view! { <p class="empty">{ide.text("No errors")}</p> }.into_any();
+                }
+                let report = failed.map(|error| {
                         let advice = hints(ide, &error);
                         view! {
                             <div class="error-report">
@@ -179,8 +216,9 @@ pub fn Assistant(ide: Ide) -> impl IntoView {
                             </div>
                         }
                         .into_any()
-                    }
-                }
+                });
+                let warned = warned.map(|(filename, found)| warnings(ide, &filename, found));
+                view! { {report} {warned} }.into_any()
             }}
         </div>
     }

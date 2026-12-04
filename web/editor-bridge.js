@@ -4,7 +4,13 @@
 // Positions are offsets in UTF-16 units, as CodeMirror counts them.
 // CodeMirror comes from tools/fetch_codemirror.py; web/sw.js lists the same files.
 
-import { closeBrackets, closeBracketsKeymap } from "./vendor/codemirror/autocomplete.js";
+import {
+    acceptCompletion,
+    autocompletion,
+    closeBrackets,
+    closeBracketsKeymap,
+    startCompletion,
+} from "./vendor/codemirror/autocomplete.js";
 import { defaultKeymap, history, historyKeymap, redo, selectAll, undo } from "./vendor/codemirror/commands.js";
 import { python } from "./vendor/codemirror/lang-python.js";
 import { bracketMatching, indentUnit } from "./vendor/codemirror/language.js";
@@ -22,10 +28,11 @@ import {
 /**
  * One editor for the whole app. `classes` are the CSS classes of the colour kinds. The callbacks:
  * `changed(text)` after the user changed the text, `pressed(key)` for every key, `typed(name)` for
- * Enter, Tab and Shift-Tab (true when handled), `gutter(line)`, `focused()` and `moved(pos)` when
- * the caret or the text changed.
+ * Enter, Tab and Shift-Tab (true when handled), `gutter(line)`, `focused()`, `moved(pos)` when
+ * the caret or the text changed, and `completions(pos)`, which gives `null` or a promise of
+ * `null` or `[from, name, ...]`.
  */
-export function createEditor(classes, changed, pressed, typed, gutter, focused, moved) {
+export function createEditor(classes, changed, pressed, typed, gutter, focused, moved, completions) {
     // The states of the files not on screen, so that each keeps its own undo history.
     const kept = new Map();
     let view = null;
@@ -77,28 +84,37 @@ export function createEditor(classes, changed, pressed, typed, gutter, focused, 
     const nameMarks = ["cm-name-match", "cm-name-local"].map((name) => Decoration.mark({ class: name }));
     const colour = classes.map((name) => (name ? Decoration.mark({ class: name }) : null));
 
+    // An element the app places at a position of the text.
+    const floating = (above, placing) => {
+        const replace = StateEffect.define();
+        const field = StateField.define({
+            create: () => null,
+            update(shown, transaction) {
+                if (shown && transaction.docChanged) shown = { ...shown, pos: transaction.changes.mapPos(shown.pos) };
+                for (const effect of transaction.effects) {
+                    if (!effect.is(replace)) continue;
+                    const given = effect.value;
+                    // CodeMirror keeps a tooltip while its `create` is the same, as when only its
+                    // place moves; a new one would take away the element it shares with the old.
+                    shown = given && { ...given, create: (view) => ({ dom: given.dom, ...placing(view) }) };
+                }
+                return shown;
+            },
+            provide: (own) =>
+                showTooltip.from(own, (shown) => shown && { pos: shown.pos, above, create: shown.create }),
+        });
+        return { replace, field };
+    };
     // The expression box lies over its line, starting where the expression does.
-    const newBox = StateEffect.define();
-    const box = StateField.define({
-        create: () => null,
-        update(shown, transaction) {
-            if (shown && transaction.docChanged) shown = { ...shown, pos: transaction.changes.mapPos(shown.pos) };
-            for (const effect of transaction.effects) if (effect.is(newBox)) shown = effect.value;
-            return shown;
-        },
-        provide: (field) =>
-            showTooltip.from(field, (shown) =>
-                shown && {
-                    pos: shown.pos,
-                    above: false,
-                    create: (own) => ({
-                        dom: shown.dom,
-                        overlap: true,
-                        offset: { x: -3, y: -own.defaultLineHeight },
-                    }),
-                },
-            ),
-    });
+    const boxed = floating(false, (own) => ({ overlap: true, offset: { x: -3, y: -own.defaultLineHeight } }));
+    const tipped = floating(true, () => ({}));
+
+    // The names to offer come from the app; the list narrows as more of a name is typed.
+    const offer = (context) =>
+        completions(context.pos)?.then(
+            (found) =>
+                found && { from: found[0], options: found.slice(1).map((label) => ({ label })), validFor: /^\w*$/ },
+        ) ?? null;
 
     const extensions = [
         EditorView.domEventHandlers({
@@ -124,13 +140,17 @@ export function createEditor(classes, changed, pressed, typed, gutter, focused, 
         coloured.field,
         named.field,
         marked.field,
-        box,
+        boxed.field,
+        tipped.field,
+        autocompletion({ override: [offer], activateOnTyping: false, icons: false }),
         history(),
         bracketMatching(),
         closeBrackets(),
         EditorState.tabSize.of(4),
         indentUnit.of("    "),
         keymap.of([
+            // Only while the list of completions is open; Enter takes one too.
+            { key: "Tab", run: acceptCompletion },
             { key: "Enter", run: () => typed("Enter"), shift: () => typed("Enter") },
             { key: "Tab", run: () => typed("Tab"), shift: () => typed("Shift-Tab") },
             ...closeBracketsKeymap,
@@ -241,7 +261,13 @@ export function createEditor(classes, changed, pressed, typed, gutter, focused, 
             send({ effects: marked.replace.of(set) });
         },
         box(pos, dom) {
-            send({ effects: newBox.of(dom ? { pos, dom } : null) });
+            send({ effects: boxed.replace.of(dom ? { pos, dom } : null) });
+        },
+        tip(pos, dom) {
+            send({ effects: tipped.replace.of(dom ? { pos, dom } : null) });
+        },
+        suggest() {
+            if (view) startCompletion(view);
         },
     };
 }

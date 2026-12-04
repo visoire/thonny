@@ -5,6 +5,7 @@
 pub mod assist;
 pub mod call_view;
 pub mod command;
+pub mod complete;
 pub mod drawing;
 pub mod editing;
 pub mod highlight;

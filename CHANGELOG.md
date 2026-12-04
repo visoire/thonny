@@ -12,6 +12,14 @@ not of Thonny Desktop. The reference for behaviour is Thonny 5.0.1.
 Not tried on a real iPad, Safari or Firefox. The desktop app was run on Windows only.
 
 ### Added
+- Completion in the editor: `Tab` after a name or a dot, `Ctrl+Space`, or Edit → Auto-complete. It
+  offers keywords, built-ins, the program's names, the names of the last program run, your other
+  files and the standard library. Python works them out without running your program.
+- The parameters of a call, with the first line of its documentation, appear after `(` and `,`
+  (`Ctrl+Shift+Space` shows them again).
+- Warnings in the Assistant when a program is run or debugged: a name that is never given a value, a
+  line that only compares with `==`, a function named but not called, a built-in used as a name, and
+  your own file hiding a module. A warning does not stop the program.
 - Folders: a file name may hold `/` (`data/values.csv`), Python finds and writes files in them and
   imports from them, and both debuggers step into their modules.
 - Files that are not text can be opened, are kept in the browser (its file system, or its database

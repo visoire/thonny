@@ -194,6 +194,20 @@ fn the_debugger_steps_into_a_module_beside_the_program_and_stops_at_breakpoints(
 }
 
 #[test]
+fn likely_mistakes_are_reported_before_the_program_runs() {
+    let folder = Folder::new("warnings");
+    let path = folder.file("main.py", "x = 1\nx == 2\n");
+    let Some(mut ide) = ide(&folder) else { return };
+    ide.documents.open_file(&path).unwrap();
+    ide.run(None).unwrap();
+    until(&mut ide, |ide| ide.status == RuntimeStatus::Idle && ide.warnings.is_some());
+    let (file, found) = ide.warnings.clone().unwrap();
+    assert_eq!(file, "main.py");
+    assert_eq!(found.iter().map(|warning| warning.line).collect::<Vec<_>>(), [2]);
+    assert_eq!(found[0].key, thonny_app::assist::ONLY_COMPARES);
+}
+
+#[test]
 fn errors_name_the_file_and_a_new_program_needs_a_name() {
     let folder = Folder::new("error");
     let path = folder.file("main.py", "def f():\n    return 1 / 0\n\nf()\n");

@@ -42,7 +42,14 @@ fn not_yet(command: CommandId) -> bool {
     use CommandId as C;
     matches!(
         command,
-        C::RenameFile | C::ToggleHeap | C::ToggleInspector | C::TogglePlotter | C::ToggleFiles | C::Options
+        C::RenameFile
+            | C::ToggleHeap
+            | C::ToggleInspector
+            | C::TogglePlotter
+            | C::ToggleFiles
+            | C::Options
+            | C::Complete
+            | C::CallTip
     )
 }
 
@@ -519,7 +526,8 @@ impl App {
         egui::Panel::bottom("status").show(ui, |ui| self.status_bar(ui));
         let settings = &self.ide.settings;
         let debugging = self.ide.status == RuntimeStatus::Debugging;
-        let layout = Layout::new(settings, debugging, self.ide.exception.is_some(), false);
+        let advice = self.ide.exception.is_some() || self.ide.warnings.is_some();
+        let layout = Layout::new(settings, debugging, advice, false);
         let (side_width, editor_share) = (settings.side_width, settings.editor_share);
         let side: Vec<_> =
             [Region::RightTop, Region::RightBottom].into_iter().flat_map(|region| layout.in_region(region)).collect();

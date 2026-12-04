@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "python"))
 
-from thonny_rt import PROTOCOL_VERSION, Session, turtle_graphics  # noqa: E402
+from thonny_rt import PROTOCOL_VERSION, Session, analysis, turtle_graphics  # noqa: E402
 
 CORPUS = sorted((ROOT / "tests" / "corpus").glob("*.py"))
 
@@ -698,6 +698,124 @@ class TurtleTest(unittest.TestCase):
         self.assertEqual(finished["status"], "ok")
         self.assertEqual(len(self.of(ops, "line")), turtle_graphics.MAX_SHAPES)
         self.assertEqual(self.channel.text("stderr").count("the drawing is full"), 1)
+
+def completed(source, files=(), namespace=None):
+    """The names offered where ``|`` stands."""
+    at = source.index("|")
+    answer = analysis.complete(source[:at] + source[at + 1 :], at, list(files), namespace or {})
+    return [item["name"] for item in answer["items"]]
+
+
+def called(source, files=(), namespace=None):
+    """The signature at the last ``(`` before ``|``."""
+    at = source.index("|")
+    source = source[:at] + source[at + 1 :]
+    return analysis.signature(source, source.rfind("(", 0, at), list(files), namespace or {})
+
+
+def warned(source, filename="main.py"):
+    return [(warning["line"], warning["key"], warning["subject"]) for warning in analysis.check(source, filename, [])]
+
+
+class AnalysisTest(unittest.TestCase):
+    def test_names_of_the_program_builtins_and_keywords_are_offered(self):
+        source = "zahl = 1\ndef zeige(zwei):\n    return zwei\nz|"
+        self.assertEqual(completed(source), ["zahl", "zeige", "zwei", "ZeroDivisionError", "zip"])
+        self.assertIn("print", completed("pri|"))
+        self.assertIn("while", completed("whi|"))
+        self.assertIn("aus_der_shell", completed("aus_|", namespace={"aus_der_shell": 1}))
+        # Nothing to offer: the word is complete and there is no other.
+        self.assertEqual(completed("zahl = 1\nzahl|"), [])
+
+    def test_after_a_dot_come_the_members_even_while_the_line_does_not_parse(self):
+        self.assertIn("sqrt", completed("import math\nmath.|"))
+        self.assertIn("pi", completed("import math as m\nm.p|"))
+        self.assertIn("upper", completed("name = input()\nname.u|"))
+        self.assertIn("append", completed("liste = []\nliste.|"))
+        self.assertIn("join", completed("print(', '.j|"))
+        self.assertIn("randint", completed("import random\nif True:\n    x = random.rand|\nprint(x)"))
+
+    def test_a_file_of_the_user_is_read_but_never_run(self):
+        module = {"name": "werkzeug.py", "text": "raise SystemExit\ndef hammer(kraft):\n    pass\nGROESSE = 3\n"}
+        self.assertEqual(completed("import werkzeug\nwerkzeug.|", [module]), ["GROESSE", "hammer"])
+        self.assertEqual(called("from werkzeug import hammer\nhammer(|", [module])["label"], "hammer(kraft)")
+        self.assertNotIn("werkzeug", sys.modules)
+
+    def test_looking_up_members_runs_no_property_of_an_object(self):
+        class Falle:
+            @property
+            def boom(self):
+                raise AssertionError("a property ran")
+
+            def __getattr__(self, name):
+                raise AssertionError("__getattr__ ran")
+
+        self.assertIn("boom", completed("falle.|", namespace={"falle": Falle()}))
+        self.assertEqual(completed("falle.boom.|", namespace={"falle": Falle()}), [])
+
+    def test_modules_that_do_something_when_imported_are_left_alone(self):
+        self.assertEqual(completed("import this\nthis.|"), [])
+        self.assertNotIn("this", sys.modules)
+
+    def test_signatures_of_functions_classes_and_methods(self):
+        self.assertEqual(called('def add(a, b=2):\n    "Adds."\nadd(|'), {"label": "add(a, b=2)", "doc": "Adds."})
+        source = "class Hund:\n    def __init__(self, name):\n        pass\n    def lauf(self, weit):\n        pass\n"
+        self.assertEqual(called(source + "Hund(|")["label"], "Hund(name)")
+        self.assertEqual(called(source + "Hund.lauf(|")["label"], "lauf(weit)")
+        self.assertTrue(called("print(|")["label"].startswith("print("))
+        self.assertTrue(called("range(1, |")["label"].startswith("range("))
+        self.assertEqual(called("''.upper(|")["label"], "upper()")
+        # Declaring is not calling, and an unknown name has no signature.
+        self.assertIsNone(called("def neu(|")["label"])
+        self.assertIsNone(called("nirgends(|")["label"])
+
+    def test_likely_mistakes_are_warned_about_before_the_run(self):
+        source = "def hallo():\n    pass\nlist = [1]\nhallo\nx = 1\nx == 2\nprint(totl)\n"
+        self.assertEqual(
+            warned(source),
+            [
+                (3, analysis.HIDES_BUILTIN, "list"),
+                (4, analysis.NOT_CALLED, "hallo"),
+                (6, analysis.ONLY_COMPARES, None),
+                (7, analysis.NEVER_DEFINED, "totl"),
+            ],
+        )
+        self.assertEqual(warned("import turtle\nturtle.done\n"), [(2, analysis.NOT_CALLED, "turtle.done")])
+        self.assertEqual(warned("import random\n", "random.py"), [(1, analysis.SHADOWED, "random.py")])
+
+    def test_ordinary_programs_give_no_warnings(self):
+        for program in CORPUS:
+            with self.subTest(program=program.name):
+                self.assertEqual(warned(program.read_text(encoding="utf-8"), program.name), [])
+        fine = (
+            "from math import *\nprint(floor(pi))\n",
+            "def f():\n    global y\n    y = 1\nf()\nprint(y)\n",
+            "try:\n    pass\nexcept ValueError as e:\n    print(e)\n",
+            "match 1:\n    case [a, *b]:\n        print(a, b)\n    case {**c}:\n        print(c)\n",
+            "class A:\n    def format(self):\n        return __name__\n",
+            "print([i for i in range(3) if (n := i)], n)\n",
+            "def broken(:\n",
+        )
+        for source in fine:
+            with self.subTest(source=source):
+                self.assertEqual(warned(source), [])
+
+    def test_the_session_warns_before_the_output_and_answers_questions(self):
+        channel = execute("run", "print = 1\n")
+        kinds = [message["type"] for message in channel.messages]
+        self.assertLess(kinds.index("warnings"), kinds.index("finished"))
+        channel = ScriptedChannel()
+        session = Session(channel)
+        session.handle({"v": PROTOCOL_VERSION, "type": "complete", "id": 7, "source": "pri", "at": 3, "files": []})
+        session.handle({"v": PROTOCOL_VERSION, "type": "signature", "id": 8, "source": "len(", "paren": 3})
+        # A question that makes no sense gets an empty answer, not an error.
+        session.handle({"v": PROTOCOL_VERSION, "type": "complete", "id": 9, "source": None, "at": 3})
+        first, second, third = channel.messages
+        self.assertEqual((first["type"], first["id"], first["items"][0]["name"]), ("completions", 7, "print"))
+        self.assertEqual((second["type"], second["id"]), ("signature", 8))
+        self.assertTrue(second["label"].startswith("len("))
+        self.assertEqual((third["id"], third["items"]), (9, []))
+
 
 if __name__ == "__main__":
     unittest.main()

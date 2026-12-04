@@ -54,6 +54,13 @@ pub const NO_FILE: &str = "Python sees only the files that are open as tabs. Ope
 pub const RECURSION: &str = "A function keeps calling itself. It needs a case in which it stops.";
 pub const END_OF_INPUT: &str = "input() asked for a line, but the input had ended.";
 
+// What Python finds in a program before it runs (`python/thonny_rt/analysis.py`, which sends the
+// English text); `SHADOWED` is one of these too.
+pub const NEVER_DEFINED: &str = "{} is never given a value in this program. Check the spelling.";
+pub const ONLY_COMPARES: &str = "This line compares with == and then does nothing. To give a name a value, use =.";
+pub const NOT_CALLED: &str = "{} is named here but not called. To call it, add brackets: {}()";
+pub const HIDES_BUILTIN: &str = "{} is also the name of a built-in. After this line the built-in is hidden.";
+
 /// Every key, so that a test can check the translations.
 pub const KEYS: &[&str] = &[
     COLON,
@@ -88,6 +95,10 @@ pub const KEYS: &[&str] = &[
     NO_FILE,
     RECURSION,
     END_OF_INPUT,
+    NEVER_DEFINED,
+    ONLY_COMPARES,
+    NOT_CALLED,
+    HIDES_BUILTIN,
 ];
 
 /// The first text between single quotes after `prefix`.
@@ -279,6 +290,14 @@ mod tests {
         let message = "partially initialized module 'random' has no attribute 'randint'";
         assert_eq!(keys("AttributeError", message, &[("random.py", "")]), [(SHADOWED, Some("random.py".into()))]);
         assert_eq!(keys("AttributeError", message, &[]), [(ATTRIBUTE, None)]);
+    }
+
+    #[test]
+    fn python_sends_the_warnings_that_are_translated_here() {
+        let python = include_str!("../../../python/thonny_rt/analysis.py");
+        for key in [NEVER_DEFINED, ONLY_COMPARES, NOT_CALLED, HIDES_BUILTIN, SHADOWED] {
+            assert!(python.contains(&format!("\"{key}\"")), "{key}");
+        }
     }
 
     #[test]

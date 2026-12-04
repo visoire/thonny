@@ -24,11 +24,12 @@ Windows. Nothing here has been tried on a real iPad, Safari or Firefox.
 | Stepping into your own modules | done | |
 | A window per function call | done | one view at a time over the editor, chosen in a bar of calls; not movable windows |
 | Variables, call stack | done | |
-| Editor | partly | completion, call tips, folding, error line while typing |
+| Editor | partly | folding, error line while typing |
+| Completion and call tips | partly | only what can be told without running the program; not in the desktop app; not at the shell's prompt |
 | Several files, own modules, data files | partly | every file stays a tab; at most 100, other than text 5 MB each |
 | Find and replace, go to line | done | regular expressions, whole words |
 | Outline | done | folding, sorting |
-| Assistant | partly | warnings about the program before it runs, more kinds of errors |
+| Assistant | partly | few warnings before a run (nothing about types, unused names or a missing `return`), more kinds of errors |
 | `turtle` | partly | keyboard, mouse and timer events, `undo`, pictures, own shapes |
 | Plotter | done | scrolling back through older values |
 | Highlighting of matching names and local variables | partly | attributes; warnings for unclosed strings and brackets |
@@ -51,7 +52,7 @@ Priority: **A** = needed for a lesson, **B** = useful, **C** = rare or niche.
 | 0.1.0-alpha.x | Dependable basics | the known gaps below that are marked A in section 1 are closed |
 | 0.1.0 | First lesson-ready web version | a 45 minute lesson works on a real iPad and a school PC, offline after the first visit |
 | 0.3.0 | Depth and desktop | native app with CPython |
-| 0.5.0 | Everyday school use | MicroPython devices, packages, completion, teacher guide |
+| 0.5.0 | Everyday school use | MicroPython devices, packages, teacher guide |
 | 1.0.0 | Stable and accessible | accessibility audit, at least 95 % identical debugger steps to Thonny |
 
 ## 1. Next: reliability and proof (before more features)
@@ -88,7 +89,10 @@ Priority: **A** = needed for a lesson, **B** = useful, **C** = rare or niche.
 - **C** Minify the editor's modules (about 1.2 MB, 300 KB compressed) without adding Node to the
   build.
 - **C** Undo history of a file is lost when it is closed or the page is reloaded.
-- **B** Completion (`Ctrl+Space`) and call tips.
+- **B** Try completion and call tips on a real iPad with the on-screen keyboard.
+- **B** Completion at the shell's prompt, and in the desktop app.
+- **C** Completion knows a variable's type only from a literal or a few calls such as `str()`; not
+  from the user's own functions and classes.
 - **C** Cut, copy and paste in the Edit menu.
 - **C** Share as link holds one program: not several files, and no QR code.
 
@@ -109,7 +113,8 @@ Priority: **A** = needed for a lesson, **B** = useful, **C** = rare or niche.
 
 - **A** Have the Assistant's hints read by a teacher.
 - **C** Open a value from the shell's results in the object inspector.
-- **B** Warnings about the program before it runs.
+- **B** More warnings before a run (unused names, a missing `return`, wrong types), checked with
+  pupils' programs for false alarms.
 - **B** Compare debugger steps with Thonny 5.0.1 on more programs, also generators, decorators,
   `async` and your own modules (today: the ten programs in `tests/corpus`).
 - **C** Program tree, notes, TODO view.

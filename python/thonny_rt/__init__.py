@@ -19,7 +19,7 @@ import sys
 import traceback
 from pathlib import Path
 
-from . import turtle_graphics
+from . import analysis, turtle_graphics
 from .files import Workdir, name_in
 from .inspector import Inspector
 from .io import ChannelOutput, ChannelInput
@@ -78,6 +78,8 @@ class Session:
                     turtle_graphics.new_screen()
                     self._turtle = turtle_graphics.public_module()
                 _offer_turtle(self._turtle, message.get("files", []))
+        if kind in ("run", "debug"):
+            self._warn(message["source"], message["filename"], message.get("files", []))
         if kind == "run":
             self._run(message["source"], message["filename"])
         elif kind == "debug":
@@ -99,6 +101,10 @@ class Session:
             self._finish("ok")
         elif kind == "inspect":
             self._inspect(message, [self.namespace])
+        elif kind == "complete":
+            self._answer("completions", analysis.complete, message, "at", {"prefix": "", "items": []})
+        elif kind == "signature":
+            self._answer("signature", analysis.signature, message, "paren", {"label": None, "doc": ""})
         elif kind in ("debug_next", "debug_run", "debug_stop", "input", "eof", "interrupt"):
             # Answers to a program that has already ended.
             pass
@@ -126,6 +132,24 @@ class Session:
             self._finish("stopped")
             return False
         return True
+
+    def _answer(self, event, ask, message, place, nothing):
+        """Answers a question of the editor. Nothing that goes wrong there reaches the user."""
+        try:
+            answer = ask(message["source"], message[place], message.get("files", []), self.namespace)
+        except Exception:
+            answer = nothing
+        self.send(event, id=message.get("id", 0), **answer)
+        self._flush()  # importing a module of the library may print
+
+    def _warn(self, source, filename, files):
+        """Says what looks wrong before the program runs. It runs either way."""
+        try:
+            warnings = analysis.check(source, filename, files)
+        except Exception:
+            return
+        if warnings:
+            self.send("warnings", filename=filename, items=warnings)
 
     def _run(self, source, filename):
         sys.argv = [filename]

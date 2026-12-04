@@ -69,7 +69,7 @@ pub struct Layout {
 
 impl Layout {
     /// The visible panels. As in Thonny's simple mode, the stack only appears there while
-    /// debugging and the assistant only after an error.
+    /// debugging and the assistant only after an error or a warning, which `has_error` stands for.
     pub fn new(settings: &Settings, debugging: bool, has_error: bool, has_drawing: bool) -> Self {
         let simple = settings.mode == UiMode::Simple;
         let mut panels = vec![(PanelId::Editor, Region::Center), (PanelId::Shell, Region::Bottom)];

@@ -16,8 +16,8 @@ use serde::{Deserialize, Serialize};
 pub use command::{Breakpoints, Command, DebugMode, FastStep, SourceFile};
 pub use draw::{Draw, TurtleLook};
 pub use event::{
-    DebugState, Evaluation, Event, ExceptionInfo, Frame, Inspection, ObjectInfo, RunStatus, StepEvent, ValueInfo,
-    Variable,
+    Completion, DebugState, Evaluation, Event, ExceptionInfo, Frame, Inspection, ObjectInfo, RunStatus, StepEvent,
+    ValueInfo, Variable, Warning,
 };
 pub use range::TextRange;
 
@@ -108,6 +108,23 @@ mod tests {
             breakpoint: true,
         });
         assert_eq!(decode::<Event>(&encode(&event).unwrap()).unwrap(), event);
+    }
+
+    #[test]
+    fn questions_about_a_program_and_their_answers_are_read_as_python_writes_them() {
+        let command = Command::Complete { id: 3, source: "pri".into(), at: 3, files: Vec::new() };
+        assert_eq!(decode::<Command>(&encode(&command).unwrap()).unwrap(), command);
+        let command = Command::Signature { id: 4, source: "f(".into(), paren: 1, files: Vec::new() };
+        assert_eq!(decode::<Command>(&encode(&command).unwrap()).unwrap(), command);
+
+        let line = r#"{"v":5,"type":"completions","id":3,"prefix":"pri","items":[{"name":"print","kind":"function"}]}"#;
+        let items = vec![Completion { name: "print".into(), kind: "function".into() }];
+        assert_eq!(decode::<Event>(line).unwrap(), Event::Completions { id: 3, prefix: "pri".into(), items });
+        let line = r#"{"v":5,"type":"signature","id":4,"label":null,"doc":""}"#;
+        assert_eq!(decode::<Event>(line).unwrap(), Event::Signature { id: 4, label: None, doc: String::new() });
+        let line = r#"{"v":5,"type":"warnings","filename":"a.py","items":[{"line":2,"key":"{}","subject":null}]}"#;
+        let items = vec![Warning { line: 2, key: "{}".into(), subject: None }];
+        assert_eq!(decode::<Event>(line).unwrap(), Event::Warnings { filename: "a.py".into(), items });
     }
 
     #[test]

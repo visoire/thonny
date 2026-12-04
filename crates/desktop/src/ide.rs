@@ -6,7 +6,7 @@ use std::sync::Arc;
 
 use thonny_app::{RuntimeStatus, Settings, ShellLog, ShellStream, Status, tr};
 use thonny_debugger::{Breakpoints, Debugger, Effect, StepCommand};
-use thonny_protocol::{Command, DebugMode, DebugState, Event, ExceptionInfo, Variable};
+use thonny_protocol::{Command, DebugMode, DebugState, Event, ExceptionInfo, Variable, Warning};
 
 use crate::backend::{Backend, Interpreter, Message};
 use crate::documents::{Documents, Problem};
@@ -38,6 +38,8 @@ pub struct Ide {
     /// Of the program or entry that ran last.
     pub globals: Vec<Variable>,
     pub exception: Option<ExceptionInfo>,
+    /// What reading the last program that was run found, with the name of its file.
+    pub warnings: Option<(String, Vec<Warning>)>,
     /// What was typed at the prompt, oldest first.
     pub history: Vec<String>,
     debugger: Option<Debugger>,
@@ -65,6 +67,7 @@ impl Ide {
             waiting_input: false,
             globals: Vec::new(),
             exception: None,
+            warnings: None,
             history: Vec::new(),
             debugger: None,
             sources: BTreeMap::new(),
@@ -145,6 +148,7 @@ impl Ide {
         self.end_program();
         self.globals.clear();
         self.exception = None;
+        self.warnings = None;
         self.shell.push(ShellStream::System, "\n");
         self.report("Python was restarted.");
         self.start_python(false);
@@ -217,8 +221,14 @@ impl Ide {
                 self.documents.reload_unchanged();
             }
             Event::Error { message } => self.shell.push(ShellStream::System, &format!("{message}\n")),
-            // Not asked for: files are on disk, turtle opens its own window, no inspector yet.
-            Event::Files { .. } | Event::Draw { .. } | Event::Inspected(_) => {}
+            Event::Warnings { filename, items } => self.warnings = Some((filename, items)),
+            // Not asked for: files are on disk, turtle opens its own window, and there is no
+            // inspector, completion or call tip here yet.
+            Event::Files { .. }
+            | Event::Draw { .. }
+            | Event::Inspected(_)
+            | Event::Completions { .. }
+            | Event::Signature { .. } => {}
         }
     }
 
@@ -240,6 +250,7 @@ impl Ide {
         let source = self.documents.active().text.clone();
         self.folder = path.parent().map_or_else(|| PathBuf::from("."), Path::to_path_buf);
         self.exception = None;
+        self.warnings = None;
         self.globals.clear();
         let magic = match debug {
             None => "Run",

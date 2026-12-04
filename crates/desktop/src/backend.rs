@@ -17,6 +17,7 @@ const RUNTIME: &[(&str, &str)] = &[
     ("inspector.py", include_str!("../../../python/thonny_rt/inspector.py")),
     ("io.py", include_str!("../../../python/thonny_rt/io.py")),
     ("tracer.py", include_str!("../../../python/thonny_rt/tracer.py")),
+    ("analysis.py", include_str!("../../../python/thonny_rt/analysis.py")),
     ("turtle_graphics.py", include_str!("../../../python/thonny_rt/turtle_graphics.py")),
     ("values.py", include_str!("../../../python/thonny_rt/values.py")),
 ];

@@ -141,6 +141,8 @@ pub fn shortcuts(command: CommandId, platform: Platform) -> &'static [Chord] {
         (C::SaveAs, Mac | IPad) => const { &[meta_shift("s")] },
         (C::ToggleComment, Desktop) => const { &[alt("3"), ctrl("/")] },
         (C::ToggleComment, Mac | IPad) => const { &[meta("/")] },
+        (C::Complete, _) => const { &[ctrl("Space")] },
+        (C::CallTip, _) => const { &[ctrl_shift("Space")] },
         (C::IncreaseFont, Desktop) => const { &[ctrl("+")] },
         (C::IncreaseFont, Mac | IPad) => const { &[meta("+")] },
         (C::DecreaseFont, Desktop) => const { &[ctrl("-")] },
@@ -239,6 +241,17 @@ mod tests {
                 shortcuts(command, Platform::IPad).first().is_some_and(|chord| !chord.key.starts_with('F')),
                 "{command:?}"
             );
+        }
+    }
+
+    #[test]
+    fn the_space_bar_asks_for_completions() {
+        let space = Pressed { key: " ", code: "Space", ctrl: true, ..Pressed::default() };
+        for platform in PLATFORMS {
+            assert_eq!(command_for(&space, platform), Some(CommandId::Complete));
+            let shifted = Pressed { shift: true, ..space };
+            assert_eq!(command_for(&shifted, platform), Some(CommandId::CallTip));
+            assert_eq!(command_for(&Pressed { ctrl: false, ..space }, platform), None);
         }
     }
 

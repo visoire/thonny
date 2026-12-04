@@ -155,6 +155,24 @@ pub struct Inspection {
     pub heap: Option<Vec<ValueInfo>>,
 }
 
+/// One name that could be typed at the caret.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Completion {
+    pub name: String,
+    /// `variable`, `function`, `class`, `namespace` (a module), `keyword`, `method` or `property`.
+    pub kind: String,
+}
+
+/// Something in a program that is probably a mistake, found by reading it.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Warning {
+    pub line: u32,
+    /// The English text, which the IDE translates; `{}` stands for the subject.
+    pub key: String,
+    #[serde(default)]
+    pub subject: Option<String>,
+}
+
 /// From the runtime to the IDE core.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
@@ -190,6 +208,27 @@ pub enum Event {
         globals: Vec<Variable>,
     },
     Inspected(Inspection),
+    /// The reply to [`crate::Command::Complete`].
+    Completions {
+        id: u32,
+        /// What is already typed of the name, which a chosen completion replaces.
+        prefix: String,
+        items: Vec<Completion>,
+    },
+    /// The reply to [`crate::Command::Signature`].
+    Signature {
+        id: u32,
+        /// Such as `range(start, stop)`; `None` when nothing is known about the call.
+        label: Option<String>,
+        /// The first paragraph of the documentation.
+        doc: String,
+    },
+    /// Sent before a program runs, when reading it found something. A syntax error is not among
+    /// these: running the program reports it.
+    Warnings {
+        filename: String,
+        items: Vec<Warning>,
+    },
     /// The runtime could not do what was asked. Not an error in the user's program.
     Error {
         message: String,

@@ -1638,6 +1638,76 @@ button.value-link {
     margin-bottom: 6px;
 }
 
+.warning-report {
+    padding: 0 12px;
+}
+
+.warning-report h3 {
+    margin: 8px 0 4px;
+    font-size: 1em;
+    color: var(--status-warn-fg);
+}
+
+.warning-report .hints {
+    padding-left: 0;
+    list-style: none;
+    overflow-wrap: anywhere;
+}
+
+/* ---- completions and call tips ---- */
+
+/* CodeMirror's own list is light only; these follow the theme. */
+.editor .cm-tooltip.cm-tooltip-autocomplete {
+    background: var(--surface-raised);
+    border: 1px solid var(--line-control-edge);
+    border-radius: var(--radius-control);
+    box-shadow: 0 2px 8px #00000040;
+    color: var(--text-normal);
+}
+
+.editor .cm-tooltip.cm-tooltip-autocomplete > ul {
+    font-family: var(--font-code);
+}
+
+.editor .cm-tooltip.cm-tooltip-autocomplete > ul > li {
+    padding: 2px 10px;
+}
+
+/* Marked by a bar too, not by colour alone. */
+.editor .cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected] {
+    background: var(--state-selected);
+    color: var(--text-normal);
+    box-shadow: inset 3px 0 0 var(--accent-strong);
+}
+
+@media (pointer: coarse) {
+    .editor .cm-tooltip.cm-tooltip-autocomplete > ul > li {
+        display: flex;
+        align-items: center;
+        min-height: 36px;
+    }
+}
+
+.editor .cm-tooltip.call-tip {
+    max-width: min(36rem, 90vw);
+    padding: 4px 8px;
+    background: var(--surface-raised);
+    border: 1px solid var(--line-control-edge);
+    border-radius: var(--radius-control);
+    box-shadow: 0 2px 8px #00000040;
+    color: var(--text-normal);
+    overflow-wrap: anywhere;
+}
+
+.call-tip code {
+    font-family: var(--font-code);
+}
+
+.call-tip .call-doc {
+    color: var(--text-muted);
+    font-size: 0.86em;
+}
+
 /* ---- outline ---- */
 
 .outline {

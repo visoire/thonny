@@ -3,8 +3,8 @@
 
 use leptos::prelude::*;
 use thonny_app::RuntimeStatus;
-use thonny_app::editing;
 use thonny_app::highlight::TokenKind;
+use thonny_app::{complete, editing};
 use wasm_bindgen::JsCast;
 use wasm_bindgen::closure::Closure;
 use wasm_bindgen::prelude::wasm_bindgen;
@@ -25,6 +25,7 @@ extern "C" {
         gutter: &js_sys::Function,
         focused: &js_sys::Function,
         moved: &js_sys::Function,
+        completions: &js_sys::Function,
     ) -> CodeEditor;
 
     #[wasm_bindgen(method)]
@@ -78,6 +79,12 @@ extern "C" {
     pub fn names(this: &CodeEditor, spans: &[u32]);
     #[wasm_bindgen(method, js_name = "box")]
     pub fn show_box(this: &CodeEditor, pos: u32, content: Option<web_sys::Element>);
+    /// The call tip above the line of `pos`.
+    #[wasm_bindgen(method)]
+    pub fn tip(this: &CodeEditor, pos: u32, content: Option<web_sys::Element>);
+    /// Opens the list of completions, which asks the `completions` callback.
+    #[wasm_bindgen(method)]
+    pub fn suggest(this: &CodeEditor);
 }
 
 /// The CSS classes of the colour kinds, in the order of `TokenKind`.
@@ -113,13 +120,24 @@ pub fn create(ide: Ide) -> CodeEditor {
     // Nothing reactive may be made here: it would belong to the file on screen and go with it.
     let tab_leaves = ide.tab_leaves;
     let changed = Closure::<dyn Fn(String)>::new(move |text: String| {
+        let begins_argument = ide.code.with_untracked(|before| {
+            let (removed, added) = editing::difference(before, &text);
+            removed.is_empty() && complete::begins_argument(added)
+        });
+        if begins_argument {
+            ide.help.tip_wanted.set_value(true);
+        }
         ide.set_code(text);
         ide.exception.set(None);
+        ide.warnings.set(None);
         // The marked place has moved.
         ide.search.current.set(None);
     });
     let pressed = Closure::<dyn Fn(String)>::new(move |key: String| match key.as_str() {
-        "Escape" => tab_leaves.set_value(true),
+        "Escape" => {
+            ide.hide_call_tip();
+            tab_leaves.set_value(true);
+        }
         "Shift" | "Tab" => {}
         _ => tab_leaves.set_value(false),
     });
@@ -137,13 +155,16 @@ pub fn create(ide: Ide) -> CodeEditor {
         if name == "Shift-Tab" {
             ide.edit(editing::dedent);
         } else {
-            ide.edit(editing::indent);
+            ide.tab_in_editor();
         }
         true
     });
     let gutter = Closure::<dyn Fn(u32)>::new(move |line| ide.toggle_breakpoint(line));
     let focused = Closure::<dyn Fn()>::new(move || ide.focus.set(Focus::Editor));
     let moved = Closure::<dyn Fn(u32)>::new(move |caret| ide.caret.set(caret));
+    let completions = Closure::<dyn Fn(u32) -> wasm_bindgen::JsValue>::new(move |caret| {
+        ide.editor_made().map_or(wasm_bindgen::JsValue::NULL, |editor| ide.completions_at(&editor, caret))
+    });
     create_editor(
         &classes,
         &function(changed),
@@ -152,5 +173,6 @@ pub fn create(ide: Ide) -> CodeEditor {
         &function(gutter),
         &function(focused),
         &function(moved),
+        &function(completions),
     )
 }
