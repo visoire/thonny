@@ -11,6 +11,7 @@ publish.workspace = true
 [dependencies]
 serde = { workspace = true }
 serde_json = { workspace = true }
+miniz_oxide = { workspace = true }
 thonny-debugger = { workspace = true }
 thonny-protocol = { workspace = true }
 

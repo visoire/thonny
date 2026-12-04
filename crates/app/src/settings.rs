@@ -38,6 +38,7 @@ pub struct Settings {
     pub show_stack: bool,
     pub show_assistant: bool,
     pub show_outline: bool,
+    pub show_files: bool,
     /// Heap mode: the variables show ids and the heap view the values behind them.
     pub show_heap: bool,
     pub show_inspector: bool,
@@ -64,6 +65,7 @@ impl Default for Settings {
             show_assistant: true,
             // As in Thonny, the outline is opened when wanted.
             show_outline: false,
+            show_files: false,
             show_heap: false,
             show_inspector: false,
             show_plotter: false,
@@ -110,6 +112,7 @@ impl Settings {
             C::ToggleStack => Some(self.show_stack),
             C::ToggleAssistant => Some(self.show_assistant),
             C::ToggleOutline => Some(self.show_outline),
+            C::ToggleFiles => Some(self.show_files),
             C::ToggleHeap => Some(self.show_heap),
             C::ToggleInspector => Some(self.show_inspector),
             C::TogglePlotter => Some(self.show_plotter),
@@ -129,6 +132,7 @@ impl Settings {
             C::ToggleStack => self.show_stack = !self.show_stack,
             C::ToggleAssistant => self.show_assistant = !self.show_assistant,
             C::ToggleOutline => self.show_outline = !self.show_outline,
+            C::ToggleFiles => self.show_files = !self.show_files,
             C::ToggleHeap => self.show_heap = !self.show_heap,
             C::ToggleInspector => self.show_inspector = !self.show_inspector,
             C::TogglePlotter => self.show_plotter = !self.show_plotter,

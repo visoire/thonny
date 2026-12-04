@@ -37,6 +37,7 @@ import sys
 from importlib.machinery import PathFinder, SourceFileLoader
 from importlib.util import decode_source
 
+from .files import name_in
 from .values import export_value, export_variables
 
 BEFORE_STATEMENT = "_thonny_hidden_before_stmt"
@@ -88,11 +89,10 @@ class _SteppingFinder:
         self._folder = folder
 
     def find_spec(self, fullname, path=None, target=None):
-        if path is not None:  # inside a package, and the IDE has no folders
-            return None
-        spec = PathFinder.find_spec(fullname)
+        # ``path`` is that of the package around a module in a folder.
+        spec = PathFinder.find_spec(fullname, path)
         origin = spec.origin if spec is not None else None
-        if not origin or not origin.endswith(".py") or os.path.dirname(origin) != self._folder:
+        if not origin or not origin.endswith(".py") or name_in(origin, self._folder) is None:
             return None
         spec.loader = _SteppingLoader(fullname, origin, self._tracer)
         return spec
@@ -161,7 +161,7 @@ class NiceTracer:
     def compile_module(self, source, path):
         """The code of one of the user's modules, ready to be stepped through."""
         code = compile(self.prepare(source, path), path, "exec", dont_inherit=True)
-        self._names[path] = os.path.basename(path)
+        self._names[path] = name_in(path, self._folder) or os.path.basename(path)
         return code
 
     def prepare(self, source, filename):
@@ -546,9 +546,11 @@ class FastTracer:
         """The IDE's name of the file of ``code``, or ``None`` if it is not one of the user's."""
         path = code.co_filename
         name = self._names.get(path)
-        if name is None and self._folder and path.endswith(".py") and os.path.dirname(path) == self._folder:
-            name = self._names[path] = os.path.basename(path)
-            linecache.checkcache(path)
+        if name is None and path.endswith(".py"):
+            name = name_in(path, self._folder)
+            if name is not None:
+                self._names[path] = name
+                linecache.checkcache(path)
         return name
 
     def _is_interesting(self, frame):

@@ -41,15 +41,16 @@
 - Fehlerstellen in der Shell anklickbar, sehr lange Ausgabezeilen gefaltet, Teiler zwischen Editor, Shell und Seitenbereichen (nur breite Fenster).
 - Eigene Dialoge statt `prompt`/`confirm`, Speichern erst kurz nach dem Tippen, mehr Zeichen in der Symbolleiste, Home-Bildschirm-Hinweis auf iPad/iPhone; Binärdateien und Ordner bleiben bis zum Neustart von Python.
 - In Chromium unter Windows ausprobiert (Maus und Tastatur, Release-Build auch ohne Server); **nicht** mit dem Finger auf einem echten Gerät.
+- Ordner (`/` im Namen), Binärdateien (OPFS, sonst IndexedDB), ZIP öffnen, Files-Panel (Baum der offenen Dateien) und Einstellungsdialog. Texte liegen weiter in `localStorage`, weil nur das beim Schließen der Seite noch geschrieben werden kann. Eigener ZIP-Leser, Entpacken mit `miniz_oxide`. Protokoll Version 5.
 - Erste native Desktop-App (`crates/desktop`, Feature `gui`): Fenster auf craft-ui/egui, CPython des Rechners als Unterprozess (`thonny_rt` über stdin/stdout). Nur unter Windows im Fenster geprüft; ohne Installer, Heap, Object inspector, Plotter, Ansicht je Aufruf und Umbenennen.
 - Browser-Tests (`e2e/`, Playwright für Python) in Chromium, Firefox und WebKit, auch in der CI vor der Veröffentlichung (CI-Lauf selbst noch nicht erprobt). Geräte-Checkliste: [`spikes/S1-S4-geraete.md`](spikes/S1-S4-geraete.md).
 
 **Wichtigste Lücken gegenüber Thonny:**
 - Vervollständigung, Aufruf-Hinweise (Call tips).
-- Program tree, Files-Ansicht, Notes/TODO.
+- Program tree, Notes/TODO.
 - `turtle`-Ereignisse (Tasten, Maus, Timer), `undo`, Bilder, eigene Formen.
 - Pakete (`micropip`), `matplotlib`, MicroPython-Geräte.
-- Ordner und Binärdateien, ZIP-Import, Einstellungsdialog.
+- Dateiansicht nur für offene Dateien; Einstellungsdialog ohne Tabbreite, Zeilenumbruch und Wahl des Interpreters.
 
 Vollständige Gegenüberstellung: Tabelle „Compared with Thonny 5.0.1“ in [`ROADMAP.md`](../ROADMAP.md).
 
@@ -57,7 +58,7 @@ Vollständige Gegenüberstellung: Tabelle „Compared with Thonny 5.0.1“ in [`
 - CodeMirror wird nicht mit esbuild gebündelt, sondern als einzelne, nicht minifizierte ESM-Module ausgeliefert (ca. 1,2 MB, komprimiert ca. 300 KB).
 - Statt `coi-serviceworker` eine eigene, unabhängige Implementierung in `web/sw.js` (Technik wie dort).
 - Die Crates `assist`, `analysis`, `plotter`, `project`, `i18n`, `device`, `instrument`, `runtime-*` und `xtask` gibt es noch nicht; Fehlerhinweise, Gliederung, Dateien und Übersetzungen liegen als Module in `app`.
-- Dateien liegen im Browser-Speicher (`localStorage`), noch nicht in OPFS.
+- Texte liegen in `localStorage`, nur Dateien, die kein Text sind, in OPFS (Ersatz: IndexedDB).
 - Stopp beendet bei einem rechnenden Programm außerhalb des Debuggers weiterhin den Worker; beim Debuggen und bei `input()` endet nur das Programm (`debug_stop`, dann `reset`). „Unterbrechen“ wirkt nicht während des Debuggens.
 - Die Pages-Veröffentlichung ist ein Job in `ci.yml` bei Push auf `main`, kein eigenes `pages.yml` nur für Tags.
 - Offline-Start: in Chromium geprüft (Release-Build; alle Dateien werden nach dem Laden von Python gespeichert), nicht auf iPad; wird noch nicht versprochen.

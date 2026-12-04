@@ -12,6 +12,16 @@ not of Thonny Desktop. The reference for behaviour is Thonny 5.0.1.
 Not tried on a real iPad, Safari or Firefox. The desktop app was run on Windows only.
 
 ### Added
+- Folders: a file name may hold `/` (`data/values.csv`), Python finds and writes files in them and
+  imports from them, and both debuggers step into their modules.
+- Files that are not text can be opened, are kept in the browser (its file system, or its database
+  where that cannot be written), read and written by programs, and downloaded. Up to 5 MB each and
+  20 MB together.
+- Opening a ZIP unpacks it, with its folders; it asks before replacing work. Encrypted archives are
+  refused.
+- View → Files: a tree of the files with buttons to add, rename, download and delete.
+- Tools → Options, also a button at the top: language, mode, theme, code font size and which panels
+  are shown.
 - A first desktop app (`cargo run -p thonny-desktop --features gui`), run by the computer's own
   Python 3.10 or newer: editor with tabs, highlighting, breakpoints, find and replace; shell with
   `input()` and history; both debuggers with step back; variables, outline, stack and assistant;
@@ -59,6 +69,10 @@ Not tried on a real iPad, Safari or Firefox. The desktop app was run on Windows 
   hosting guide (`HOSTING.md`) and the licences. Not yet tried on a real Apache server.
 
 ### Changed
+- Up to 100 files can be open (before: 50). Files a program writes that are not text are now taken
+  over and kept, instead of lasting until Python restarts.
+- The messages between interface and Python are version 5: files may be in folders and may carry
+  bytes.
 - The licence texts of Pyodide and CPython lie in `licenses/`; publishing no longer downloads them.
 - Names, line numbers and "are you sure?" are asked in a dialog of the app instead of the browser's
   boxes. In a question that would lose work, Enter means "Cancel".
@@ -81,7 +95,7 @@ Not tried on a real iPad, Safari or Firefox. The desktop app was run on Windows 
   `a[1:3]` show their value, a generator that goes on no longer shows the expression it stopped at,
   and stepping over a decorated function starts at its first decorator.
 - Binary files, large files and folders that a program made are no longer deleted by the next
-  command. They stay until Python restarts, and are still not saved.
+  command. What the editor cannot keep (too large or too many) stays until Python restarts.
 - The Outline panel made typing very slow in long programs: it counted the lines from the start of
   the file again for every class and function.
 

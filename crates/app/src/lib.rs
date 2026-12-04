@@ -29,4 +29,4 @@ pub use keymap::{Chord, Platform, command_for, shortcuts};
 pub use layout::{Layout, LayoutClass, PanelId, Region};
 pub use settings::{Settings, Theme, UiMode};
 pub use shell_log::{ShellChunk, ShellLog, ShellStream};
-pub use workspace::{FileError, OpenFile, Taken, Workspace};
+pub use workspace::{Content, FileError, OpenFile, Taken, Workspace};

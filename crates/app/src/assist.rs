@@ -259,8 +259,7 @@ mod tests {
     use super::*;
 
     fn keys(type_name: &str, message: &str, files: &[(&str, &str)]) -> Vec<(&'static str, Option<String>)> {
-        let files: Vec<_> =
-            files.iter().map(|(name, text)| SourceFile { name: (*name).into(), text: (*text).into() }).collect();
+        let files: Vec<_> = files.iter().map(|(name, text)| SourceFile::text(*name, *text)).collect();
         explain(type_name, message, &files).into_iter().map(|hint| (hint.key, hint.subject)).collect()
     }
 

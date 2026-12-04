@@ -28,6 +28,7 @@ licences: [Pyodide](https://github.com/pyodide/pyodide/blob/0.29.5/LICENSE),
 
 | Crate | Version | Licence |
 | --- | --- | --- |
+| [adler2](https://github.com/oyvindln/adler2) | 2.0.1 | 0BSD OR MIT OR Apache-2.0 |
 | [aho-corasick](https://github.com/BurntSushi/aho-corasick) | 1.1.5 | Unlicense OR MIT |
 | [any_spawner](https://github.com/leptos-rs/leptos) | 0.3.0 | MIT |
 | [anyhow](https://github.com/dtolnay/anyhow) | 1.0.105 | MIT OR Apache-2.0 |
@@ -110,6 +111,7 @@ licences: [Pyodide](https://github.com/pyodide/pyodide/blob/0.29.5/LICENSE),
 | [manyhow](https://github.com/ModProg/manyhow) | 0.14.1 | MIT OR Apache-2.0 |
 | [manyhow-macros](https://github.com/ModProg/manyhow) | 0.14.1 | MIT OR Apache-2.0 |
 | [memchr](https://github.com/BurntSushi/memchr) | 2.8.3 | Unlicense OR MIT |
+| [miniz_oxide](https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide) | 0.8.9 | MIT OR Zlib OR Apache-2.0 |
 | [next_tuple](https://github.com/leptos-rs/leptos) | 0.1.0 | MIT |
 | [oco_ref](https://github.com/leptos-rs/leptos) | 0.2.1 | MIT |
 | [or_poisoned](https://github.com/leptos-rs/leptos) | 0.1.0 | MIT |

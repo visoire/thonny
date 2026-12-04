@@ -499,7 +499,7 @@ button:disabled {
         width: 100%;
     }
 
-    /* Tight enough for the five menus to share one line on a phone; long words still wrap. */
+    /* Tight enough for the menus to share one line on a phone; long words still wrap. */
     .menubar .menu-button {
         padding: 0 6px;
     }
@@ -1732,6 +1732,177 @@ button.value-link {
 }
 
 .about-close {
+    padding: 0 18px;
+}
+
+/* ---- the options dialog ---- */
+
+.options {
+    width: min(30rem, calc(100vw - 24px));
+    max-height: min(44rem, calc(var(--visible-height, 100dvh) - 24px));
+    padding: 16px 20px;
+    color: var(--text-normal);
+    background: var(--surface-raised);
+    border: 1px solid var(--line-control-edge);
+    border-radius: var(--radius-control);
+    line-height: 1.45;
+}
+
+.options::backdrop {
+    background: rgb(0 0 0 / 45%);
+}
+
+.options h2 {
+    margin: 0 0 8px;
+    font-size: 1.2em;
+}
+
+.options .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin: 8px 0;
+}
+
+.options .row button {
+    min-width: var(--control-height);
+}
+
+.options output {
+    min-width: 2ch;
+    text-align: center;
+}
+
+.options select {
+    min-height: var(--control-height);
+    font: inherit;
+    color: var(--text-normal);
+    background: var(--surface-sunken);
+    border: 1px solid var(--line-control-edge);
+    border-radius: var(--radius-control);
+}
+
+.options fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 18px;
+    margin: 8px 0;
+    padding: 4px 10px 8px;
+    border: 1px solid var(--line-divider);
+    border-radius: var(--radius-control);
+}
+
+.options fieldset label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: var(--control-height);
+}
+
+.options .switches {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+}
+
+.options form {
+    position: sticky;
+    bottom: -16px;
+    margin: 12px -20px -16px;
+    padding: 10px 20px;
+    text-align: right;
+    background: var(--surface-raised);
+}
+
+.options-close {
+    padding: 0 18px;
+}
+
+/* ---- the files panel and files that are not text ---- */
+
+/* A tree with its buttons needs more room than the panels beside it. */
+.right-column .panel-files {
+    flex: 2.5;
+}
+
+.files-panel {
+    padding: 8px;
+}
+
+.files-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-bottom: 8px;
+}
+
+.files-actions button {
+    padding: 0 8px;
+    font-size: 0.9em;
+}
+
+.tree {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tree .tree {
+    padding-left: 12px;
+    border-left: 1px solid var(--line-divider);
+}
+
+.folder-name {
+    display: block;
+    padding: 4px 6px;
+    color: var(--text-muted);
+    overflow-wrap: anywhere;
+}
+
+.tree-file {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    align-items: center;
+    padding: 0 6px;
+    text-align: left;
+    background: transparent;
+    border-color: transparent;
+    overflow-wrap: anywhere;
+}
+
+/* Marked by weight and a bar too, not by colour alone. */
+.tree-file[aria-current="true"] {
+    font-weight: 600;
+    background: var(--state-selected);
+    box-shadow: inset 3px 0 0 var(--accent-strong);
+}
+
+.tree-file .size {
+    flex: none;
+    font-weight: normal;
+    color: var(--text-muted);
+}
+
+.files-panel .hint {
+    color: var(--text-muted);
+    font-size: 0.9em;
+}
+
+.binary-file {
+    flex: 1;
+    overflow: auto;
+    padding: 16px;
+    background: var(--surface-sunken);
+}
+
+.binary-name {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.binary-file button {
     padding: 0 18px;
 }
 

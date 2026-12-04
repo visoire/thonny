@@ -1,6 +1,7 @@
 //! The browser shell. It draws what `thonny-app` and `thonny-debugger` decide, and carries
 //! protocol messages to the Pyodide worker.
 
+mod blobs;
 mod browser;
 mod codemirror;
 mod ide;

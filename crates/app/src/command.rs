@@ -20,6 +20,8 @@ pub struct Status {
     /// The debugger shows a state and is not waiting for the program.
     pub can_step: bool,
     pub can_step_back: bool,
+    /// The file on screen is not text: there is nothing to edit or run.
+    pub binary_file: bool,
 }
 
 macro_rules! commands {
@@ -90,6 +92,7 @@ commands! {
     ToggleVariables => ("view_variables", "Variables", "Variables", true),
     ToggleStack => ("view_stack", "Stack", "Stack", true),
     ToggleOutline => ("view_outline", "Outline", "Outline", true),
+    ToggleFiles => ("view_files", "Files", "Files", true),
     ToggleAssistant => ("view_assistant", "Assistant", "Assistant", true),
     ToggleHeap => ("view_heap", "Heap", "Heap", true),
     ToggleInspector => ("view_inspector", "Object inspector", "Inspector", true),
@@ -101,6 +104,7 @@ commands! {
     CycleTheme => ("cycle_theme", "Change theme", "Theme", true),
     IncreaseFont => ("increase_font", "Increase font size", "Larger", true),
     DecreaseFont => ("decrease_font", "Decrease font size", "Smaller", true),
+    Options => ("options", "Options…", "Options", true),
     About => ("about", "About Thonny Web", "About", true),
 }
 
@@ -111,7 +115,7 @@ impl CommandId {
 
     pub fn is_enabled(self, status: Status) -> bool {
         use RuntimeStatus::{Debugging, Idle, Running};
-        if !self.is_implemented() {
+        if !self.is_implemented() || (status.binary_file && self.needs_text()) {
             return false;
         }
         match self {
@@ -132,6 +136,27 @@ impl CommandId {
             _ => true,
         }
     }
+
+    /// Whether the command works on the program text on screen.
+    fn needs_text(self) -> bool {
+        matches!(
+            self,
+            Self::Run
+                | Self::DebugNicer
+                | Self::DebugFaster
+                | Self::RunToCursor
+                | Self::ShareLink
+                | Self::ToggleBreakpoint
+                | Self::ToggleComment
+                | Self::Indent
+                | Self::Dedent
+                | Self::Undo
+                | Self::Redo
+                | Self::SelectAll
+                | Self::Find
+                | Self::GoToLine
+        )
+    }
 }
 
 #[cfg(test)]
@@ -151,7 +176,7 @@ mod tests {
     #[test]
     fn running_a_program_and_stepping_exclude_each_other() {
         let idle = Status { runtime: RuntimeStatus::Idle, ..Status::default() };
-        let debugging = Status { runtime: RuntimeStatus::Debugging, can_step: true, can_step_back: false };
+        let debugging = Status { runtime: RuntimeStatus::Debugging, can_step: true, ..Status::default() };
         for command in [CommandId::Run, CommandId::DebugNicer, CommandId::DebugFaster] {
             assert!(command.is_enabled(idle) && !command.is_enabled(debugging), "{command:?}");
         }
@@ -163,8 +188,19 @@ mod tests {
     }
 
     #[test]
+    fn a_file_that_is_not_text_is_not_run_or_edited() {
+        let status = Status { runtime: RuntimeStatus::Idle, binary_file: true, ..Status::default() };
+        for command in [CommandId::Run, CommandId::DebugNicer, CommandId::ShareLink, CommandId::ToggleComment] {
+            assert!(!command.is_enabled(status), "{command:?}");
+        }
+        for command in [CommandId::SaveFile, CommandId::RenameFile, CommandId::CloseFile, CommandId::OpenFile] {
+            assert!(command.is_enabled(status), "{command:?}");
+        }
+    }
+
+    #[test]
     fn unimplemented_commands_are_never_enabled() {
-        let status = Status { runtime: RuntimeStatus::Idle, can_step: true, can_step_back: true };
+        let status = Status { runtime: RuntimeStatus::Idle, can_step: true, can_step_back: true, ..Status::default() };
         for command in CommandId::ALL.iter().filter(|command| !command.is_implemented()) {
             assert!(!command.is_enabled(status), "{command:?}");
         }

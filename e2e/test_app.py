@@ -11,11 +11,13 @@ E2E_SHOTS     a folder for screenshots of the sizes tried
 """
 
 import functools
+import io
 import json
 import os
 import sys
 import threading
 import unittest
+import zipfile
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -210,7 +212,7 @@ class Running(AppTest):
     def test_the_shell_still_has_a_binary_file_the_program_wrote(self):
         self.program("with open('picture.bin', 'wb') as file:\n    file.write(bytes([255, 0]))")
         self.tool("run").click()
-        expect(self.shell).to_contain_text("Not kept")
+        expect(self.shell).to_contain_text("The program wrote: picture.bin")
         expect(self.status).to_have_text("Ready")
         field = self.page.locator(".shell-line textarea")
         for _ in range(2):
@@ -218,7 +220,13 @@ class Running(AppTest):
             field.press("Enter")
         expect(self.shell.get_by_text("[255, 0]")).to_have_count(2)
         # Said after the run, not again after each entry.
-        expect(self.shell.get_by_text("Not kept")).to_have_count(1)
+        expect(self.shell.get_by_text("The program wrote")).to_have_count(1)
+
+    def test_a_file_that_is_too_large_to_keep_is_named(self):
+        self.program("with open('gross.bin', 'wb') as file:\n    file.write(bytes(6_000_000))")
+        self.tool("run").click()
+        expect(self.shell).to_contain_text("Not kept")
+        expect(self.shell).to_contain_text("gross.bin")
 
 
 class Shell(AppTest):
@@ -716,6 +724,126 @@ class Sharing(AppTest):
         expect(self.editor).to_have_text("print('ge' + 'teilt')")
         self.page.locator(".file-name", has_text="main.py").first.click()
         expect(self.editor).to_have_text("mine = 1")
+
+
+def zipped(files):
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
+        for name, data in files.items():
+            archive.writestr(name, data)
+    return buffer.getvalue()
+
+
+class Folders(AppTest):
+    def pick(self, name, data):
+        self.page.locator("input[type=file]").set_input_files(
+            {"name": name, "mimeType": "application/octet-stream", "buffer": data}
+        )
+
+    def tab(self, name):
+        return self.page.locator(".file-tabs").get_by_role("button", name=name, exact=True)
+
+    def test_a_file_that_is_not_text_is_kept_over_a_reload_and_read_by_python(self):
+        self.pick("werte.bin", bytes([1, 0, 255]))
+        binary = self.page.locator(".binary-file")
+        expect(binary).to_contain_text("3 bytes")
+        expect(self.tool("run")).to_be_disabled()
+        self.page.wait_for_timeout(1000)
+        if BROWSER == "chromium":
+            # In the origin private file system, not as text in localStorage.
+            kept = self.page.evaluate(
+                "async () => { const root = await navigator.storage.getDirectory();"
+                " const folder = await root.getDirectoryHandle('thonny-blobs'); let count = 0;"
+                " for await (const name of folder.keys()) count++; return count; }"
+            )
+            self.assertEqual(kept, 1)
+        self.page.reload()
+        self.ready()
+        expect(binary).to_contain_text("This file is not text")
+        with self.page.expect_download() as download:
+            binary.get_by_role("button", name="Download").click()
+        self.assertEqual(Path(download.value.path()).read_bytes(), bytes([1, 0, 255]))
+        self.tool("new").click()
+        self.program("print(list(open('werte.bin', 'rb').read()))")
+        self.tool("run").click()
+        expect(self.shell).to_contain_text("[1, 0, 255]")
+
+    def test_a_large_file_that_is_not_text_is_still_there_after_a_reload(self):
+        # Larger than localStorage takes: it needs the file system or the database of the browser.
+        self.pick("big.bin", bytes([0, 7]) * 2_000_000)
+        binary = self.page.locator(".binary-file")
+        expect(binary).to_contain_text("4000000 bytes")
+        self.page.wait_for_timeout(2000)
+        self.page.reload()
+        self.ready()
+        expect(binary).to_contain_text("This file is not text")
+
+    def test_a_zip_brings_folders_which_python_imports_from_and_download_keeps(self):
+        files = {
+            "paket/modul.py": "def gruss():\n    return 'aus dem Paket'\n",
+            "daten/werte.csv": "7;8;9\n",
+            "start.py": "from paket import modul\nprint(modul.gruss())\nprint(open('daten/werte.csv').read())\n"
+            "import os\nos.makedirs('aus', exist_ok=True)\nopen('aus/roh.dat', 'wb').write(bytes([0, 1]))\n",
+        }
+        self.pick("projekt.zip", zipped(files))
+        # The first program of the archive is shown.
+        expect(self.editor).to_contain_text("from paket import modul")
+        self.menu("View", "Files")
+        panel = self.page.locator(".panel-files")
+        expect(panel.locator(".folder-name")).to_have_text(["daten/", "paket/"])
+        self.tool("run").click()
+        expect(self.shell).to_contain_text("aus dem Paket")
+        expect(self.shell).to_contain_text("7;8;9")
+        expect(self.tab("aus/roh.dat")).to_be_visible()
+        expect(panel.locator(".folder-name")).to_have_text(["aus/", "daten/", "paket/"])
+        expect(self.status).to_have_text("Ready")
+        panel.locator(".tree-file", has_text="modul.py").click()
+        expect(self.editor).to_contain_text("def gruss")
+        with self.page.expect_download() as download:
+            panel.get_by_role("button", name="Download all files (ZIP)").click()
+        with zipfile.ZipFile(download.value.path()) as archive:
+            self.assertEqual(archive.read("daten/werte.csv"), b"7;8;9\n")
+            self.assertEqual(archive.read("aus/roh.dat"), bytes([0, 1]))
+            self.assertIn("paket/modul.py", archive.namelist())
+
+    def test_a_broken_zip_is_refused_with_words(self):
+        self.pick("kaputt.zip", b"not a zip at all, only some text")
+        expect(self.shell).to_contain_text("kaputt.zip: This ZIP file is damaged")
+
+
+class Options(AppTest):
+    def test_the_dialog_changes_settings_which_stay(self):
+        self.page.get_by_role("button", name="Options…").click()
+        dialog = self.page.locator("dialog.options")
+        expect(dialog).to_be_visible()
+        dialog.get_by_label("Files").check()
+        expect(self.page.locator(".panel-files")).to_be_visible()
+        dialog.locator("select").select_option("de")
+        expect(dialog.locator("h2")).to_have_text("Einstellungen")
+        # No program runs behind the dialog.
+        self.page.keyboard.press("F5")
+        self.page.keyboard.press("Escape")
+        expect(dialog).to_be_hidden()
+        expect(self.shell).not_to_contain_text("%Run")
+        self.page.reload()
+        self.page.wait_for_function(
+            "() => document.querySelector('.statusbar [role=status]')?.textContent === 'Bereit'", timeout=LOAD_MS
+        )
+        expect(self.page.locator(".panel-files")).to_be_visible()
+
+    def test_it_fits_a_phone_and_the_page_does_not_scroll_sideways(self):
+        self.page.set_viewport_size({"width": 375, "height": 667})
+        self.page.get_by_role("button", name="Options…").click()
+        dialog = self.page.locator("dialog.options")
+        expect(dialog.get_by_role("button", name="Close")).to_be_in_viewport()
+        box = dialog.bounding_box()
+        self.assertLessEqual(box["x"] + box["width"], 375)
+        if SHOTS:
+            Path(SHOTS).mkdir(parents=True, exist_ok=True)
+            self.page.screenshot(path=str(Path(SHOTS) / f"{BROWSER}-options-phone.png"))
+        dialog.get_by_role("button", name="Close").click()
+        overflow = self.page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
+        self.assertLessEqual(overflow, 0, "the page scrolls sideways")
 
 
 class Offline(AppTest):

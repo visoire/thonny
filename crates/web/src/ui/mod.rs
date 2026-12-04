@@ -4,8 +4,10 @@
 mod about;
 mod call_view;
 mod editor;
+mod files;
 mod icons;
 mod inspect;
+mod options;
 mod panels;
 mod plot;
 mod question;
@@ -19,11 +21,12 @@ pub use question::Question;
 use leptos::ev;
 use leptos::prelude::*;
 use thonny_app::keymap::Pressed;
-use thonny_app::{CommandId, Layout, LayoutClass, PanelId, Region, Theme, command_for};
+use thonny_app::workspace::{MAX_BINARY_BYTES, MAX_BINARY_TOTAL};
+use thonny_app::{CommandId, FileError, Layout, LayoutClass, PanelId, Region, Theme, command_for};
 use wasm_bindgen::JsCast;
 
 use crate::browser;
-use crate::ide::{Ide, MAX_FILE_BYTES};
+use crate::ide::Ide;
 
 #[component]
 pub fn App() -> impl IntoView {
@@ -51,7 +54,10 @@ pub fn App() -> impl IntoView {
             event.prevent_default();
             event.stop_propagation();
             // Nothing happens behind an open dialog.
-            if !ide.about.get_untracked().is_some_and(|dialog| dialog.open()) && !ide.question.is_open() {
+            let behind = [ide.about, ide.options]
+                .iter()
+                .any(|dialog| dialog.get_untracked().is_some_and(|dialog| dialog.open()));
+            if !behind && !ide.question.is_open() {
                 ide.execute(command);
             }
         }
@@ -86,14 +92,16 @@ pub fn App() -> impl IntoView {
         wasm_bindgen_futures::spawn_local(async move {
             // One after the other, so the tabs keep the order of the choice.
             for file in chosen {
-                if file.size() > MAX_FILE_BYTES {
-                    ide.report_file(&file.name(), "The file is too large for the editor (more than 1 MB).");
+                // Before reading it: a ZIP may hold as much as all its files together.
+                let zip = file.name().to_lowercase().ends_with(".zip");
+                let largest = if zip { MAX_BINARY_TOTAL } else { MAX_BINARY_BYTES };
+                if file.size() > largest as f64 {
+                    ide.report_file(&file.name(), FileError::TooLarge.message());
                     continue;
                 }
-                let read = wasm_bindgen_futures::JsFuture::from(file.text()).await;
-                match read.ok().and_then(|text| text.as_string()) {
-                    Some(text) => ide.open_file(file.name(), &text).await,
-                    None => ide.report_file(&file.name(), "The file could not be read."),
+                match wasm_bindgen_futures::JsFuture::from(file.array_buffer()).await {
+                    Ok(buffer) => ide.open_file(file.name(), js_sys::Uint8Array::new(&buffer).to_vec()).await,
+                    Err(_) => ide.report_file(&file.name(), "The file could not be read."),
                 }
             }
         });
@@ -104,7 +112,6 @@ pub fn App() -> impl IntoView {
             <toolbar::Toolbar ide/>
             <input
                 type="file"
-                accept=".py,.pyw,.txt,.csv,.json,.md,text/*"
                 multiple
                 class="hidden"
                 node_ref=ide.file_input
@@ -144,6 +151,7 @@ pub fn App() -> impl IntoView {
             <toolbar::SymbolBar ide/>
             <toolbar::StatusBar ide/>
             <about::About ide/>
+            <options::Options ide/>
             <question::Ask ide/>
         </div>
     }
@@ -246,7 +254,11 @@ fn frame(ide: Ide, panel: PanelId) -> impl IntoView {
         PanelId::Editor => {
             let editor = move || {
                 ide.active_file.track();
-                view! { <editor::Editor ide/> }
+                if ide.binary.get() {
+                    view! { <files::BinaryFile ide/> }.into_any()
+                } else {
+                    view! { <editor::Editor ide/> }.into_any()
+                }
             };
             view! {
                 <call_view::CallBar ide/>
@@ -269,6 +281,7 @@ fn frame(ide: Ide, panel: PanelId) -> impl IntoView {
             .into_any()
         }
         PanelId::Turtle => view! { <turtle::Turtle ide/> }.into_any(),
+        PanelId::Files => view! { <files::Files ide/> }.into_any(),
         PanelId::Variables => view! { <panels::Variables ide/> }.into_any(),
         PanelId::Outline => view! { <panels::Outline ide/> }.into_any(),
         PanelId::Stack => view! { <panels::Stack ide/> }.into_any(),

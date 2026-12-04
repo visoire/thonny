@@ -94,6 +94,8 @@ impl Ide {
             runtime: self.status,
             can_step: debugger.is_some_and(|debugger| debugger.current().is_some() && !debugger.is_busy()),
             can_step_back: debugger.is_some_and(Debugger::can_step_back),
+            // The desktop app opens text files only.
+            binary_file: false,
         }
     }
 

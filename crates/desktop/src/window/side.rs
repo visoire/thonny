@@ -126,7 +126,7 @@ impl App {
             .documents
             .all()
             .iter()
-            .map(|document| SourceFile { name: document.name(), text: document.text.clone() })
+            .map(|document| SourceFile::text(document.name(), document.text.clone()))
             .collect();
         let hints = assist::explain(&error.type_name, &error.message, &files);
         if hints.is_empty() {

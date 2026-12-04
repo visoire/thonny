@@ -41,8 +41,10 @@ fn decode(text: &str) -> Option<Vec<u8>> {
     Some(bytes)
 }
 
-/// What to put after `#`; `None` when the program is too long for a link.
+/// What to put after `#`; `None` when the program is too long for a link. A link holds one file,
+/// so its folders are left out.
 pub fn fragment(name: &str, text: &str) -> Option<String> {
+    let name = name.rsplit('/').next().unwrap_or(name);
     (text.len() <= MAX_BYTES).then(|| format!("{PREFIX}{}.{}", encode(name.as_bytes()), encode(text.as_bytes())))
 }
 

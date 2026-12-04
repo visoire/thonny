@@ -20,14 +20,14 @@ import traceback
 from pathlib import Path
 
 from . import turtle_graphics
-from .files import Workdir
+from .files import Workdir, name_in
 from .inspector import Inspector
 from .io import ChannelOutput, ChannelInput
 from .tracer import FastTracer, NiceTracer, StopRequested
 from .values import export_variables
 
 __version__ = "0.1.0-alpha.4"
-PROTOCOL_VERSION = 4
+PROTOCOL_VERSION = 5
 
 _RUNTIME_DIR = str(Path(__file__).parent)
 
@@ -279,9 +279,7 @@ def user_file(path, main, workdir):
     """The IDE's name for ``path``, or ``None`` if it is not one of the user's files."""
     if path == main:
         return main
-    if workdir and isinstance(path, str) and os.path.dirname(path) == workdir:
-        return os.path.basename(path)
-    return None
+    return name_in(path, workdir)
 
 
 def _safe_str(error):

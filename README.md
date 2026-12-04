@@ -53,8 +53,13 @@ Python, and the main paths by [browser tests](e2e/README.md) in Chromium, Firefo
   apart in italics. Attributes are not marked.
 - Several files in tabs, kept in the browser between visits; new, open, save, rename, close,
   download all as a ZIP. Two tabs of the app do not silently overwrite each other.
-- Programs import your other files, and read and write text files. Binary files and folders that a
-  program makes last until Python restarts; they are not saved.
+- Programs import your other files, and read and write them, also files that are not text. A name
+  may hold folders (`data/values.csv`); View → Files shows them as a tree. Opening a ZIP unpacks it.
+  Up to 100 files: text up to 1 MB each, other files up to 5 MB each and 20 MB together. Texts are
+  kept in `localStorage`, which has room for about 5 million characters; other files go into the
+  browser's own file system (OPFS), or its database where that cannot be written.
+- Tools → Options (or the button at the top): language, mode, theme, code font size and which
+  panels are shown.
 - Find and replace, go to line, outline of classes and functions.
 - Hints for common errors. The places a traceback names lead to their line; very long output lines
   are folded; panel sizes can be changed in wide windows.
@@ -83,7 +88,8 @@ the same shortcuts and the thirteen languages. Chinese characters come from the 
 fonts.
 
 Still missing there: renaming files, heap view, object inspector, plotter, a view of its own for each
-function call, remembered panel sizes, an installer. `turtle` draws in Python's own window. Tried on
+function call, the Files panel, folders and files that are not text, the options dialog, remembered
+panel sizes, an installer. `turtle` draws in Python's own window. Tried on
 Windows only, not on macOS or Linux, and not with a screen reader. There is no download yet: build it
 yourself.
 
@@ -94,7 +100,7 @@ cargo run -p thonny-desktop --features gui -- program.py
 ### Not there yet
 
 Completion,
-packages, MicroPython devices, folders and files that are not text. Offline use is not promised
+packages, MicroPython devices. Offline use is not promised
 yet. **Nothing has been tried on a real iPad, on Safari or on Firefox**, so
 neither has selecting and typing in the editor with a finger.
 The full list is in [ROADMAP.md](ROADMAP.md).
@@ -102,7 +108,7 @@ The full list is in [ROADMAP.md](ROADMAP.md).
 ## Privacy
 
 The app is a set of static files. Your programs run in your browser and stay there (browser
-storage and the files you save). No account, no telemetry, no cookies, no requests to other
+storage, its file system or database, and the files you save). No account, no telemetry, no cookies, no requests to other
 servers; the Content Security Policy allows connections to the app's own server only (it needs
 them to load Python).
 

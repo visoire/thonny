@@ -25,7 +25,7 @@ Windows. Nothing here has been tried on a real iPad, Safari or Firefox.
 | A window per function call | done | one view at a time over the editor, chosen in a bar of calls; not movable windows |
 | Variables, call stack | done | |
 | Editor | partly | completion, call tips, folding, error line while typing |
-| Several files, own modules, data files | partly | folders, binary files, opening a ZIP |
+| Several files, own modules, data files | partly | every file stays a tab; at most 100, other than text 5 MB each |
 | Find and replace, go to line | done | regular expressions, whole words |
 | Outline | done | folding, sorting |
 | Assistant | partly | warnings about the program before it runs, more kinds of errors |
@@ -36,8 +36,9 @@ Windows. Nothing here has been tried on a real iPad, Safari or Firefox.
 | Program tree | missing | |
 | Packages, `matplotlib` output | missing | |
 | MicroPython devices | missing | |
-| Files view, notes, TODO | missing | |
-| Settings dialog, choice of interpreter | missing | |
+| Files view | partly | a tree of the open files only; moving folders, drag and drop, the device's own folders |
+| Notes, TODO | missing | |
+| Options dialog | partly | tab width, line wrapping, line numbers, shell limit, choice of interpreter |
 | Simple and regular mode, themes, languages | done | translations not checked by people |
 | Native desktop app | partly | installer and downloads; rename, heap, object inspector, plotter, a view per function call, remembered panel sizes; tried on Windows only |
 
@@ -72,12 +73,15 @@ Priority: **A** = needed for a lesson, **B** = useful, **C** = rare or niche.
 
 ## 2. Editor and files
 
-- **B** Open a ZIP of files.
 - **B** Files a program wrote are lost when Stop has to end Python before they are handed back. A
   file the program deletes stays in the editor.
-- **B** Folders and files that are not text: today they last until Python restarts, are not saved,
-  and the shell says so.
-- **B** Keep files in the browser's own file system (OPFS) for more room than browser storage.
+- **B** Try folders, files that are not text and opening a ZIP on a real iPad, in real Safari and in
+  Firefox: so far only the test browsers.
+- **B** Texts are still in `localStorage` (about 5 million characters for all of them), because it
+  can be written while the page closes; move them to OPFS without losing that.
+- **B** Files cannot be moved between folders except by renaming each one; no empty folders.
+- **C** Closing the page within a moment after opening a large file that is not text may lose its
+  content; the app then says which file is empty.
 - **B** Mark an error line while typing.
 - **B** Every key copies the whole program, colours it again (up to about 200 000 bytes) and
   rebuilds the outline: measure on an old PC and an iPad with long programs.

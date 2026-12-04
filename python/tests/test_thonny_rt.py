@@ -408,7 +408,7 @@ class FilesTest(unittest.TestCase):
         def restore():
             os.chdir(old[0])
             sys.path[:], sys.dont_write_bytecode, sys.argv[:] = old[1], old[2], old[3]
-            for name in ("helfer",):
+            for name in ("helfer", "paket", "paket.modul"):
                 sys.modules.pop(name, None)
 
         # Before the folder is removed: nothing may still be inside it.
@@ -456,7 +456,7 @@ class FilesTest(unittest.TestCase):
         self.session.handle({"v": PROTOCOL_VERSION, "type": "reset"})
         self.assertNotIn("helfer", sys.modules)
 
-    def test_written_files_come_back_and_binary_ones_are_named(self):
+    def test_written_files_come_back_text_as_text_and_the_rest_as_base64(self):
         source = (
             "open('neu.txt', 'w', encoding='utf-8').write('ü\\n')\n"
             "open('alt.txt', 'a', encoding='utf-8').write('2')\n"
@@ -467,9 +467,58 @@ class FilesTest(unittest.TestCase):
                 self.run_program(source, [("alt.txt", "1")], command)
                 (report,) = self.channel.of_type("files")
                 self.assertEqual(
-                    {file["name"]: file["text"] for file in report["written"]}, {"neu.txt": "ü\n", "alt.txt": "12"}
+                    {file["name"]: (file["text"], file.get("base64")) for file in report["written"]},
+                    {"neu.txt": ("ü\n", None), "alt.txt": ("12", None), "bild.bin": ("", "/wA=")},
                 )
-                self.assertEqual(report["skipped"], ["bild.bin"])
+                self.assertEqual(report["skipped"], [])
+
+    def test_files_in_folders_and_files_that_are_not_text_reach_the_program(self):
+        source = (
+            "from paket import modul\n"
+            "print(modul.gruss(), open('daten/bild.bin', 'rb').read())\n"
+            "open('daten/neu/summe.txt', 'w').write('3')\n"
+        )
+        self.channel.messages.clear()
+        files = [
+            {"name": "paket/modul.py", "text": "def gruss():\n    return 'Hallo'\n"},
+            {"name": "daten/bild.bin", "text": "", "base64": "/wA="},
+        ]
+        os.mkdir(os.path.join(self.folder, "daten"))
+        os.mkdir(os.path.join(self.folder, "daten", "neu"))
+        self.session.handle(
+            {"v": PROTOCOL_VERSION, "type": "run", "source": source, "filename": "main.py", "files": files}
+        )
+        self.assertEqual(self.channel.of_type("error"), [])
+        self.assertEqual(self.channel.text(), "Hallo b'\\xff\\x00'\n")
+        (report,) = self.channel.of_type("files")
+        self.assertEqual(report["written"], [{"name": "daten/neu/summe.txt", "text": "3"}])
+        # Files the IDE no longer has take their emptied folders along.
+        self.run_program("import os\nprint(os.path.exists('paket/modul.py'), os.path.exists('daten'))\n")
+        self.assertEqual(self.channel.text(), "False False\n")
+
+    def test_the_debuggers_step_into_modules_in_folders_and_name_them(self):
+        helper = "def doppelt(zahl):\n    return zahl * 2\n"
+        steps = {"nicer": {"type": "debug_next"}, "faster": {"type": "debug_run", "step": "step_into"}}
+        for mode, step in steps.items():
+            with self.subTest(mode=mode):
+                del self.channel.messages[:]
+                self.channel.receive = lambda: step
+                self.session.handle(
+                    {
+                        "v": PROTOCOL_VERSION,
+                        "type": "debug",
+                        "mode": mode,
+                        "source": "from paket import modul\nprint(modul.doppelt(4))\n",
+                        "filename": "main.py",
+                        "files": [{"name": "paket/modul.py", "text": helper}],
+                    }
+                )
+                self.assertEqual(self.channel.text(), "8\n")
+                names = {state["stack"][-1]["filename"] for state in self.channel.of_type("debug")}
+                self.assertIn("paket/modul.py", names)
+                self.session.handle({"v": PROTOCOL_VERSION, "type": "reset"})
+        finished = self.run_program("from paket import modul\n", [("paket/modul.py", "x = 1 / 0\n")])
+        self.assertEqual(finished["exception"]["filename"], "paket/modul.py")
 
     def test_a_file_the_ide_no_longer_has_is_gone(self):
         self.run_program("pass\n", [("weg.txt", "x")])
@@ -483,24 +532,36 @@ class FilesTest(unittest.TestCase):
 
     def test_what_the_ide_cannot_keep_stays_for_the_next_commands(self):
         self.run_program(
-            "import os\nos.mkdir('ordner')\nopen('ordner/a', 'w').write('A')\nopen('bild.bin', 'wb').write(b'\\xff')\n"
+            "import os\nos.mkdir('ordner')\nopen('ordner/gross', 'wb').write(b'A' * 5_000_001)\n"
         )
         (report,) = self.channel.of_type("files")
-        self.assertEqual(report["skipped"], ["bild.bin", "ordner/"])
-        read = "print(open('ordner/a').read(), open('bild.bin', 'rb').read())"
+        self.assertEqual((report["written"], report["skipped"]), ([], ["ordner/gross"]))
+        read = "print(len(open('ordner/gross', 'rb').read()))"
         self.run_program(read, command="shell")
-        self.assertEqual(self.channel.text(), "A b'\\xff'\n")
+        self.assertEqual(self.channel.text(), "5000001\n")
         # Said once, not after every entry at the prompt.
         self.assertEqual(self.channel.of_type("files"), [])
         self.run_program(read + "\n")
-        self.assertEqual(self.channel.text(), "A b'\\xff'\n")
+        self.assertEqual(self.channel.text(), "5000001\n")
         (report,) = self.channel.of_type("files")
-        self.assertEqual(report["skipped"], ["bild.bin", "ordner/"])
+        self.assertEqual(report["skipped"], ["ordner/gross"])
 
-    def test_a_file_made_binary_stays_until_its_text_is_changed(self):
+    def test_a_file_made_binary_comes_back_as_such(self):
         self.run_program("open('daten.txt', 'wb').write(b'\\xff')\n", [("daten.txt", "alt")])
-        self.run_program("print(open('daten.txt', 'rb').read())", [("daten.txt", "alt")], "shell")
+        (report,) = self.channel.of_type("files")
+        self.assertEqual(report["written"], [{"name": "daten.txt", "text": "", "base64": "/w=="}])
+        del self.channel.messages[:]
+        again = {"v": PROTOCOL_VERSION, "type": "shell", "files": report["written"]}
+        self.session.handle({**again, "source": "print(open('daten.txt', 'rb').read())"})
         self.assertEqual(self.channel.text(), "b'\\xff'\n")
+        self.assertEqual(self.channel.of_type("files"), [])
+        self.run_program("print(open('daten.txt').read())", [("daten.txt", "neu")], "shell")
+        self.assertEqual(self.channel.text(), "neu\n")
+
+    def test_a_file_made_too_large_stays_until_the_ide_changes_it(self):
+        self.run_program("open('daten.txt', 'wb').write(b'A' * 5_000_001)\n", [("daten.txt", "alt")])
+        self.run_program("print(len(open('daten.txt').read()))", [("daten.txt", "alt")], "shell")
+        self.assertEqual(self.channel.text(), "5000001\n")
         self.run_program("print(open('daten.txt').read())", [("daten.txt", "neu")], "shell")
         self.assertEqual(self.channel.text(), "neu\n")
 
@@ -536,9 +597,13 @@ class FilesTest(unittest.TestCase):
         exception = finished["exception"]
         self.assertEqual((exception["filename"], exception["line"]), ("main.py", 3))
 
-    def test_a_name_with_a_folder_is_refused(self):
-        self.session.handle({"v": PROTOCOL_VERSION, "type": "shell", "source": "1", "files": [{"name": "../x", "text": ""}]})
-        self.assertEqual([message["type"] for message in self.channel.messages], ["error", "finished"])
+    def test_a_name_leading_out_of_the_folder_is_refused(self):
+        for name in ("../x", "/x", "a//b", "a/../../x", "a\\b"):
+            with self.subTest(name=name):
+                del self.channel.messages[:]
+                files = [{"name": name, "text": ""}]
+                self.session.handle({"v": PROTOCOL_VERSION, "type": "shell", "source": "1", "files": files})
+                self.assertEqual([message["type"] for message in self.channel.messages], ["error", "finished"])
 
 
 class TurtleTest(unittest.TestCase):

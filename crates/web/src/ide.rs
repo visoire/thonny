@@ -2,6 +2,7 @@
 
 use std::collections::BTreeSet;
 use std::future::Future;
+use std::sync::Arc;
 use std::time::Duration;
 
 use leptos::ev;
@@ -12,9 +13,11 @@ use thonny_app::drawing::Drawing;
 use thonny_app::editing::{self, Edit};
 use thonny_app::search;
 use thonny_app::share;
+use thonny_app::workspace::{MAX_BINARY_BYTES, MAX_TEXT_BYTES};
 use thonny_app::zip;
 use thonny_app::{
-    CommandId, LayoutClass, PanelId, Platform, RuntimeStatus, Settings, ShellLog, ShellStream, Status, Workspace, tr,
+    CommandId, Content, FileError, LayoutClass, PanelId, Platform, RuntimeStatus, Settings, ShellLog, ShellStream,
+    Status, Taken, Workspace, tr,
 };
 use thonny_debugger::position::{byte_offset_of_utf16, utf16_offset};
 use thonny_debugger::{Breakpoints, Debugger, Effect as DebugEffect, StepCommand};
@@ -22,6 +25,7 @@ use thonny_protocol::{Command, DebugMode, DebugState, Draw, Event, ExceptionInfo
 use wasm_bindgen::JsCast;
 use wasm_bindgen_futures::{JsFuture, spawn_local};
 
+use crate::blobs;
 use crate::browser;
 use crate::codemirror::{self, CodeEditor};
 use crate::inspect::{Asking, Inspected};
@@ -37,8 +41,9 @@ const OLD_NAME_KEY: &str = "thonny.filename";
 const SETTINGS_KEY: &str = "thonny.settings";
 /// Set once the user has read the hint about the Home Screen.
 const HOME_HINT_KEY: &str = "thonny.home-hint";
-/// Larger files would make the browser slow and fill its storage.
-pub const MAX_FILE_BYTES: f64 = 1_000_000.0;
+/// What the program wrote or an archive held that has no place in the editor.
+const NOT_KEPT: &str = "Not kept (too large, too many or not a usable name)";
+const LOST: &str = "The content of this file is no longer in this browser. Delete it or open it again.";
 /// Output is drawn at most this often, so a printing loop leaves time for the Stop button.
 const REDRAW_AFTER: Duration = Duration::from_millis(30);
 /// Typing stores the files at most this often; leaving or hiding the page stores them at once.
@@ -95,6 +100,8 @@ pub struct Ide {
     pub code: Memo<String>,
     pub filename: Memo<String>,
     pub breakpoints: Memo<BTreeSet<u32>>,
+    /// The file on screen is not text.
+    pub binary: Memo<bool>,
     pub shell: RwSignal<ShellLog>,
     /// Where the caret of the editor is, in UTF-16 units.
     pub caret: RwSignal<u32>,
@@ -134,12 +141,17 @@ pub struct Ide {
     pub shell_input: NodeRef<html::Textarea>,
     pub file_input: NodeRef<html::Input>,
     pub about: NodeRef<html::Dialog>,
+    pub options: NodeRef<html::Dialog>,
     pub question: Question,
     /// What Python was given last, to tell its changes from the user's.
     sent: StoredValue<Vec<SourceFile>>,
 
     /// The files have changed and are not stored yet.
     store_pending: StoredValue<bool>,
+    /// The contents of files that are not text which the browser has, or was given to keep.
+    blobs: StoredValue<BTreeSet<String>>,
+    /// Those it could not keep.
+    refused_blobs: StoredValue<BTreeSet<String>>,
     redraw_pending: StoredValue<bool>,
     repaint_pending: StoredValue<bool>,
     debugger: StoredValue<Option<Debugger>>,
@@ -170,6 +182,7 @@ impl Ide {
             code: Memo::new(move |_| workspace.with(|files| files.active().text.clone())),
             filename: Memo::new(move |_| workspace.with(|files| files.active().name.clone())),
             breakpoints: Memo::new(move |_| workspace.with(|files| files.active().breakpoints.clone())),
+            binary: Memo::new(move |_| workspace.with(|files| files.active().is_binary())),
             shell: RwSignal::new(ShellLog::default()),
             caret: RwSignal::new(0),
             not_stored: RwSignal::new(false),
@@ -197,9 +210,12 @@ impl Ide {
             shell_input: NodeRef::new(),
             file_input: NodeRef::new(),
             about: NodeRef::new(),
+            options: NodeRef::new(),
             question: Question::new(),
             sent: StoredValue::new(Vec::new()),
             store_pending: StoredValue::new(false),
+            blobs: StoredValue::new(BTreeSet::new()),
+            refused_blobs: StoredValue::new(BTreeSet::new()),
             redraw_pending: StoredValue::new(false),
             repaint_pending: StoredValue::new(false),
             debugger: StoredValue::new(None),
@@ -240,7 +256,14 @@ impl Ide {
                 && browser::load(FILES_KEY)
                     .and_then(|text| Workspace::from_json(&text))
                     .is_none_or(|stored| !ide.workspace.with_untracked(|ours| ours.same_files(&stored)));
-            if ide.not_stored.get_untracked() || only_here {
+            // A content the browser could not keep, of a file that exists nowhere else.
+            let only_in_memory = ide.workspace.with_untracked(|files| {
+                files.files().iter().any(|file| {
+                    !file.kept
+                        && file.blob.as_ref().is_some_and(|key| ide.refused_blobs.with_value(|all| all.contains(key)))
+                })
+            });
+            if ide.not_stored.get_untracked() || only_here || only_in_memory {
                 event.prevent_default();
                 event.set_return_value("unsaved");
             }
@@ -256,6 +279,7 @@ impl Ide {
                 ide.layout.set(class);
             }
         });
+        ide.load_contents();
         ide.start_runtime();
         if unreadable {
             ide.report("The stored files could not be read. A copy was set aside.");
@@ -339,6 +363,85 @@ impl Ide {
         if self.not_stored.get_untracked() != refused {
             self.not_stored.set(refused);
         }
+        if !refused {
+            self.store_contents();
+        }
+    }
+
+    /// The contents the stored files name.
+    fn named_contents(self) -> BTreeSet<String> {
+        self.workspace.with_untracked(|files| files.files().iter().filter_map(|file| file.blob.clone()).collect())
+    }
+
+    /// Gives the browser the contents it does not have yet, and drops those no file names any more.
+    fn store_contents(self) {
+        let fresh: Vec<(String, Arc<[u8]>)> = self
+            .workspace
+            .with_untracked(|files| files.contents().map(|(key, data)| (key.to_owned(), data.clone())).collect());
+        for (key, data) in fresh {
+            if self.blobs.with_value(|known| known.contains(&key)) {
+                continue;
+            }
+            self.blobs.update_value(|known| {
+                known.insert(key.clone());
+            });
+            spawn_local(async move {
+                if blobs::put(&key, &data).await {
+                    return;
+                }
+                let name = self.workspace.with_untracked(|files| {
+                    files.files().iter().find(|file| file.blob.as_ref() == Some(&key)).map(|file| file.name.clone())
+                });
+                self.refused_blobs.update_value(|refused| {
+                    refused.insert(key);
+                });
+                if let Some(name) = name {
+                    self.report_file(&name, "The browser could not store this file. Download it to keep it.");
+                }
+            });
+        }
+        let named = self.named_contents();
+        let gone: Vec<String> = self.blobs.with_value(|known| known.difference(&named).cloned().collect());
+        for key in gone {
+            self.blobs.update_value(|known| {
+                known.remove(&key);
+            });
+            spawn_local(async move { blobs::remove(&key).await });
+        }
+    }
+
+    /// Reads back the contents of the files that are not text, then clears away left over ones.
+    fn load_contents(self) {
+        let missing: BTreeSet<String> =
+            self.workspace.with_untracked(|files| files.missing_contents().into_iter().collect());
+        spawn_local(async move {
+            for key in missing {
+                let Some(data) = blobs::get(&key).await else { continue };
+                self.blobs.update_value(|known| {
+                    known.insert(key.clone());
+                });
+                let mut right = false;
+                self.workspace.update(|files| right = files.provide_content(&key, data.into()));
+                if !right {
+                    self.blobs.update_value(|known| {
+                        known.remove(&key);
+                    });
+                }
+            }
+            let lost: Vec<String> = self.workspace.with_untracked(|files| {
+                let lost = files.files().iter().filter(|file| file.is_binary() && file.data.is_none());
+                lost.map(|file| file.name.clone()).collect()
+            });
+            for name in lost {
+                self.report_file(&name, LOST);
+            }
+            // What this tab holds and what is stored, which another tab may have written.
+            let mut wanted = self.named_contents();
+            if let Some(stored) = browser::load(FILES_KEY).and_then(|text| Workspace::from_json(&text)) {
+                wanted.extend(stored.files().iter().filter_map(|file| file.blob.clone()));
+            }
+            blobs::keep_only(&wanted).await;
+        });
     }
 
     /// Shows what the other tab stored, in place of what this one holds.
@@ -351,6 +454,8 @@ impl Ide {
 
     /// Stores this tab's files over the other's, which is then told in turn.
     pub fn keep_these_files(self) {
+        // The other tab may have cleared away contents this one needs.
+        self.blobs.update_value(BTreeSet::clear);
         self.changed_elsewhere.set(false);
     }
 
@@ -366,10 +471,12 @@ impl Ide {
     /// What command enablement depends on. Reading it tracks.
     pub fn command_status(self) -> Status {
         let waiting = self.waiting_input.get();
+        let binary_file = self.binary.get();
         self.debug.with(|debug| Status {
             runtime: self.status.get(),
             can_step: debug.can_step && !waiting,
             can_step_back: debug.can_step_back && !waiting,
+            binary_file,
         })
     }
 
@@ -446,16 +553,11 @@ impl Ide {
                 }
             }
             C::ClearShell => self.shell.update(ShellLog::clear),
-            C::About => {
-                if let Some(dialog) = self.about.get_untracked()
-                    && !dialog.open()
-                    && dialog.show_modal().is_ok()
-                {
-                    dialog.set_scroll_top(0);
-                }
-            }
+            C::About => open_dialog(self.about),
+            C::Options => open_dialog(self.options),
             // Handled by `Settings::apply` or never enabled.
             C::ToggleOutline
+            | C::ToggleFiles
             | C::ToggleVariables
             | C::ToggleStack
             | C::ToggleAssistant
@@ -736,26 +838,84 @@ impl Ide {
         }
     }
 
-    /// Shows a file from the device, after asking if that would lose work.
-    pub async fn open_file(self, name: String, text: &str) {
-        let text = text.trim_start_matches('\u{feff}').replace("\r\n", "\n").replace('\r', "\n");
-        // Saving such a file again would change it.
-        if text.contains(['\0', char::REPLACEMENT_CHARACTER]) {
+    /// Shows a file from the device, after asking if that would lose work. A ZIP archive is
+    /// unpacked into its files.
+    pub async fn open_file(self, name: String, bytes: Vec<u8>) {
+        let lower = name.to_lowercase();
+        if lower.ends_with(".zip") {
+            self.import_zip(&name, &bytes).await;
+            return;
+        }
+        let program = lower.ends_with(".py") || lower.ends_with(".pyw");
+        if program && bytes.len() > MAX_TEXT_BYTES || bytes.len() > MAX_BINARY_BYTES {
+            self.report_file(&name, FileError::TooLarge.message());
+            return;
+        }
+        let content = Content::of(bytes);
+        if program && matches!(content, Content::Binary(_)) {
             self.report_file(&name, "This is not a UTF-8 text file.");
             return;
         }
         let question = "A file with this name is open. Replace it? Changes that were not saved are lost.";
-        if self.workspace.with_untracked(|files| files.open_would_lose_work(&name, &text)) {
+        if self.workspace.with_untracked(|files| files.open_would_lose_work(&name, &content)) {
             let question = format!("{name}: {}", untrack(|| self.text(question)));
             if !self.question.confirm(question, "Replace").await {
                 return;
             }
         }
         let mut refused = None;
-        self.workspace.update(|files| refused = files.open(&name, text).err());
+        self.workspace.update(|files| refused = files.open(&name, content).err());
         self.exception.set(None);
         if let Some(error) = refused {
             self.report_file(&name, error.message());
+        }
+    }
+
+    async fn import_zip(self, archive: &str, bytes: &[u8]) {
+        let entries = match zip::entries(bytes) {
+            Ok(entries) if entries.is_empty() => {
+                self.report_file(archive, "There are no files in this ZIP archive.");
+                return;
+            }
+            Ok(entries) => entries,
+            Err(zip::ZipError::Damaged) => {
+                self.report_file(archive, "This ZIP file is damaged or not a ZIP file.");
+                return;
+            }
+            Err(zip::ZipError::Unsupported) => {
+                self.report_file(archive, "This ZIP file is encrypted or packed in a way that cannot be read here.");
+                return;
+            }
+        };
+        let (mut files, mut left) = (Vec::new(), Vec::new());
+        for (name, content) in entries {
+            match content {
+                Some(bytes) => files.push((name, Content::of(bytes))),
+                None => left.push(name),
+            }
+        }
+        let loses = self
+            .workspace
+            .with_untracked(|open| files.iter().any(|(name, content)| open.open_would_lose_work(name, content)));
+        if loses {
+            let question = "The ZIP archive holds files with the names of open files. Replace them? Changes that were not saved are lost.";
+            let question = format!("{archive}: {}", untrack(|| self.text(question)));
+            if !self.question.confirm(question, "Replace").await {
+                return;
+            }
+        }
+        let mut taken = Taken::default();
+        self.workspace.update(|open| taken = open.import(files));
+        self.exception.set(None);
+        left.extend(taken.refused);
+        self.list_files(NOT_KEPT, &left);
+    }
+
+    /// A line of the shell naming files, when there are any.
+    fn list_files(self, key: &'static str, names: &[String]) {
+        if !names.is_empty() {
+            let text = untrack(|| self.text(key));
+            self.append(ShellStream::System, &format!("{text}: {}\n", names.join(", ")));
         }
     }
 
@@ -818,7 +978,19 @@ impl Ide {
 
     fn save_file(self) {
         let name = self.filename.get_untracked();
-        if browser::download(&name, &self.code.get_untracked()).is_ok() {
+        // A download has no folders.
+        let name = name.rsplit('/').next().unwrap_or_default();
+        let saved = if self.binary.get_untracked() {
+            let data = self.workspace.with_untracked(|files| files.active().data.clone());
+            let Some(data) = data else {
+                self.report(LOST);
+                return;
+            };
+            browser::download_bytes(name, &data)
+        } else {
+            browser::download(name, &self.code.get_untracked())
+        };
+        if saved.is_ok() {
             self.workspace.update(Workspace::mark_kept);
         } else {
             self.report("The browser refused the download.");
@@ -827,8 +999,12 @@ impl Ide {
 
     /// Everything at once: the way to take work off a device that has no other copy.
     fn download_all(self) {
-        let files = self.workspace.with_untracked(Workspace::sources);
-        let archive = zip::archive(files.iter().map(|file| (file.name.as_str(), file.text.as_bytes())));
+        let archive = self.workspace.with_untracked(|open| {
+            zip::archive(open.files().iter().filter_map(|file| {
+                let content = if file.is_binary() { file.data.as_deref()? } else { file.text.as_bytes() };
+                Some((file.name.as_str(), content))
+            }))
+        });
         if browser::download_bytes("thonny-files.zip", &archive).is_ok() {
             self.workspace.update(Workspace::mark_all_kept);
         } else {
@@ -848,20 +1024,13 @@ impl Ide {
     /// Takes over what the program wrote and says what happened to it.
     fn take_files(self, written: Vec<SourceFile>, skipped: Vec<String>) {
         let sent = self.sent.get_value();
-        let mut taken = Default::default();
+        let mut taken = Taken::default();
         self.workspace.update(|files| taken = files.take_written(&sent, written));
-        let thonny_app::Taken { written, kept_yours, mut refused } = taken;
+        let Taken { written, kept_yours, mut refused } = taken;
         refused.extend(skipped);
-        for (key, names) in [
-            ("The program wrote", written),
-            ("Your version was kept, because you changed the file meanwhile", kept_yours),
-            ("Not kept (not text, too large, too many or in a folder)", refused),
-        ] {
-            if !names.is_empty() {
-                let text = untrack(|| self.text(key));
-                self.append(ShellStream::System, &format!("{text}: {}\n", names.join(", ")));
-            }
-        }
+        self.list_files("The program wrote", &written);
+        self.list_files("Your version was kept, because you changed the file meanwhile", &kept_yours);
+        self.list_files(NOT_KEPT, &refused);
     }
 
     /// A message of the IDE in the shell, which is brought into view.
@@ -1232,6 +1401,15 @@ impl Ide {
                 REDRAW_AFTER,
             );
         }
+    }
+}
+
+fn open_dialog(node: NodeRef<html::Dialog>) {
+    if let Some(dialog) = node.get_untracked()
+        && !dialog.open()
+        && dialog.show_modal().is_ok()
+    {
+        dialog.set_scroll_top(0);
     }
 }
 

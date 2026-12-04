@@ -40,7 +40,10 @@ const APP_ID: &str = "org.thonny.rs";
 /// Features the web app has and this one does not have yet. Shown disabled.
 fn not_yet(command: CommandId) -> bool {
     use CommandId as C;
-    matches!(command, C::RenameFile | C::ToggleHeap | C::ToggleInspector | C::TogglePlotter)
+    matches!(
+        command,
+        C::RenameFile | C::ToggleHeap | C::ToggleInspector | C::TogglePlotter | C::ToggleFiles | C::Options
+    )
 }
 
 /// Commands that only make sense in a browser. Not shown.

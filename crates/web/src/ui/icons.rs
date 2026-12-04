@@ -21,6 +21,7 @@ const fn solid(path: &'static str) -> Icon {
 pub const GLOBE: Icon =
     line("M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18 M3 12h18 M12 3c3.2 3 3.2 15 0 18 M12 3c-3.2 3-3.2 15 0 18");
 pub const LAYOUT: Icon = line("M4 5h16v14H4Z M4 9h16 M10 9v10");
+pub const SLIDERS: Icon = line("M4 7h10 M18 7h2 M16 5v4 M4 17h2 M10 17h10 M8 15v4");
 pub const CHECK: Icon = line("M5 12.5l4.5 4.5L19 7.5");
 pub const HELP: Icon =
     line("M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18 M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7v.5 M12 17h.01");

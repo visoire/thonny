@@ -1,5 +1,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
+use base64::Engine as _;
+use base64::engine::general_purpose::STANDARD;
 use serde::{Deserialize, Serialize};
 
 /// Breakpoint lines per file name.
@@ -26,11 +28,32 @@ pub enum FastStep {
     Resume,
 }
 
-/// A text file of the user's project, named without folders.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+/// A file of the user's project.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SourceFile {
+    /// With `/` between folders and the file's name, such as `daten/werte.csv`.
     pub name: String,
     pub text: String,
+    /// The content of a file that is not text, in standard Base64; `text` is then empty.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub base64: Option<String>,
+}
+
+impl SourceFile {
+    pub fn text(name: impl Into<String>, text: impl Into<String>) -> Self {
+        Self { name: name.into(), text: text.into(), base64: None }
+    }
+
+    /// A file that is not text.
+    pub fn binary(name: impl Into<String>, content: &[u8]) -> Self {
+        Self { name: name.into(), text: String::new(), base64: Some(STANDARD.encode(content)) }
+    }
+
+    /// The content of a file that is not text; `None` for a text file. The inner `None` stands for
+    /// content that could not be read.
+    pub fn content(&self) -> Option<Option<Vec<u8>>> {
+        self.base64.as_ref().map(|encoded| STANDARD.decode(encoded).ok())
+    }
 }
 
 /// From the IDE core to the runtime.

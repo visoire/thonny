@@ -90,6 +90,14 @@ pub fn Toolbar(ide: Ide) -> impl IntoView {
                     </button>
                 })}
                 <button
+                    class="top-button options-open"
+                    title=move || ide.text(CommandId::Options.label())
+                    aria-label=move || ide.text(CommandId::Options.label())
+                    on:click=move |_| ide.execute(CommandId::Options)
+                >
+                    {icons::draw(icons::SLIDERS)}
+                </button>
+                <button
                     class="top-button about-open"
                     title=move || ide.text(CommandId::About.label())
                     aria-label=move || ide.text(CommandId::About.label())
@@ -259,7 +267,7 @@ fn entries(ide: Ide, item: MenuItem, open: OpenMenu) -> AnyView {
 pub fn SymbolBar(ide: Ide) -> impl IntoView {
     // Off whenever the field it would type into cannot take text.
     let cannot_type = move || match ide.focus.get() {
-        Focus::Editor => ide.status.get() == RuntimeStatus::Debugging,
+        Focus::Editor => ide.status.get() == RuntimeStatus::Debugging || ide.binary.get(),
         Focus::Shell => !ide.waiting_input.get() && ide.status.get() != RuntimeStatus::Idle,
     };
     view! {

@@ -22,7 +22,7 @@ pub use event::{
 pub use range::TextRange;
 
 /// The version both sides send. Mirrored by `PROTOCOL_VERSION` in `python/thonny_rt/__init__.py`.
-pub const PROTOCOL_VERSION: u32 = 4;
+pub const PROTOCOL_VERSION: u32 = 5;
 
 #[derive(Serialize, Deserialize)]
 struct Envelope<T> {
@@ -82,7 +82,7 @@ mod tests {
             source: "x = 1\n".into(),
             filename: "main.py".into(),
             mode: DebugMode::Nicer,
-            files: vec![SourceFile { name: "daten.txt".into(), text: "ä\n".into() }],
+            files: vec![SourceFile::text("daten.txt", "ä\n"), SourceFile::binary("bild/a.bin", &[0xff, 0])],
             breakpoints: Breakpoints::from([("main.py".into(), [1].into())]),
         };
         assert_eq!(decode::<Command>(&encode(&command).unwrap()).unwrap(), command);

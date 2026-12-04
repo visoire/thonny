@@ -9,6 +9,7 @@ pub enum PanelId {
     Shell,
     /// Turtle graphics; there only while a program has drawn something.
     Turtle,
+    Files,
     Variables,
     Outline,
     Stack,
@@ -24,6 +25,7 @@ impl PanelId {
             Self::Editor => "Editor",
             Self::Shell => "Shell",
             Self::Turtle => "Turtle graphics",
+            Self::Files => "Files",
             Self::Variables => "Variables",
             Self::Stack => "Stack",
             Self::Assistant => "Assistant",
@@ -73,6 +75,9 @@ impl Layout {
         let mut panels = vec![(PanelId::Editor, Region::Center), (PanelId::Shell, Region::Bottom)];
         if has_drawing {
             panels.push((PanelId::Turtle, Region::RightTop));
+        }
+        if settings.show_files {
+            panels.push((PanelId::Files, Region::RightTop));
         }
         if settings.show_variables {
             panels.push((PanelId::Variables, Region::RightTop));
@@ -128,7 +133,9 @@ mod tests {
     fn heap_and_inspector_are_there_only_when_asked_for() {
         let plain = Layout::new(&Settings::default(), true, true, true);
         assert!(!plain.contains(PanelId::Heap) && !plain.contains(PanelId::Inspector));
-        let asked = Settings { show_heap: true, show_inspector: true, ..Settings::default() };
+        let asked = Settings { show_heap: true, show_inspector: true, show_files: true, ..Settings::default() };
+        assert!(!plain.contains(PanelId::Files));
+        assert!(Layout::new(&asked, false, false, false).contains(PanelId::Files));
         let layout = Layout::new(&asked, false, false, false);
         assert!(layout.contains(PanelId::Heap) && layout.contains(PanelId::Inspector));
     }
