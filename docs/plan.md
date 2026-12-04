@@ -34,7 +34,7 @@
 - Service Worker: Pyodide und Dateien mit Hash kommen zuerst aus dem Cache.
 - Kleinigkeiten: `turtle`-Canvas wird nicht bei jedem Zeichnen neu angelegt, PNG-Icon für iOS, Link zu Quellcode und Lizenzen.
 
-**Seit `0.1.0-alpha.4`, noch nicht veröffentlicht:**
+**Seit `0.1.0-alpha.4`, noch ohne neue Version (auf der öffentlichen Seite seit 2026-12-04):**
 - Editor ist CodeMirror 6 (Brücke `web/editor-bridge.js`, ohne Node und ohne Bundler; `tools/fetch_codemirror.py` holt gepinnte Pakete mit Hash-Prüfung). Klammerpaare, Rückgängig je Datei, Farben bis ca. 200 000 Bytes, Befehl „Haltepunkt umschalten“.
 - Gliederung bremst lange Programme nicht mehr (zählte die Zeilen für jede Definition neu).
 - Beim Debuggen hat jeder Funktionsaufruf eine eigene Ansicht (Quelltext der Funktion, Ausdrucks-Box, lokale Variablen) und eine Leiste der Aufrufe; eine Ansicht zur Zeit, keine beweglichen Fenster.
@@ -43,7 +43,7 @@
 - In Chromium unter Windows ausprobiert (Maus und Tastatur, Release-Build auch ohne Server); **nicht** mit dem Finger auf einem echten Gerät.
 - Ordner (`/` im Namen), Binärdateien (OPFS, sonst IndexedDB), ZIP öffnen, Files-Panel (Baum der offenen Dateien) und Einstellungsdialog. Texte liegen weiter in `localStorage`, weil nur das beim Schließen der Seite noch geschrieben werden kann. Eigener ZIP-Leser, Entpacken mit `miniz_oxide`. Protokoll Version 5.
 - Erste native Desktop-App (`crates/desktop`, Feature `gui`): Fenster auf craft-ui/egui, CPython des Rechners als Unterprozess (`thonny_rt` über stdin/stdout). Nur unter Windows im Fenster geprüft; ohne Installer, Heap, Object inspector, Plotter, Ansicht je Aufruf und Umbenennen.
-- Browser-Tests (`e2e/`, Playwright für Python) in Chromium, Firefox und WebKit, auch in der CI vor der Veröffentlichung (CI-Lauf selbst noch nicht erprobt). Geräte-Checkliste: [`spikes/S1-S4-geraete.md`](spikes/S1-S4-geraete.md).
+- Browser-Tests (`e2e/`, Playwright für Python) in Chromium, Firefox und WebKit, auch in der CI vor der Veröffentlichung (in CI erstmals grün am 2026-12-04). Geräte-Checkliste: [`spikes/S1-S4-geraete.md`](spikes/S1-S4-geraete.md).
 
 **Wichtigste Lücken gegenüber Thonny:**
 - Vervollständigung und Aufruf-Hinweise nur ohne Ausführen des Programms ermittelt; nicht in der Desktop-App und nicht am Shell-Prompt.
